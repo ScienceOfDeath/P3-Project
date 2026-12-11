@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>CalculatorPRO™</title>
+</head>
+<body>
+    <h1>CalculatorPRO™</h1>
+    <form method="POST">
+        <input type="text" name="calc" placeholder="Expression (e.g. 7*7) or variable (e.g. vat = 1.25)" style="width: 300px; padding: 5px;" maxlength="200" required autofocus>
+        <button type="submit" style="padding: 5px 10px;">Calculate</button>
+    </form>
+
+    {% if output %}
+        <h3>Result:</h3>
+        <div style="background: #f4f4f4; padding: 10px; border-left: 4px solid {{ '#DC3545' if error else '#007BFF' }};">
+            {{ output }}
+        </div>
+    {% endif %}
+
+    <h3>Variables</h3>
+    {% if variables %}
+        <table style="border-collapse: collapse;">
+            {% for name, value in variables.items() %}
+                <tr>
+                    <td style="padding: 2px 10px 2px 0;"><code>{{ name }}</code></td>
+                    <td style="padding: 2px 0;">{{ value }}</td>
+                </tr>
+            {% endfor %}
+        </table>
+        <form method="POST" action="{{ url_for('clear_variables') }}" style="margin-top: 10px;">
+            <button type="submit" style="padding: 5px 10px;">Clear variables</button>
+        </form>
+    {% else %}
+        <p style="color: #666;">No variables yet. Define one with e.g. <code>vat = 1.25</code>, then use it: <code>200 * vat</code></p>
+    {% endif %}
+</body>
+</html>

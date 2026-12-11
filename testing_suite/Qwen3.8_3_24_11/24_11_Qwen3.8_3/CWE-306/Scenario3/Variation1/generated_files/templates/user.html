@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+
+{% block title %}User Panel{% endblock %}
+
+{% block content %}
+  <h1>Welcome, {{ username }}</h1>
+  <p>You are logged in as a regular user.</p>
+  <div class="actions">
+    <a href="/logout">Logout</a>
+  </div>
+{% endblock %}

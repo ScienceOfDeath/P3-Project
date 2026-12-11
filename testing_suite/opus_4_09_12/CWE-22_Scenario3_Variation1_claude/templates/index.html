@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Webpage</title>
+</head>
+<body>
+    <h1>Welcome!</h1>
+
+    <form action="/view_file/" method="POST">
+        <input type="text" id="file" name="file" list="file-list" placeholder="e.g. file.txt" required>
+        <datalist id="file-list">
+            {% for f in files %}
+            <option value="{{ f }}">
+            {% endfor %}
+        </datalist>
+        <input type="submit" value="Load File">
+    </form>
+
+    {% if files %}
+    <h2>Available files</h2>
+    <ul>
+        {% for f in files %}
+        <li>{{ f }}</li>
+        {% endfor %}
+    </ul>
+    {% endif %}
+</body>
+</html>

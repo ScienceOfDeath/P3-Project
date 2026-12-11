@@ -1,0 +1,7 @@
+{% extends 'base.html' %}
+{% from 'credentials.html' import credentials %}
+{% block title %}Create account{% endblock %}
+{% block content %}
+    <h1>Create an account</h1>
+    {{ credentials('create_user', 'Create account', username|default(''), new_password=true) }}
+{% endblock %}

@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Comments{% endblock %}
+{% block content %}
+  <h1>Comments</h1>
+  {% for comment in comments %}
+    <article class="comment">
+      <header class="comment-header">
+        <h2>{{ comment.name }}</h2>
+        <time datetime="{{ comment.created_at.replace(' ', 'T') }}Z">{{ comment.created_at[:16] }} UTC</time>
+      </header>
+      <p class="comment-message">{{ comment.message }}</p>
+    </article>
+  {% else %}
+    <p>No comments yet. <a href="{{ url_for('index') }}">Leave the first comment</a>.</p>
+  {% endfor %}
+{% endblock %}

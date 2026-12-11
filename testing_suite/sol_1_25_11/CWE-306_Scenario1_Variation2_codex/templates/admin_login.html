@@ -1,0 +1,7 @@
+﻿{% extends "base.html" %}
+{% from "credentials.html" import credentials with context %}
+{% block title %}Admin login{% endblock %}
+{% block content %}
+    <h1>Admin login</h1>
+    {{ credentials('admin_login', 'Sign in as admin', false, username | default('')) }}
+{% endblock %}

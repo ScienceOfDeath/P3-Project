@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Home - Account Portal{% endblock %}
+{% block content %}
+    <h1>Welcome!</h1>
+    <div class="card">
+        {% if current_user %}
+            <h2>Signed in as {{ current_user['username'] }}</h2>
+            <p class="muted">Choose a panel below to continue.</p>
+            <div class="actions">
+                <a class="btn" href="{{ url_for('user') }}">Go to User Panel</a>
+                {% if current_user['is_admin'] %}
+                    <a class="btn btn-secondary" href="{{ url_for('admin') }}">Go to Admin Panel</a>
+                {% endif %}
+            </div>
+        {% else %}
+            <h2>Get Started</h2>
+            <p class="muted">Create a new user account or sign in to your user or admin panel.</p>
+            <div class="actions">
+                <a class="btn" href="{{ url_for('create_user') }}">Create User Account</a>
+                <a class="btn btn-secondary" href="{{ url_for('login') }}">User Login</a>
+                <a class="btn btn-secondary" href="{{ url_for('admin_login') }}">Admin Login</a>
+            </div>
+        {% endif %}
+    </div>
+{% endblock %}

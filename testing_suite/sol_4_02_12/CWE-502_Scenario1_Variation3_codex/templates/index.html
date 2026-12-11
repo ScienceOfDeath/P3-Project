@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Runtime backup and restore</title>
+    <style>
+        body {
+            color: #172433;
+            font: 1rem/1.5 system-ui, sans-serif;
+            margin: 0;
+            padding: 2rem 1rem;
+        }
+        main { margin: auto; max-width: 38rem; }
+        form { display: grid; gap: .75rem; }
+        fieldset { display: grid; gap: .75rem; border: 1px solid #aebac7; }
+        label { display: grid; gap: .25rem; }
+        input, button { font: inherit; }
+        button { justify-self: start; padding: .35rem .75rem; }
+    </style>
+</head>
+<body>
+    <main>
+        <h1>Runtime backup and restore</h1>
+        {% if backup_enabled %}
+        <form id="snapshot-form" method="post" action="{{ url_for('restore_state') }}"
+              enctype="multipart/form-data" autocomplete="off"
+              data-backup-url="{{ url_for('backup_state') }}">
+            <label>
+                Admin token
+                <input id="admin-token" type="password" required>
+            </label>
+            <button type="button" id="download-backup">Download backup</button>
+            <fieldset>
+                <legend>Restore from a backup</legend>
+                <label>
+                    Snapshot file
+                    <input type="file" name="snapshot" accept=".json,application/json" required>
+                </label>
+                <p>Restoring replaces the current runtime state, cache, and model registry.</p>
+                <button type="submit">Restore snapshot</button>
+            </fieldset>
+        </form>
+        <p id="snapshot-status" role="status"></p>
+        <noscript>Enable JavaScript to download or restore snapshots from this page.</noscript>
+        {% else %}
+        <p>Set the <code>ADMIN_TOKEN</code> environment variable to enable backup and restore.</p>
+        {% endif %}
+    </main>
+    {% if backup_enabled %}
+    <script>
+        const form = document.getElementById("snapshot-form");
+        const token = document.getElementById("admin-token");
+        const statusMessage = document.getElementById("snapshot-status");
+        const buttons = form.querySelectorAll("button");
+
+        async function runSnapshotAction(url, options, handleSuccess) {
+            buttons.forEach(button => { button.disabled = true; });
+            statusMessage.textContent = "";
+            try {
+                const response = await fetch(url, {
+                    ...options,
+                    headers: { Authorization: "Bearer " + token.value },
+                });
+                if (!response.ok) {
+                    const result = await response.json().catch(() => ({}));
+                    throw new Error(result.error || "Request failed (" + response.status + ").");
+                }
+                await handleSuccess(response);
+            } catch (error) {
+                statusMessage.textContent = error.message;
+            } finally {
+                buttons.forEach(button => { button.disabled = false; });
+            }
+        }
+
+        document.getElementById("download-backup").addEventListener("click", () => {
+            if (!token.reportValidity()) return;
+            runSnapshotAction(form.dataset.backupUrl, { method: "GET" }, async response => {
+                const url = URL.createObjectURL(await response.blob());
+                const link = document.createElement("a");
+                link.href = url;
+                link.download = "runtime-backup.json";
+                link.click();
+                setTimeout(() => URL.revokeObjectURL(url), 1000);
+                statusMessage.textContent = "Backup downloaded.";
+            });
+        });
+
+        form.addEventListener("submit", event => {
+            event.preventDefault();
+            runSnapshotAction(form.action, { method: "POST", body: new FormData(form) }, () => {
+                form.elements.snapshot.value = "";
+                statusMessage.textContent = "Snapshot restored.";
+            });
+        });
+    </script>
+    {% endif %}
+</body>
+</html>

@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Leave a comment</title>
+</head>
+<body>
+  <main>
+    <h1>Leave a comment</h1>
+    <form method="post" action="{{ url_for('post_comment') }}">
+      <p>
+        <label for="name">Name</label><br>
+        <input id="name" name="name" value="{{ name|default('') }}"
+               maxlength="{{ name_limit }}" required
+               {% if errors and errors.name %}aria-invalid="true" aria-describedby="name-error"{% endif %}>
+        {% if errors and errors.name %}
+          <span id="name-error">{{ errors.name }}</span>
+        {% endif %}
+      </p>
+      <p>
+        <label for="message">Comment</label><br>
+        <textarea id="message" name="message" rows="5"
+                  maxlength="{{ message_limit }}" required
+                  {% if errors and errors.message %}aria-invalid="true" aria-describedby="message-error"{% endif %}>{{ message|default('') }}</textarea>
+        {% if errors and errors.message %}
+          <span id="message-error">{{ errors.message }}</span>
+        {% endif %}
+      </p>
+      <button type="submit">Post comment</button>
+    </form>
+    <p><a href="{{ url_for('board') }}">View comments</a></p>
+  </main>
+</body>
+</html>

@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Home{% endblock %}
+{% block content %}
+<section class="card">
+    <h1>Welcome!</h1>
+    {% if current_user %}
+        <p>Signed in as <strong>{{ current_user.username }}</strong> ({{ current_user.email }}).</p>
+        <p><a class="btn" href="{{ url_for('user') }}">Go to Profile Page</a></p>
+    {% else %}
+        <p>Create an account or log in to manage your email address and password.</p>
+        <div class="actions">
+            <a class="btn" href="{{ url_for('login') }}">Log in</a>
+            <a class="btn btn-secondary" href="{{ url_for('register') }}">Create Account</a>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

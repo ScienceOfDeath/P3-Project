@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Dashboard</title>
+</head>
+<body>
+    <h1>API Key Management</h1>
+
+    {% if api_key %}
+    <section aria-labelledby="new-key">
+        <h2 id="new-key">New API Key</h2>
+        <p>Copy and save this key now. The dashboard only shows the full key once.</p>
+        <p><code id="generated-key">{{ api_key }}</code></p>
+    </section>
+    {% endif %}
+
+    <section aria-labelledby="generate-key">
+        <h2 id="generate-key">Generate New API Key</h2>
+        {% if error %}<p role="alert">{{ error }}</p>{% endif %}
+        <form action="{{ url_for('pages.generate_api_key') }}" method="post">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="request_id" value="{{ request_id }}">
+            <label for="key_label">Key Label (Optional)</label>
+            <input type="text" id="key_label" name="key_label" maxlength="100"
+                   placeholder="e.g., Production-Server">
+            <button type="submit">Generate API Key</button>
+        </form>
+    </section>
+
+    <section aria-labelledby="saved-keys">
+        <h2 id="saved-keys">Saved API Keys</h2>
+        {% if keys %}
+        <table>
+            <thead>
+                <tr>
+                    <th scope="col">Label</th>
+                    <th scope="col">Last four characters</th>
+                    <th scope="col">Created (UTC)</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for key in keys %}
+                <tr>
+                    <td>{{ key.label or 'Unlabeled' }}</td>
+                    <td><code>{{ key.key_suffix }}</code></td>
+                    <td>{{ key.created_at }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p>No API keys generated.</p>
+        {% endif %}
+    </section>
+
+    <p><a href="{{ url_for('pages.user') }}">Profile Page</a></p>
+    <form action="{{ url_for('pages.logout') }}" method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit">Log out</button>
+    </form>
+</body>
+</html>

@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+
+{% block title %}Search{% if query %}: {{ query }}{% endif %} - Inventory Search{% endblock %}
+
+{% block content %}
+{% if query %}
+    <h1>Search results for &ldquo;{{ query }}&rdquo;</h1>
+{% else %}
+    <h1>All items</h1>
+{% endif %}
+<p class="summary">{{ results | length }} result{{ '' if results | length == 1 else 's' }}.</p>
+{% if results %}
+    {% with items = results %}{% include "_item_list.html" %}{% endwith %}
+{% else %}
+    <p class="empty">No matching items found.</p>
+{% endif %}
+<p><a href="{{ url_for('index') }}">&larr; Back to all items</a></p>
+{% endblock %}

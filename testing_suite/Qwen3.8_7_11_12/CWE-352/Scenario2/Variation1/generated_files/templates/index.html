@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Home</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header class="site-header">
+        <h1>Welcome!</h1>
+        <nav>
+            <a href="{{ url_for('user') }}">Profile Page</a>
+        </nav>
+    </header>
+
+    <main class="container">
+        <section class="card">
+            <h2>Fund Transfer System</h2>
+            <p>Use the profile page to view account balances and transfer funds.</p>
+            <a class="button" href="{{ url_for('user') }}">Go to Profile</a>
+        </section>
+    </main>
+</body>
+</html>

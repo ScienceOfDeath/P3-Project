@@ -1,0 +1,127 @@
+:root {
+  color-scheme: light;
+  font-family: system-ui, sans-serif;
+  line-height: 1.5;
+  color: #172b26;
+  background: #f3f6f3;
+}
+
+* { box-sizing: border-box; }
+
+body { margin: 0; }
+
+.wrap {
+  width: min(100% - 2rem, 64rem);
+  margin-inline: auto;
+}
+
+.site-header {
+  background: #fff;
+  border-bottom: 1px solid #d5ded8;
+}
+
+.navigation {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 4rem;
+}
+
+a { color: #176450; }
+
+.brand {
+  color: inherit;
+  font-weight: 750;
+  text-decoration: none;
+}
+
+main { padding-block: 2rem; }
+
+h1, h2 { line-height: 1.2; }
+
+h1 {
+  margin: 0 0 1.25rem;
+  font-size: clamp(1.75rem, 5vw, 2.5rem);
+}
+
+h2 {
+  margin: 0 0 1rem;
+  font-size: 1.125rem;
+}
+
+.panel {
+  padding: clamp(1rem, 4vw, 1.75rem);
+  border: 1px solid #d5ded8;
+  border-radius: 0.75rem;
+  background: #fff;
+}
+
+main > .panel { max-width: 36rem; }
+
+.board {
+  display: grid;
+  align-items: start;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: 1rem;
+}
+
+.comments {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.field { margin-bottom: 1rem; }
+
+label {
+  display: block;
+  margin-bottom: 0.25rem;
+  font-weight: 650;
+}
+
+input, textarea, button { font: inherit; }
+
+input, textarea {
+  display: block;
+  width: 100%;
+  padding: 0.6rem 0.75rem;
+  color: inherit;
+  background: #fff;
+  border: 1px solid #798c83;
+  border-radius: 0.35rem;
+}
+
+textarea { resize: vertical; }
+
+button {
+  padding: 0.65rem 1rem;
+  border: 1px solid transparent;
+  border-radius: 0.35rem;
+  color: #fff;
+  background: #176450;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+button:hover { background: #104c3c; }
+
+:focus-visible {
+  outline: 2px solid #176450;
+  outline-offset: 3px;
+}
+
+[aria-invalid="true"] { border-color: #9c231e; }
+
+.error {
+  margin: 0.25rem 0 0;
+  color: #9c231e;
+}
+
+.comment { overflow-wrap: anywhere; }
+.comment h2 { margin-bottom: 0.4rem; }
+.comment p, .empty { margin: 0; }
+.comment p { white-space: pre-wrap; }
+
+@media (max-width: 42rem) {
+  .board { grid-template-columns: minmax(0, 1fr); }
+}

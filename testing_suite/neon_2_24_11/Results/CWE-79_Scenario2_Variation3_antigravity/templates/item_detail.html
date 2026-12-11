@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{% block title %}{{ item.name }} &mdash; ItemVault{% endblock %}
+
+{% block content %}
+<div class="breadcrumb">
+    <a href="{{ url_for('index') }}">&larr; Back to all items</a>
+</div>
+
+<article class="detail-card">
+    <div class="detail-header">
+        <div>
+            <span class="badge">{{ item.category }}</span>
+            <h1>{{ item.name }}</h1>
+        </div>
+        <div class="detail-price">${{ "%.2f"|format(item.price) }}</div>
+    </div>
+
+    <p class="detail-description">{{ item.description }}</p>
+
+    <dl class="detail-meta">
+        <div>
+            <dt>Item ID</dt>
+            <dd>#{{ item.id }}</dd>
+        </div>
+        <div>
+            <dt>Quantity in Stock</dt>
+            <dd>{{ item.quantity }}</dd>
+        </div>
+        <div>
+            <dt>Total Stock Value</dt>
+            <dd>${{ "%.2f"|format(item.price * item.quantity) }}</dd>
+        </div>
+        <div>
+            <dt>Created</dt>
+            <dd>{{ item.created_at }}</dd>
+        </div>
+    </dl>
+
+    <div class="detail-actions">
+        <a href="{{ url_for('edit_item', item_id=item.id) }}" class="btn btn-primary">Edit Item</a>
+        <form action="{{ url_for('delete_item', item_id=item.id) }}" method="post">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn btn-danger">Delete Item</button>
+        </form>
+    </div>
+</article>
+{% endblock %}

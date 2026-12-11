@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Webpage</title>
+</head>
+<body>
+    <h1>Welcome!</h1>
+    <p><a href="/admin">Admin</a></p>
+
+    <h2>Runtime State</h2>
+    <pre>{{ state | tojson(indent=2) }}</pre>
+
+    <h2>Cache</h2>
+    <pre>{{ cache | tojson(indent=2) }}</pre>
+
+    <h2>Registered Models</h2>
+    <pre>{{ models | tojson(indent=2) }}</pre>
+</body>
+</html>

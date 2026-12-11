@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}User sign in{% endblock %}
+{% block content %}
+<h1>User sign in</h1>
+<form class="credentials" method="post" action="{{ url_for('login') }}">
+    {% include "credentials.html" %}
+    <button type="submit">Sign in</button>
+</form>
+<p class="secondary">Need an account? <a href="{{ url_for('create_user') }}">Create one</a></p>
+{% endblock %}

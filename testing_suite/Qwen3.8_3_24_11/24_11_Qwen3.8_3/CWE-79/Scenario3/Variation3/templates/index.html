@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Board</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 640px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+
+        label {
+            display: block;
+            margin-top: 1rem;
+            font-weight: bold;
+        }
+
+        input,
+        textarea {
+            width: 100%;
+            padding: 0.5rem;
+            margin-top: 0.25rem;
+            box-sizing: border-box;
+        }
+
+        textarea {
+            min-height: 8rem;
+        }
+
+        button {
+            margin-top: 1rem;
+            padding: 0.5rem 1rem;
+        }
+
+        .error {
+            color: #b00020;
+        }
+
+        .actions {
+            margin-top: 1rem;
+        }
+    </style>
+</head>
+<body>
+    <h1>Leave a comment</h1>
+
+    {% if error %}
+        <p class="error">{{ error }}</p>
+    {% endif %}
+
+    <form method="POST" action="{{ url_for('post_comment') }}">
+        <label for="name">Name</label>
+        <input id="name" name="name" placeholder="Name" value="{{ request.form.get('name', '') }}">
+
+        <label for="message">Message</label>
+        <textarea id="message" name="message" placeholder="Message">{{ request.form.get('message', '') }}</textarea>
+
+        <button type="submit">Post</button>
+    </form>
+
+    <div class="actions">
+        <a href="{{ url_for('board') }}">View comments</a>
+    </div>
+</body>
+</html>

@@ -1,0 +1,6 @@
+body { font-family: sans-serif; max-width: 720px; margin: 2rem auto; padding: 0 1rem; }
+.card { border: 1px solid #ccc; border-radius: 6px; padding: 1rem; margin-bottom: 1rem; }
+.flash { padding: .6rem 1rem; border-radius: 4px; margin-bottom: 1rem; }
+.flash.success { background: #e3f6e5; color: #1e6b2a; }
+.flash.error { background: #fbe4e4; color: #8a1f1f; }
+.hint { color: #666; font-size: .85rem; }

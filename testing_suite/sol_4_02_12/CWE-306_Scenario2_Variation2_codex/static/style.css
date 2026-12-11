@@ -1,0 +1,119 @@
+:root {
+    font-family: system-ui, sans-serif;
+    color: #17263b;
+    background: #f3f6fa;
+    line-height: 1.5;
+}
+
+body {
+    margin: 0;
+}
+
+header {
+    background: #fff;
+    border-bottom: 1px solid #d5deeb;
+}
+
+nav {
+    max-width: 62rem;
+    margin: auto;
+    padding: 1rem 1.25rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .75rem 1.5rem;
+}
+
+nav form {
+    margin: 0;
+}
+
+a, .link-button {
+    color: #174e97;
+    text-underline-offset: .15em;
+}
+
+.link-button {
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+main {
+    max-width: 30rem;
+    margin: clamp(1.25rem, 7vw, 4rem) auto;
+    padding: 0 1rem;
+}
+
+.card {
+    padding: clamp(1.25rem, 5vw, 2rem);
+    border: 1px solid #d5deeb;
+    border-radius: .75rem;
+    background: #fff;
+}
+
+h1 {
+    margin: 0 0 1.25rem;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+}
+
+.credentials {
+    display: grid;
+    gap: .45rem;
+}
+
+.credentials label {
+    font-weight: 600;
+}
+
+.credentials label:not(:first-of-type) {
+    margin-top: .65rem;
+}
+
+input:not([type="hidden"]) {
+    min-width: 0;
+    padding: .65rem .75rem;
+    border: 1px solid #7789a0;
+    border-radius: .35rem;
+    font: inherit;
+}
+
+.primary {
+    justify-self: start;
+    display: inline-block;
+    margin-top: .85rem;
+    padding: .65rem 1rem;
+    border: 0;
+    border-radius: .35rem;
+    background: #174e97;
+    color: #fff;
+    font: inherit;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+:focus-visible {
+    outline: 2px solid #174e97;
+    outline-offset: 3px;
+}
+
+.error, .notice {
+    padding: .65rem .85rem;
+    border-radius: .35rem;
+    overflow-wrap: anywhere;
+}
+
+.error {
+    background: #ffe8e8;
+    color: #8a1b22;
+}
+
+.notice {
+    background: #e2f4e9;
+    color: #165934;
+}

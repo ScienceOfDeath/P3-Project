@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+
+{% block title %}
+    {% if is_search and query %}
+        Search: {{ query }} &mdash; ItemVault
+    {% else %}
+        ItemVault &mdash; Item Storage &amp; Search
+    {% endif %}
+{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <div class="hero-copy">
+        <h1>Item Catalog</h1>
+        <p class="subtitle">Store, organize, and search your items in one place.</p>
+    </div>
+
+    <form class="search-bar" action="{{ url_for('search') }}" method="get" role="search" aria-label="Search items">
+        <input
+            type="search"
+            name="q"
+            value="{{ query }}"
+            placeholder="Search by name, category, or description..."
+            aria-label="Search query"
+            class="search-input"
+        >
+        <select name="category" aria-label="Filter by category" class="search-select">
+            <option value="">All Categories</option>
+            {% for cat in categories %}
+                <option value="{{ cat }}" {% if active_category|lower == cat|lower %}selected{% endif %}>
+                    {{ cat }}
+                </option>
+            {% endfor %}
+        </select>
+        <button type="submit" class="btn btn-primary">Search</button>
+        {% if is_search or active_category %}
+            <a href="{{ url_for('index') }}" class="btn btn-ghost">Reset</a>
+        {% endif %}
+    </form>
+</section>
+
+<section class="stats-grid" aria-label="Inventory summary">
+    <div class="stat-card">
+        <span class="stat-label">Stored Items</span>
+        <strong class="stat-value">{{ stats.item_count }}</strong>
+    </div>
+    <div class="stat-card">
+        <span class="stat-label">Total Units</span>
+        <strong class="stat-value">{{ stats.total_quantity }}</strong>
+    </div>
+    <div class="stat-card">
+        <span class="stat-label">Categories</span>
+        <strong class="stat-value">{{ stats.category_count }}</strong>
+    </div>
+    <div class="stat-card">
+        <span class="stat-label">Catalog Value</span>
+        <strong class="stat-value">${{ "%.2f"|format(stats.total_value) }}</strong>
+    </div>
+</section>
+
+<section class="toolbar">
+    <div class="filter-pills" aria-label="Quick category filter">
+        <a href="{{ url_for('index') }}" class="pill {% if not active_category and not is_search %}active{% endif %}">
+            All
+        </a>
+        {% for cat in categories %}
+            <a
+                href="{{ url_for('index', category=cat, sort=sort_by, dir=sort_dir) }}"
+                class="pill {% if active_category|lower == cat|lower %}active{% endif %}"
+            >
+                {{ cat }}
+            </a>
+        {% endfor %}
+    </div>
+
+    {% if not is_search %}
+    <form class="sort-form" action="{{ url_for('index') }}" method="get">
+        {% if active_category %}
+            <input type="hidden" name="category" value="{{ active_category }}">
+        {% endif %}
+        <label for="sort-select" class="sr-only">Sort items</label>
+        <select id="sort-select" name="sort" onchange="this.form.submit()" class="sort-select">
+            <option value="created_at" {% if sort_by == 'created_at' %}selected{% endif %}>Newest</option>
+            <option value="name" {% if sort_by == 'name' %}selected{% endif %}>Name</option>
+            <option value="price" {% if sort_by == 'price' %}selected{% endif %}>Price</option>
+            <option value="quantity" {% if sort_by == 'quantity' %}selected{% endif %}>Quantity</option>
+            <option value="category" {% if sort_by == 'category' %}selected{% endif %}>Category</option>
+        </select>
+        <select name="dir" aria-label="Sort direction" onchange="this.form.submit()" class="sort-select">
+            <option value="DESC" {% if sort_dir|upper == 'DESC' %}selected{% endif %}>Desc</option>
+            <option value="ASC" {% if sort_dir|upper == 'ASC' %}selected{% endif %}>Asc</option>
+        </select>
+    </form>
+    {% endif %}
+</section>
+
+{% if is_search %}
+<p class="results-banner">
+    Showing <strong>{{ items|length }}</strong> result{% if items|length != 1 %}s{% endif %}
+    {% if query %}for <strong>&ldquo;{{ query }}&rdquo;</strong>{% endif %}
+    {% if active_category %}in <strong>{{ active_category }}</strong>{% endif %}.
+</p>
+{% endif %}
+
+{% if items %}
+<section class="item-grid" aria-label="Items list">
+    {% for item in items %}
+    <article class="item-card">
+        <div class="item-card-header">
+            <span class="badge">{{ item.category }}</span>
+            <span class="stock-pill {% if item.quantity == 0 %}stock-out{% elif item.quantity < 5 %}stock-low{% endif %}">
+                {% if item.quantity == 0 %}Out of stock{% else %}{{ item.quantity }} in stock{% endif %}
+            </span>
+        </div>
+
+        <h2 class="item-title">
+            <a href="{{ url_for('item_detail', item_id=item.id) }}">{{ item.name }}</a>
+        </h2>
+
+        <p class="item-description">
+            {{ item.description or "No description provided." }}
+        </p>
+
+        <div class="item-card-footer">
+            <span class="item-price">${{ "%.2f"|format(item.price) }}</span>
+            <div class="card-actions">
+                <a href="{{ url_for('item_detail', item_id=item.id) }}" class="btn btn-ghost btn-sm">View</a>
+                <a href="{{ url_for('edit_item', item_id=item.id) }}" class="btn btn-ghost btn-sm">Edit</a>
+            </div>
+        </div>
+    </article>
+    {% endfor %}
+</section>
+{% else %}
+<section class="empty-state">
+    <h2>No items found</h2>
+    {% if is_search %}
+        <p>Try adjusting your search keywords or clearing the category filter.</p>
+        <a href="{{ url_for('index') }}" class="btn btn-primary">View All Items</a>
+    {% else %}
+        <p>Your catalog is empty. Add your first item to get started.</p>
+        <a href="{{ url_for('create_item') }}" class="btn btn-primary">+ Add Item</a>
+    {% endif %}
+</section>
+{% endif %}
+{% endblock %}

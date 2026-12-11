@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Add item | Fieldstock{% endblock %}
+
+{% macro field_feedback(field) %}
+    {% if field in errors %}<span class="field-error" id="{{ field }}-error">{{ errors[field] }}</span>{% endif %}
+{% endmacro %}
+
+{% macro field_attributes(field) %}
+    id="{{ field }}" name="{{ field }}"
+    {% if field in errors %}aria-invalid="true" aria-describedby="{{ field }}-error"{% endif %}
+{% endmacro %}
+
+{% block content %}
+    <section class="form-page" aria-labelledby="page-title">
+        <a class="back-link" href="{{ url_for('index') }}">← Back to inventory</a>
+        <h1 id="page-title">Add an item</h1>
+        <form class="item-form" method="post" action="{{ url_for('new_item') }}">
+            <input type="hidden" name="token" value="{{ token }}">
+            {% if 'form' in errors %}<p class="field-error" role="alert">{{ errors.form }}</p>{% endif %}
+            <div class="field">
+                <label for="name">Item name</label>
+                <input {{ field_attributes('name') }} value="{{ values.get('name', '') }}" maxlength="100" required>
+                {{ field_feedback('name') }}
+            </div>
+            <div class="field">
+                <label for="category">Category</label>
+                <input {{ field_attributes('category') }} value="{{ values.get('category', '') }}" list="category-options" maxlength="40" required>
+                <datalist id="category-options">
+                    {% for category in categories %}<option value="{{ category }}"></option>{% endfor %}
+                </datalist>
+                {{ field_feedback('category') }}
+            </div>
+            <div class="field">
+                <label for="quantity">Quantity</label>
+                <input {{ field_attributes('quantity') }} value="{{ values.get('quantity', '') }}" type="number" min="0" max="999999" step="1" required>
+                {{ field_feedback('quantity') }}
+            </div>
+            <div class="field">
+                <label for="description">Description <span class="optional">(optional)</span></label>
+                <textarea {{ field_attributes('description') }} rows="4" maxlength="500">{{ values.get('description', '') }}</textarea>
+                {{ field_feedback('description') }}
+            </div>
+            <div class="form-actions">
+                <button class="button button-accent" type="submit">Save item</button>
+                <a class="button button-outline" href="{{ url_for('index') }}">Cancel</a>
+            </div>
+        </form>
+    </section>
+{% endblock %}

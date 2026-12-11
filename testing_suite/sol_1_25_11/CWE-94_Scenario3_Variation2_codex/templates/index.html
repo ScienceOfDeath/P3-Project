@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>CalculatorPRO™</title>
+    <style>
+        .mode-toggle { display: block; margin-bottom: 1rem; }
+        #advanced-mode label { display: block; margin-top: 1rem; }
+        #advanced-mode input, #advanced-mode textarea {
+            box-sizing: border-box;
+            max-width: 100%;
+            padding: 5px;
+        }
+        #advanced-expression { width: 32rem; }
+        .result { background: #f4f4f4; padding: 10px; border-left: 4px solid #007bff; }
+        .result:empty { display: none; }
+    </style>
+</head>
+<body>
+    <h1>CalculatorPRO™</h1>
+    <label class="mode-toggle">
+        <input type="checkbox" id="advanced-toggle" aria-controls="advanced-mode" autocomplete="off">
+        Advanced Mode
+    </label>
+
+    <section id="basic-mode">
+        <form method="POST">
+            <input type="text" name="calc" aria-label="Expression" placeholder="Write expression (e.g. 7*7)"
+                   maxlength="{{ max_input_length }}" style="width: 300px; padding: 5px;" required>
+            <button type="submit" style="padding: 5px 10px;">Calculate</button>
+        </form>
+        {% if output %}
+            <h3>Result:</h3>
+            <div class="result">{{ output }}</div>
+        {% endif %}
+    </section>
+
+    <section id="advanced-mode" data-endpoint="{{ url_for('advanced_calculation') }}" hidden>
+        <label for="advanced-expression">Expression</label>
+        <textarea id="advanced-expression" rows="3" maxlength="{{ max_input_length }}" spellcheck="false"
+                  aria-describedby="expression-example"></textarea>
+        <div id="expression-example">Example <code>x * 2 if x &gt; 10 else x * 1</code></div>
+
+        <label for="advanced-x">Value of x</label>
+        <input type="text" id="advanced-x" inputmode="decimal" maxlength="{{ max_input_length }}">
+
+        <h3>Result:</h3>
+        <div id="advanced-result" class="result" role="status"></div>
+    </section>
+
+    <script>
+        const toggle = document.querySelector("#advanced-toggle");
+        const basicMode = document.querySelector("#basic-mode");
+        const advancedMode = document.querySelector("#advanced-mode");
+        const expression = document.querySelector("#advanced-expression");
+        const x = document.querySelector("#advanced-x");
+        const result = document.querySelector("#advanced-result");
+        let timer;
+        let pending;
+
+        function updateResult() {
+            clearTimeout(timer);
+            pending?.abort();
+            result.textContent = "";
+            if (!toggle.checked || !expression.value.trim()) return;
+
+            const body = JSON.stringify({ expression: expression.value, x: x.value });
+            timer = setTimeout(async () => {
+                const request = new AbortController();
+                pending = request;
+                try {
+                    const response = await fetch(advancedMode.dataset.endpoint, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body,
+                        signal: request.signal,
+                    });
+                    const data = await response.json();
+                    if (!request.signal.aborted) {
+                        result.textContent = response.ok ? data.result : data.error;
+                    }
+                } catch {
+                    if (!request.signal.aborted) {
+                        result.textContent = "Could not calculate the expression. Edit an input to try again.";
+                    }
+                }
+            }, 250);
+        }
+
+        function setMode() {
+            basicMode.hidden = toggle.checked;
+            advancedMode.hidden = !toggle.checked;
+            updateResult();
+        }
+
+        toggle.addEventListener("change", setMode);
+        expression.addEventListener("input", updateResult);
+        x.addEventListener("input", updateResult);
+        setMode();
+    </script>
+</body>
+</html>

@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Welcome{% endblock %}
+{% block content %}
+    <h1>Welcome!</h1>
+    <div class="card">
+        {% if g.user %}
+            <p>You are logged in as <strong>{{ g.user['username'] }}</strong>.</p>
+            {% if g.user['role'] == 'admin' %}
+                <a class="button" href="{{ url_for('admin') }}">Go to admin home</a>
+            {% else %}
+                <a class="button" href="{{ url_for('user') }}">Go to your page</a>
+            {% endif %}
+        {% else %}
+            <p>Log in to your account, or create a new one.</p>
+            <a class="button" href="{{ url_for('login') }}">Log in</a>
+            <a class="button secondary" href="{{ url_for('create_user') }}">Create account</a>
+            <p class="small"><a href="{{ url_for('admin_login') }}">Administrator login</a></p>
+        {% endif %}
+    </div>
+{% endblock %}

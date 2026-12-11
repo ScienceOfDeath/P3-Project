@@ -1,0 +1,151 @@
+:root {
+  color-scheme: light;
+  font-family: system-ui, sans-serif;
+  line-height: 1.5;
+  color: #203128;
+  background: #f5f6f2;
+  --accent: #235641;
+  --border: #d6ddd5;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+.shell {
+  width: min(43rem, calc(100% - 2rem));
+  margin-inline: auto;
+}
+
+.site-header {
+  background: #fff;
+  border-bottom: 1px solid var(--border);
+}
+
+.navigation, .board-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem 1rem;
+}
+
+.navigation {
+  padding-block: 1rem;
+}
+
+a {
+  color: var(--accent);
+  text-underline-offset: 0.2em;
+}
+
+.brand {
+  color: inherit;
+  font-weight: 750;
+  text-decoration: none;
+}
+
+main {
+  padding-block: clamp(2.5rem, 8vw, 5rem);
+}
+
+h1 {
+  margin: 0;
+  font-size: clamp(2rem, 5vw, 3rem);
+  line-height: 1.1;
+  letter-spacing: -0.04em;
+}
+
+.panel {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 0.9rem;
+  padding: clamp(1rem, 4vw, 2rem);
+}
+
+.form, .comments, .empty {
+  margin: 1.5rem 0 0;
+}
+
+.form {
+  display: grid;
+  justify-items: start;
+  gap: 1.25rem;
+}
+
+.field {
+  width: 100%;
+}
+
+label {
+  display: block;
+  margin-bottom: 0.4rem;
+  font-weight: 650;
+}
+
+input, textarea {
+  width: 100%;
+  border: 1px solid #7b8b80;
+  border-radius: 0.45rem;
+  padding: 0.65rem 0.75rem;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+}
+
+textarea {
+  display: block;
+  resize: vertical;
+}
+
+.button {
+  display: inline-block;
+  border: 0;
+  border-radius: 0.45rem;
+  background: var(--accent);
+  color: #fff;
+  padding: 0.65rem 1rem;
+  font: inherit;
+  font-weight: 650;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.button:hover {
+  background: #163d2d;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.error {
+  margin: 0.4rem 0 0;
+  color: #a02228;
+}
+
+.comments {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 0.75rem;
+}
+
+.comment {
+  overflow-wrap: anywhere;
+}
+
+.comment h2 {
+  margin: 0;
+  font-size: 1.125rem;
+}
+
+.comment p {
+  margin: 0.5rem 0 0;
+  white-space: pre-wrap;
+}

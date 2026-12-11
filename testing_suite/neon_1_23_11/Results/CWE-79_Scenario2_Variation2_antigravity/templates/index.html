@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+
+{% block title %}Inventory Search &amp; Catalog{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <h1>Inventory Catalog</h1>
+    <p class="subtitle">Browse, search, and manage items stored in the SQLite database.</p>
+
+    <form class="search-form" action="{{ url_for('search') }}" method="get">
+        <input
+            type="text"
+            name="q"
+            placeholder="Search items by name, category, or description..."
+            aria-label="Search items"
+        >
+        <select name="category" aria-label="Filter by category">
+            <option value="">All Categories</option>
+            {% for cat in categories %}
+                <option value="{{ cat }}" {% if cat == selected_category %}selected{% endif %}>{{ cat }}</option>
+            {% endfor %}
+        </select>
+        <button class="btn btn-primary" type="submit">Search</button>
+    </form>
+</section>
+
+<section class="stats-grid">
+    <div class="stat-card">
+        <span class="stat-label">Items Listed</span>
+        <strong class="stat-value">{{ items|length }}</strong>
+    </div>
+    <div class="stat-card">
+        <span class="stat-label">Total Units in Stock</span>
+        <strong class="stat-value">{{ total_quantity }}</strong>
+    </div>
+    <div class="stat-card">
+        <span class="stat-label">Total Inventory Value</span>
+        <strong class="stat-value">${{ "%.2f"|format(total_value) }}</strong>
+    </div>
+</section>
+
+<section class="card">
+    <div class="card-header">
+        <h2>
+            {% if selected_category %}
+                Items in "{{ selected_category }}"
+            {% else %}
+                All Stored Items
+            {% endif %}
+        </h2>
+        <div class="filter-chips">
+            <a class="chip {% if not selected_category %}chip-active{% endif %}" href="{{ url_for('index') }}">All</a>
+            {% for cat in categories %}
+                <a
+                    class="chip {% if cat == selected_category %}chip-active{% endif %}"
+                    href="{{ url_for('index', category=cat) }}"
+                >{{ cat }}</a>
+            {% endfor %}
+        </div>
+    </div>
+
+    {% if items %}
+        <div class="table-wrap">
+            <table class="item-table">
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Category</th>
+                        <th>Description</th>
+                        <th class="num">Qty</th>
+                        <th class="num">Price</th>
+                        <th class="actions">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in items %}
+                        <tr>
+                            <td class="item-name">{{ item["name"] }}</td>
+                            <td><span class="badge">{{ item["category"] }}</span></td>
+                            <td class="item-desc">{{ item["description"] or "—" }}</td>
+                            <td class="num">{{ item["quantity"] }}</td>
+                            <td class="num">${{ "%.2f"|format(item["price"]) }}</td>
+                            <td class="actions">
+                                <a class="btn btn-small btn-secondary" href="{{ url_for('edit_item', item_id=item['id']) }}">Edit</a>
+                                <form class="inline-form" action="{{ url_for('remove_item', item_id=item['id']) }}" method="post">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <button class="btn btn-small btn-danger" type="submit">Delete</button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <p>No items found in the inventory.</p>
+            <a class="btn btn-primary" href="{{ url_for('new_item') }}">Add your first item</a>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

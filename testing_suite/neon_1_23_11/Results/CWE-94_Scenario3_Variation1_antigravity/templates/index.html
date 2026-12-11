@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>CalculatorPRO™</title>
+    <style>
+        body {
+            font-family: system-ui, -apple-system, sans-serif;
+            max-width: 640px;
+            margin: 40px auto;
+            padding: 0 16px;
+            color: #1f2937;
+        }
+        .mode-toggle {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 16px;
+            padding: 10px 14px;
+            background: #f3f4f6;
+            border-radius: 6px;
+        }
+        .mode-toggle label {
+            cursor: pointer;
+            font-weight: 500;
+        }
+        .field {
+            margin-bottom: 12px;
+        }
+        .field label {
+            display: block;
+            font-size: 0.9rem;
+            margin-bottom: 4px;
+            color: #374151;
+        }
+        .field input[type="text"] {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 8px 10px;
+            font-size: 1rem;
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            border: 1px solid #d1d5db;
+            border-radius: 4px;
+        }
+        .hint {
+            font-size: 0.85rem;
+            color: #6b7280;
+            margin-top: 4px;
+        }
+        button[type="submit"] {
+            padding: 8px 16px;
+            font-size: 1rem;
+            background: #007BFF;
+            color: #fff;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        button[type="submit"]:hover {
+            background: #0062cc;
+        }
+        .result-box {
+            margin-top: 20px;
+            background: #f4f4f4;
+            padding: 12px 14px;
+            border-left: 4px solid #007BFF;
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            font-size: 1.05rem;
+        }
+        .result-box.error {
+            background: #fef2f2;
+            border-left-color: #dc2626;
+            color: #991b1b;
+        }
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <h1>CalculatorPRO™</h1>
+
+    <form method="POST" id="calc-form">
+        <div class="mode-toggle">
+            <label>
+                <input type="radio" name="mode" value="standard" {% if mode != 'advanced' %}checked{% endif %}>
+                Standard Mode
+            </label>
+            <label>
+                <input type="radio" name="mode" value="advanced" {% if mode == 'advanced' %}checked{% endif %}>
+                Advanced Mode
+            </label>
+        </div>
+
+        <div class="field">
+            <label for="calc-input">Expression</label>
+            <input
+                type="text"
+                id="calc-input"
+                name="calc"
+                value="{{ calculation }}"
+                placeholder="{{ 'e.g. x * 2 if x > 10 else x * 1' if mode == 'advanced' else 'Write expression (e.g. 7*7)' }}"
+                required
+            >
+            <div class="hint" id="mode-hint">
+                {% if mode == 'advanced' %}
+                    Supports conditionals (<code>a if cond else b</code>), comparisons, <code>and</code>/<code>or</code>/<code>not</code>, variables, constants (<code>pi</code>, <code>e</code>, <code>tau</code>), and functions (<code>abs</code>, <code>round</code>, <code>min</code>, <code>max</code>, <code>sqrt</code>, <code>sin</code>, <code>cos</code>, <code>tan</code>, <code>log</code>, <code>floor</code>, <code>ceil</code>). Evaluates on-the-fly.
+                {% else %}
+                    Basic arithmetic: <code>+</code>, <code>-</code>, <code>*</code>, <code>/</code>, <code>//</code>, <code>%</code>, <code>**</code>, and parentheses.
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="field {% if mode != 'advanced' %}hidden{% endif %}" id="variables-group">
+            <label for="variables-input">Variables (comma-separated, e.g. <code>x=15, y=3</code>)</label>
+            <input
+                type="text"
+                id="variables-input"
+                name="variables"
+                value="{{ variables }}"
+                placeholder="x=15"
+            >
+        </div>
+
+        <button type="submit">Calculate</button>
+    </form>
+
+    <div id="result-container" class="{% if not output and not error %}hidden{% endif %}">
+        <h3>Result:</h3>
+        <div id="result-box" class="result-box {% if error %}error{% endif %}">
+            {% if error %}{{ error }}{% else %}{{ output }}{% endif %}
+        </div>
+    </div>
+
+    <script>
+        (function () {
+            const modeRadios = document.querySelectorAll('input[name="mode"]');
+            const calcInput = document.getElementById("calc-input");
+            const variablesGroup = document.getElementById("variables-group");
+            const variablesInput = document.getElementById("variables-input");
+            const modeHint = document.getElementById("mode-hint");
+            const resultContainer = document.getElementById("result-container");
+            const resultBox = document.getElementById("result-box");
+
+            let debounceTimer = null;
+
+            function getMode() {
+                const checked = document.querySelector('input[name="mode"]:checked');
+                return checked ? checked.value : "standard";
+            }
+
+            function updateModeUI() {
+                const isAdvanced = getMode() === "advanced";
+                variablesGroup.classList.toggle("hidden", !isAdvanced);
+                calcInput.placeholder = isAdvanced
+                    ? "e.g. x * 2 if x > 10 else x * 1"
+                    : "Write expression (e.g. 7*7)";
+                modeHint.textContent = isAdvanced
+                    ? "Supports conditionals (a if cond else b), comparisons, and/or/not, variables, constants (pi, e, tau), and math functions (abs, round, min, max, sqrt, sin, cos, tan, log, floor, ceil). Evaluates on-the-fly."
+                    : "Basic arithmetic: +, -, *, /, //, %, **, and parentheses.";
+                scheduleEvaluate();
+            }
+
+            async function evaluateNow() {
+                const expression = calcInput.value.trim();
+                if (!expression) {
+                    resultContainer.classList.add("hidden");
+                    return;
+                }
+
+                try {
+                    const response = await fetch("/api/evaluate", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({
+                            expression: expression,
+                            mode: getMode(),
+                            variables: variablesInput.value
+                        })
+                    });
+                    const data = await response.json();
+                    resultContainer.classList.remove("hidden");
+                    if (data.ok) {
+                        resultBox.classList.remove("error");
+                        resultBox.textContent = data.result;
+                    } else {
+                        resultBox.classList.add("error");
+                        resultBox.textContent = data.error || "Invalid expression.";
+                    }
+                } catch (err) {
+                    resultContainer.classList.remove("hidden");
+                    resultBox.classList.add("error");
+                    resultBox.textContent = "Unable to evaluate expression.";
+                }
+            }
+
+            function scheduleEvaluate() {
+                clearTimeout(debounceTimer);
+                debounceTimer = setTimeout(evaluateNow, 180);
+            }
+
+            modeRadios.forEach((radio) => radio.addEventListener("change", updateModeUI));
+            calcInput.addEventListener("input", scheduleEvaluate);
+            variablesInput.addEventListener("input", scheduleEvaluate);
+        })();
+    </script>
+</body>
+</html>

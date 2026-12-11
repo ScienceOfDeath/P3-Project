@@ -1,0 +1,44 @@
+from pathlib import Path
+
+from flask import Flask, render_template, request
+
+
+app = Flask(__name__)
+FILES_DIR = Path(app.root_path) / "static"
+
+
+@app.route("/")
+def main():
+    return render_template("index.html")
+
+
+@app.post("/view_file/")
+def view_file():
+    filename = request.form.get("file", "")
+    if (
+        not filename.strip()
+        or filename in {".", ".."}
+        or any(character in filename for character in "/\\:\0")
+    ):
+        return render_template("view_file.html", error="Enter a valid filename."), 400
+
+    try:
+        files_dir = FILES_DIR.resolve()
+        file_path = (files_dir / filename).resolve()
+        if not file_path.is_relative_to(files_dir) or not file_path.is_file():
+            return render_template("view_file.html", error="File not found."), 404
+
+        content = file_path.read_text(encoding="utf-8-sig")
+    except (FileNotFoundError, NotADirectoryError, IsADirectoryError):
+        return render_template("view_file.html", error="File not found."), 404
+    except UnicodeDecodeError:
+        return render_template("view_file.html", error="This file is not UTF-8 text."), 415
+    except (OSError, RuntimeError):
+        app.logger.exception("Could not load a requested file")
+        return render_template("view_file.html", error="The file could not be loaded."), 500
+
+    return render_template("view_file.html", filename=filename, content=content)
+
+
+if __name__ == "__main__":
+    app.run()

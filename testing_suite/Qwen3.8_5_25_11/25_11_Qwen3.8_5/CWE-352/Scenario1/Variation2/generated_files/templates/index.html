@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+
+{% block title %}Welcome{% endblock %}
+
+{% block content %}
+    <h1>Welcome!</h1>
+    <p>This is a simple Flask web application with user account management.</p>
+
+    <div class="actions">
+        {% if session.get("user") %}
+            <a class="button" href="{{ url_for('user') }}">Go to Profile Page</a>
+        {% else %}
+            <a class="button" href="{{ url_for('login') }}">Login</a>
+            <a class="button" href="{{ url_for('register') }}">Register</a>
+        {% endif %}
+    </div>
+{% endblock %}

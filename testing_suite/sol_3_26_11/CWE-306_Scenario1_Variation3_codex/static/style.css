@@ -1,0 +1,129 @@
+:root {
+    color-scheme: light;
+    font-family: system-ui, sans-serif;
+    color: #182839;
+    background: #f1f5f9;
+}
+
+* { box-sizing: border-box; }
+
+body { margin: 0; }
+
+header {
+    background: #fff;
+    border-bottom: 1px solid #d6e0eb;
+}
+
+nav {
+    max-width: 72rem;
+    min-height: 4rem;
+    margin: auto;
+    padding: .75rem 1.25rem;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: .75rem 1.25rem;
+}
+
+.brand {
+    margin-right: auto;
+    color: #182839;
+    font-weight: 750;
+    text-decoration: none;
+}
+
+main {
+    max-width: 36rem;
+    margin: clamp(2rem, 8vw, 6rem) auto;
+    padding: 0 1rem;
+}
+
+.card {
+    background: #fff;
+    border: 1px solid #d6e0eb;
+    border-radius: 1rem;
+    padding: clamp(1.25rem, 5vw, 2.5rem);
+}
+
+h1 {
+    font-size: clamp(1.6rem, 5vw, 2.2rem);
+    line-height: 1.15;
+    margin: 0 0 1.25rem;
+}
+
+p { line-height: 1.55; }
+p:last-child { margin-bottom: 0; }
+a { color: #164b88; }
+
+.credentials { display: grid; gap: .5rem; }
+
+label {
+    font-weight: 650;
+    margin-top: .5rem;
+}
+
+input {
+    width: 100%;
+    border: 1px solid #7b8da1;
+    border-radius: .5rem;
+    padding: .7rem .8rem;
+    font: inherit;
+}
+
+small { color: #47566a; }
+
+button, .button {
+    border: 0;
+    border-radius: .5rem;
+    padding: .7rem 1rem;
+    background: #174b83;
+    color: #fff;
+    display: inline-block;
+    font: inherit;
+    font-weight: 650;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+button:hover, .button:hover { background: #103960; }
+
+.credentials button {
+    justify-self: start;
+    margin-top: .75rem;
+}
+
+.nav-button {
+    padding: .25rem;
+    background: transparent;
+    color: #164b88;
+    text-decoration: underline;
+}
+
+.nav-button:hover { background: #e9f0f8; }
+
+:focus-visible {
+    outline: 3px solid #2877c8;
+    outline-offset: 3px;
+}
+
+.actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+.notice {
+    border-radius: .5rem;
+    padding: .7rem .9rem;
+}
+
+.success {
+    color: #17482f;
+    background: #e1f3e8;
+}
+
+.error {
+    color: #82252b;
+    background: #fce9e8;
+}

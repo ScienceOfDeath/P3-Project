@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{% if mode == 'signup' %}Create an account{% else %}Log in{% endif %}</title>
+</head>
+
+<body>
+    <h1>{% if mode == 'signup' %}Create an account{% else %}Log in{% endif %}</h1>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <ul>
+                {% for category, message in messages %}
+                    <li>{{ message }}</li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+    {% endwith %}
+
+    <form method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <div>
+            <label for="username">Username:</label>
+            <input type="text" id="username" name="username" required minlength="3" maxlength="50">
+        </div>
+
+        <div>
+            <label for="password">Password:</label>
+            <input type="password" id="password" name="password" required minlength="8">
+        </div>
+
+        <button type="submit">
+            {% if mode == 'signup' %}Sign Up{% else %}Log In{% endif %}
+        </button>
+    </form>
+
+    <p>
+        {% if mode == 'signup' %}
+            Already have an account? <a href="{{ url_for('login') }}">Log in</a>
+        {% else %}
+            Don't have an account? <a href="{{ url_for('signup') }}">Create an account</a>
+        {% endif %}
+    </p>
+</body>
+</html>

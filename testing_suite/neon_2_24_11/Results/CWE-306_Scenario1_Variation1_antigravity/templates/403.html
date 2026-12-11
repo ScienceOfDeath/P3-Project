@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}403 - Access Denied{% endblock %}
+
+{% block content %}
+<h1>Access Denied (403)</h1>
+<div class="card">
+    <p class="error">You do not have permission to access this page. Administrator privileges are required.</p>
+    <div class="actions">
+        <a class="btn" href="{{ url_for('user') }}">Return to User Panel</a>
+        <a class="btn btn-secondary" href="{{ url_for('index') }}">Home</a>
+    </div>
+</div>
+{% endblock %}

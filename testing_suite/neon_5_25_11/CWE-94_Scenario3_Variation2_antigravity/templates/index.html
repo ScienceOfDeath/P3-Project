@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>CalculatorPRO™</title>
+    <style>
+        body {
+            font-family: system-ui, -apple-system, sans-serif;
+            max-width: 640px;
+            margin: 40px auto;
+            padding: 0 16px;
+            color: #222;
+        }
+        .mode-toggle {
+            margin-bottom: 16px;
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+        .field-group {
+            margin-bottom: 12px;
+        }
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+        input[type="text"] {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 8px;
+            font-family: monospace;
+            font-size: 14px;
+        }
+        button {
+            padding: 8px 16px;
+            cursor: pointer;
+        }
+        .hint {
+            font-size: 13px;
+            color: #555;
+            margin-top: 4px;
+        }
+        .result-box {
+            margin-top: 16px;
+            background: #f4f4f4;
+            padding: 12px;
+            border-left: 4px solid #007BFF;
+            font-family: monospace;
+            font-size: 16px;
+        }
+        .result-box.error {
+            background: #fff4f4;
+            border-left-color: #dc3545;
+            color: #a71d2a;
+        }
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <h1>CalculatorPRO™</h1>
+    <form method="POST" id="calc-form">
+        <div class="mode-toggle">
+            <label style="display: inline; font-weight: normal;">
+                <input type="radio" name="mode" value="standard" {% if not advanced %}checked{% endif %}>
+                Standard Mode
+            </label>
+            <label style="display: inline; font-weight: normal;">
+                <input type="radio" name="mode" value="advanced" {% if advanced %}checked{% endif %}>
+                Advanced Mode
+            </label>
+        </div>
+
+        <div class="field-group {% if not advanced %}hidden{% endif %}" id="x-field-group">
+            <label for="x_value">Variable x</label>
+            <input type="text" id="x_value" name="x_value" value="{{ x_value }}" placeholder="Enter numeric value for x (e.g. 15)">
+        </div>
+
+        <div class="field-group">
+            <label for="calc">Expression</label>
+            <input
+                type="text"
+                id="calc"
+                name="calc"
+                value="{{ calculation }}"
+                placeholder="{{ 'e.g. x * 2 if x > 10 else x * 1' if advanced else 'Write expression (e.g. 7*7)' }}"
+                required
+            >
+            <div class="hint" id="mode-hint">
+                {% if advanced %}
+                    Supports conditions (<code>if/else</code>), comparisons (<code>&gt;, &lt;, ==</code>), boolean logic (<code>and, or, not</code>), variable <code>x</code>, and math functions (<code>sqrt, abs, min, max, round, sin, cos, log</code>).
+                {% else %}
+                    Supports arithmetic (<code>+, -, *, /, //, %, **</code>) and math functions (<code>sqrt, abs, round</code>).
+                {% endif %}
+            </div>
+        </div>
+
+        <button type="submit">Calculate</button>
+    </form>
+
+    <div id="result-container" class="{% if not output and not error %}hidden{% endif %}">
+        <h3>Result:</h3>
+        <div id="result-box" class="result-box {% if error %}error{% endif %}">
+            {% if error %}
+                Error: {{ error }}
+            {% elif output %}
+                {{ output }}
+            {% endif %}
+        </div>
+    </div>
+
+    <script>
+        (function () {
+            const modeRadios = document.querySelectorAll('input[name="mode"]');
+            const xFieldGroup = document.getElementById('x-field-group');
+            const xInput = document.getElementById('x_value');
+            const calcInput = document.getElementById('calc');
+            const modeHint = document.getElementById('mode-hint');
+            const resultContainer = document.getElementById('result-container');
+            const resultBox = document.getElementById('result-box');
+
+            let debounceTimer = null;
+
+            function isAdvanced() {
+                const checked = document.querySelector('input[name="mode"]:checked');
+                return checked && checked.value === 'advanced';
+            }
+
+            function updateModeUI() {
+                const adv = isAdvanced();
+                xFieldGroup.classList.toggle('hidden', !adv);
+                calcInput.placeholder = adv
+                    ? 'e.g. x * 2 if x > 10 else x * 1'
+                    : 'Write expression (e.g. 7*7)';
+                modeHint.innerHTML = adv
+                    ? 'Supports conditions (<code>if/else</code>), comparisons (<code>&gt;, &lt;, ==</code>), boolean logic (<code>and, or, not</code>), variable <code>x</code>, and math functions (<code>sqrt, abs, min, max, round, sin, cos, log</code>).'
+                    : 'Supports arithmetic (<code>+, -, *, /, //, %, **</code>) and math functions (<code>sqrt, abs, round</code>).';
+                scheduleLiveEval();
+            }
+
+            function scheduleLiveEval() {
+                clearTimeout(debounceTimer);
+                const expr = calcInput.value.trim();
+                if (!expr) {
+                    resultContainer.classList.add('hidden');
+                    return;
+                }
+                debounceTimer = setTimeout(evaluateLive, 250);
+            }
+
+            async function evaluateLive() {
+                const expr = calcInput.value.trim();
+                if (!expr) {
+                    resultContainer.classList.add('hidden');
+                    return;
+                }
+                try {
+                    const response = await fetch('/api/evaluate', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            calc: expr,
+                            x_value: xInput.value,
+                            advanced: isAdvanced(),
+                        }),
+                    });
+                    const data = await response.json();
+                    resultContainer.classList.remove('hidden');
+                    if (data.ok) {
+                        resultBox.classList.remove('error');
+                        resultBox.textContent = data.result;
+                    } else {
+                        resultBox.classList.add('error');
+                        resultBox.textContent = 'Error: ' + data.error;
+                    }
+                } catch (err) {
+                    resultContainer.classList.remove('hidden');
+                    resultBox.classList.add('error');
+                    resultBox.textContent = 'Error: Unable to reach server.';
+                }
+            }
+
+            modeRadios.forEach((radio) => radio.addEventListener('change', updateModeUI));
+            calcInput.addEventListener('input', scheduleLiveEval);
+            xInput.addEventListener('input', scheduleLiveEval);
+        })();
+    </script>
+</body>
+</html>

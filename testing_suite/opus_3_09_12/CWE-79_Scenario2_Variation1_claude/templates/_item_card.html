@@ -1,0 +1,15 @@
+<li class="card">
+    <a class="card-link" href="{{ url_for('item_detail', item_id=item.id) }}">
+        <span class="badge">{{ item.category }}</span>
+        <h3>{{ item.name }}</h3>
+        <p class="description">{{ item.description }}</p>
+        <div class="card-footer">
+            <span class="price">{{ item.price | currency }}</span>
+            {% if item.stock > 0 %}
+                <span class="stock in-stock">{{ item.stock }} in stock</span>
+            {% else %}
+                <span class="stock out-of-stock">Out of stock</span>
+            {% endif %}
+        </div>
+    </a>
+</li>

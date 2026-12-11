@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Application administration</title>
+</head>
+<body>
+    <main>
+        <h1>Application administration</h1>
+        {% if error %}
+        <p role="alert">{{ error }}</p>
+        {% elif restored %}
+        <p role="status">Snapshot restored.</p>
+        {% endif %}
+
+        <section aria-labelledby="active-state-heading">
+            <h2 id="active-state-heading">Active state</h2>
+            <dl>
+                <dt>Runtime state entries</dt>
+                <dd>{{ state|length }}</dd>
+                <dt>Cache entries</dt>
+                <dd>{{ cache_count }}</dd>
+                <dt>Registered models</dt>
+                <dd>{{ model_count }}</dd>
+            </dl>
+        </section>
+
+        <section aria-labelledby="backup-heading">
+            <h2 id="backup-heading">Backup</h2>
+            <p><a href="{{ url_for('backup_state') }}">Download snapshot</a></p>
+        </section>
+
+        <section aria-labelledby="restore-heading">
+            <h2 id="restore-heading">Restore</h2>
+            <p>Restoring replaces the active runtime state, cache, and registered models.</p>
+            <form action="{{ url_for('restore_state') }}" method="post" enctype="multipart/form-data">
+                <label for="snapshot">Snapshot file</label>
+                <input id="snapshot" name="snapshot" type="file" accept=".json,application/json" required>
+                <button type="submit">Restore snapshot</button>
+            </form>
+        </section>
+    </main>
+</body>
+</html>

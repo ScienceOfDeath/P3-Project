@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Webpage{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <nav>
+        <a href="{{ url_for('index') }}" class="brand">Webpage</a>
+        <div class="links">
+        {% if current_user %}
+            {% if current_user.role == 'admin' %}
+                <a href="{{ url_for('admin') }}">Admin home</a>
+                <a href="{{ url_for('reset_password') }}">Reset passwords</a>
+            {% else %}
+                <a href="{{ url_for('user') }}">My home</a>
+            {% endif %}
+            <span class="who">{{ current_user.username }}</span>
+            <form action="{{ url_for('logout') }}" method="POST" class="inline">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="link-button">Log out</button>
+            </form>
+        {% else %}
+            <a href="{{ url_for('login') }}">Log in</a>
+            <a href="{{ url_for('create_user') }}">Create account</a>
+            <a href="{{ url_for('admin_login') }}">Admin</a>
+        {% endif %}
+        </div>
+    </nav>
+
+    <main>
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+            <p class="flash {{ category }}">{{ message }}</p>
+            {% endfor %}
+        {% endwith %}
+        {% block content %}{% endblock %}
+    </main>
+</body>
+</html>

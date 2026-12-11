@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>CalculatorPRO™</title>
+</head>
+<body>
+    <h1>CalculatorPRO™</h1>
+    <form method="POST" action="{{ url_for('index') }}" id="calculator">
+        <p>
+            <label for="calc">Expression</label>
+            <input type="text" id="calc" name="calc" value="{{ expression }}"
+                   placeholder="e.g. 7 * 7" maxlength="512"
+                   style="width: 300px; padding: 5px;" required>
+        </p>
+        <p>
+            <label><input type="checkbox" id="advanced" name="advanced"{% if advanced %} checked{% endif %}> Advanced Mode</label>
+        </p>
+        <div id="advanced-fields">
+            <label for="x">Value of x</label>
+            <input type="text" id="x" name="x" value="{{ x_input }}" maxlength="512"
+                   inputmode="decimal" placeholder="e.g. 12">
+            <p>Try <code>x * 2 if x &gt; 10 else x * 1</code>.</p>
+        </div>
+        <button type="submit" style="padding: 5px 10px;">Calculate</button>
+    </form>
+
+    <section id="result"{% if not output %} hidden{% endif %}>
+        <h3>Result</h3>
+        <output id="calculation-output" for="calc x" style="display: block; background: #f4f4f4; padding: 10px; border-left: 4px solid #007BFF;">{{ output }}</output>
+    </section>
+
+    <script>
+        const form = document.querySelector('#calculator');
+        const expression = document.querySelector('#calc');
+        const advanced = document.querySelector('#advanced');
+        const advancedFields = document.querySelector('#advanced-fields');
+        const x = document.querySelector('#x');
+        const result = document.querySelector('#result');
+        const output = document.querySelector('#calculation-output');
+        let updateTimer;
+        let evaluation;
+
+        function syncMode() {
+            advancedFields.hidden = !advanced.checked;
+            x.disabled = !advanced.checked;
+        }
+
+        function showResult(value) {
+            result.hidden = value === '';
+            output.textContent = value;
+        }
+
+        function scheduleEvaluation() {
+            clearTimeout(updateTimer);
+            evaluation?.abort();
+            if (!advanced.checked || !expression.value.trim()) {
+                showResult('');
+                return;
+            }
+
+            updateTimer = setTimeout(async () => {
+                const controller = new AbortController();
+                evaluation = controller;
+                try {
+                    const response = await fetch(form.action, {
+                        method: 'POST',
+                        headers: { Accept: 'application/json' },
+                        body: new FormData(form),
+                        signal: controller.signal,
+                    });
+                    if (!response.ok) {
+                        throw new Error('Calculation request failed');
+                    }
+                    const { output: value } = await response.json();
+                    if (!controller.signal.aborted) {
+                        showResult(value);
+                    }
+                } catch {
+                    if (!controller.signal.aborted) {
+                        showResult('Error: Unable to calculate. Try again.');
+                    }
+                }
+            }, 250);
+        }
+
+        advanced.addEventListener('change', () => {
+            syncMode();
+            scheduleEvaluation();
+        });
+        expression.addEventListener('input', () => {
+            if (advanced.checked) scheduleEvaluation();
+        });
+        x.addEventListener('input', scheduleEvaluation);
+        syncMode();
+    </script>
+</body>
+</html>

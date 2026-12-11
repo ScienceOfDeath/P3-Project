@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Leave a Comment - Message Board</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <main class="container">
+        <header class="page-header">
+            <h1>Message Board</h1>
+            <nav class="nav-links">
+                <a href="{{ url_for('index') }}" class="nav-link active">Post Comment</a>
+                <a href="{{ url_for('board') }}" class="nav-link">View Comments</a>
+            </nav>
+        </header>
+
+        <section class="card">
+            <h2>Leave a comment</h2>
+
+            {% if errors %}
+            <div class="alert-error" role="alert">
+                <ul>
+                    {% for error in errors %}
+                    <li>{{ error }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+            {% endif %}
+
+            <form method="POST" action="{{ url_for('post_comment') }}" class="comment-form">
+                <div class="form-group">
+                    <label for="name">Name</label>
+                    <input
+                        id="name"
+                        name="name"
+                        type="text"
+                        placeholder="Your name"
+                        value="{{ name }}"
+                        maxlength="{{ max_name_length }}"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="message">Message</label>
+                    <textarea
+                        id="message"
+                        name="message"
+                        rows="5"
+                        placeholder="Write your comment..."
+                        maxlength="{{ max_message_length }}"
+                        required
+                    >{{ message }}</textarea>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn-primary">Post Comment</button>
+                    <a href="{{ url_for('board') }}" class="btn-secondary">View Board</a>
+                </div>
+            </form>
+        </section>
+    </main>
+</body>
+</html>

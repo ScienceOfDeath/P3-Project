@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Panel</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <nav class="navbar">
+        <a href="{{ url_for('index') }}" class="brand">Account Portal</a>
+        <div class="nav-links">
+            {% if is_admin %}
+                <a href="{{ url_for('admin') }}">Admin Panel</a>
+            {% endif %}
+            <form action="{{ url_for('logout') }}" method="POST">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn-danger btn-nav">Logout</button>
+            </form>
+        </div>
+    </nav>
+
+    <main class="container">
+        <h1>Welcome {{ username }} to your Panel</h1>
+        <div class="card">
+            <h2>Account Overview</h2>
+            <p>You are logged in as <strong>{{ username }}</strong>.</p>
+            <div class="actions">
+                {% if is_admin %}
+                    <a href="{{ url_for('admin') }}" class="btn">Open Admin Panel</a>
+                {% endif %}
+                <form action="{{ url_for('logout') }}" method="POST">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn-danger">Logout</button>
+                </form>
+            </div>
+        </div>
+    </main>
+</body>
+</html>

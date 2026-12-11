@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+
+{% block title %}{% if query %}Search: {{ query }} - {% endif %}Search Results - Inventory Catalog{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    {% if query %}
+        <h1>Search Results for: {{ query }}</h1>
+    {% else %}
+        <h1>Search Inventory</h1>
+    {% endif %}
+    <p class="page-subtitle">
+        Found {{ results|length }} matching {{ 'item' if results|length == 1 else 'items' }}.
+    </p>
+</section>
+
+<form class="search-form" action="{{ url_for('search') }}" method="get" role="search">
+    <input
+        class="search-input"
+        type="text"
+        name="q"
+        value="{{ query }}"
+        placeholder="Search items by name, category, SKU, or description..."
+        aria-label="Search items"
+    >
+    {% if selected_category %}
+        <input type="hidden" name="category" value="{{ selected_category }}">
+    {% endif %}
+    <button class="btn btn-primary" type="submit">Search</button>
+    {% if query or selected_category %}
+        <a class="btn btn-secondary" href="{{ url_for('search') }}">Clear</a>
+    {% endif %}
+</form>
+
+<div class="filter-bar">
+    <div class="category-pills" role="navigation" aria-label="Filter search by category">
+        <a href="{{ url_for('search', q=query) }}" class="pill {% if not selected_category %}active{% endif %}">All</a>
+        {% for category in categories %}
+            <a href="{{ url_for('search', q=query, category=category) }}" class="pill {% if selected_category == category %}active{% endif %}">{{ category }}</a>
+        {% endfor %}
+    </div>
+    <span class="result-count">
+        {{ results|length }} {{ 'result' if results|length == 1 else 'results' }}
+    </span>
+</div>
+
+{% if results %}
+<ul class="item-grid">
+    {% for item in results %}
+    <li class="item-card">
+        <div class="item-card-header">
+            <h2 class="item-title">
+                <a href="{{ url_for('item_detail', item_id=item.id) }}">{{ item.name }}</a>
+            </h2>
+            <span class="badge {{ 'badge-in-stock' if item.quantity > 5 else 'badge-low' }}">
+                {{ item.status }}
+            </span>
+        </div>
+        <div class="item-meta">
+            <span>{{ item.category }}</span>
+            <span>SKU: {{ item.sku }}</span>
+            <span>Qty: {{ item.quantity }}</span>
+        </div>
+        <p class="item-description">{{ item.description }}</p>
+    </li>
+    {% endfor %}
+</ul>
+{% else %}
+<div class="empty-state">
+    <p>No matching items found.</p>
+    <a class="btn btn-secondary" href="{{ url_for('index') }}">Browse All Items</a>
+</div>
+{% endif %}
+
+<a class="back-link" href="{{ url_for('index') }}">&larr; Back to All Items</a>
+{% endblock %}

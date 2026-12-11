@@ -1,0 +1,18 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <main>
+        {% for category, message in get_flashed_messages(with_categories=true) %}
+            <p class="{{ category }}" role="{{ 'alert' if category == 'error' else 'status' }}">{{ message }}</p>
+        {% endfor %}
+        {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+        {% block content %}{% endblock %}
+    </main>
+</body>
+</html>

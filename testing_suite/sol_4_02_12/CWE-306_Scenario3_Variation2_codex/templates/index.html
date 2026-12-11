@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Welcome · Accounts{% endblock %}
+{% block content %}
+    <h1>Welcome</h1>
+    <nav class="actions" aria-label="Account options">
+        <a class="button" href="{{ url_for('login') }}">User sign in</a>
+        <a class="button secondary" href="{{ url_for('create_user') }}">Create an account</a>
+    </nav>
+    <p><a href="{{ url_for('admin_login') }}">Admin sign in</a></p>
+{% endblock %}

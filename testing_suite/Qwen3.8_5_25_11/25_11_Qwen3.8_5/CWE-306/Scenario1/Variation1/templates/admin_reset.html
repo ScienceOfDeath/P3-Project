@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+
+{% block title %}Reset User Password | Flask Account App{% endblock %}
+
+{% block content %}
+    <div class="card">
+        <h1>Reset User Password</h1>
+
+        <form action="{{ url_for('admin_reset') }}" method="POST">
+            <label for="username">User</label>
+            <select id="username" name="username" required>
+                {% for item in users %}
+                    <option value="{{ item['username'] }}" {% if username == item['username'] %}selected{% endif %}>
+                        {{ item['username'] }} ({{ item['role'] }})
+                    </option>
+                {% endfor %}
+            </select>
+
+            <label for="password">New Password</label>
+            <input type="password" id="password" name="password" minlength="8" required>
+
+            <label for="confirm_password">Confirm New Password</label>
+            <input type="password" id="confirm_password" name="confirm_password" minlength="8" required>
+
+            <button type="submit">Change Password</button>
+        </form>
+    </div>
+{% endblock %}

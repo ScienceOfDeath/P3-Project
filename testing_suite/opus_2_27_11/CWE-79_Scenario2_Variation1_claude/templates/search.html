@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+
+{% block title %}{% if query %}Search: {{ query }}{% else %}Search{% endif %}{% endblock %}
+
+{% block content %}
+{% if query %}
+    <h1>Search results for “{{ query }}”</h1>
+{% else %}
+    <h1>Search</h1>
+    <p class="muted">Enter a search term above. Showing all items.</p>
+{% endif %}
+
+<p class="muted">{{ results|length }} result{{ '' if results|length == 1 else 's' }}.</p>
+
+{% if results %}
+    {% with items=results %}{% include "_item_grid.html" %}{% endwith %}
+{% else %}
+    <p class="empty">No matching items found.</p>
+{% endif %}
+
+<p><a href="{{ url_for('index') }}">&larr; Back to all items</a></p>
+{% endblock %}

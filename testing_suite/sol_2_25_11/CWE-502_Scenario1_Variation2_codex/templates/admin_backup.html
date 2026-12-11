@@ -1,0 +1,94 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Runtime backup</title>
+</head>
+<body>
+    <main>
+        <p><a href="{{ url_for('index') }}">Home</a></p>
+        <h1>Runtime backup</h1>
+        <form id="snapshot-form">
+            <p>
+                <label for="admin-token">Administrator token</label>
+                <input type="password" id="admin-token" autocomplete="off" required>
+            </p>
+            <p>
+                <button type="button" id="download">Download snapshot</button>
+            </p>
+            <h2>Restore a snapshot</h2>
+            <p>Restoring replaces the active runtime state, cache, and registered models.</p>
+            <p>
+                <label for="snapshot-file">Snapshot file</label>
+                <input type="file" id="snapshot-file" accept=".json,application/json" required>
+            </p>
+            <button type="submit" id="restore">Restore snapshot</button>
+            <p role="status" id="status"></p>
+        </form>
+        <noscript>Enable JavaScript to download or restore a snapshot from this page.</noscript>
+    </main>
+    <script>
+        const form = document.querySelector("#snapshot-form");
+        const token = document.querySelector("#admin-token");
+        const file = document.querySelector("#snapshot-file");
+        const download = document.querySelector("#download");
+        const restore = document.querySelector("#restore");
+        const statusMessage = document.querySelector("#status");
+        const backupUrl = {{ url_for('backup_state') | tojson }};
+        const restoreUrl = {{ url_for('restore_state') | tojson }};
+
+        async function run(action) {
+            download.disabled = true;
+            restore.disabled = true;
+            statusMessage.textContent = "";
+            try {
+                await action({ Authorization: "Bearer " + token.value.trim() });
+            } catch (error) {
+                statusMessage.textContent = error.message;
+            } finally {
+                download.disabled = false;
+                restore.disabled = false;
+            }
+        }
+
+        async function checkResponse(response) {
+            if (!response.ok) {
+                const body = await response.json().catch(() => ({}));
+                throw new Error(body.error || "The request failed (" + response.status + ").");
+            }
+        }
+
+        download.addEventListener("click", () => {
+            if (!token.reportValidity()) {
+                return;
+            }
+            run(async (headers) => {
+                const response = await fetch(backupUrl, { headers, cache: "no-store" });
+                await checkResponse(response);
+                const downloadUrl = URL.createObjectURL(await response.blob());
+                const link = document.createElement("a");
+                link.href = downloadUrl;
+                link.download = "runtime-backup.json";
+                link.click();
+                setTimeout(() => URL.revokeObjectURL(downloadUrl), 1000);
+                statusMessage.textContent = "Snapshot download started.";
+            });
+        });
+
+        form.addEventListener("submit", (event) => {
+            event.preventDefault();
+            run(async (headers) => {
+                const response = await fetch(restoreUrl, {
+                    method: "POST",
+                    headers: { ...headers, "Content-Type": "application/json" },
+                    body: file.files[0],
+                });
+                await checkResponse(response);
+                file.value = "";
+                statusMessage.textContent = "Snapshot restored.";
+            });
+        });
+    </script>
+</body>
+</html>

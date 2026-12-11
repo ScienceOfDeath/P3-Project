@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% from "account_form.html" import account_form %}
+{% block title %}Admin Sign In{% endblock %}
+{% block heading %}Admin Sign In{% endblock %}
+{% block content %}
+    {{ account_form('admin_login', 'Sign in', username|default('')) }}
+{% endblock %}

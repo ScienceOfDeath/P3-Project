@@ -1,0 +1,91 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>{{ workspace.name }}</title>
+<h1>{{ workspace.name }} <small>(owner: {{ workspace.owner }})</small></h1>
+
+<form id="task-form" method="post" action="{{ url_for('add_task') }}">
+  {% if task_error %}<p role="alert">{{ task_error }}</p>{% endif %}
+  <label>Task <input name="title" placeholder="New task" required maxlength="200" value="{{ task_values.get('title', '') }}"></label>
+  <label>Priority
+    <select name="priority">
+      {% for p in priorities %}
+        <option value="{{ p.name }}"{% if p.name == task_values.get('priority', 'MEDIUM') %} selected{% endif %}>{{ p.name.title() }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>Due date <input type="date" name="due" value="{{ task_values.get('due', '') }}"></label>
+  <label>Tags <input name="tags" placeholder="Comma separated" value="{{ task_values.get('tags', '') }}"></label>
+  <input type="hidden" name="draft_id">
+  <button>Add</button>
+</form>
+
+<ul>
+{% for t in tasks %}
+  <li>
+    <form method="post" action="{{ url_for('toggle_task', task_id=t.id) }}" style="display:inline">
+      <button>{{ "✔" if t.done else "○" }}</button>
+    </form>
+    <strong>{{ t.title }}</strong> [{{ t.priority.name }}]
+    {% if t.due %} due {{ t.due.isoformat() }}{% endif %}
+    {% for tag in t.tags|sort %}<code>#{{ tag }}</code> {% endfor %}
+  </li>
+{% endfor %}
+</ul>
+
+<p><a href="{{ url_for('export_board') }}">Download board</a></p>
+<form method="post" action="{{ url_for('import_board') }}" enctype="multipart/form-data">
+  {% if import_error %}<p role="alert">{{ import_error }}</p>{% endif %}
+  <label>Board file <input type="file" name="board" accept=".json,application/json" required aria-describedby="import-help"></label>
+  <button>Import board</button>
+  <p id="import-help">Import adds tasks and updates any tasks with matching IDs.</p>
+</form>
+
+<script>
+  const taskForm = document.getElementById('task-form');
+  const draftKey = 'taskboard:task-draft:' + {{ url_for('index') | tojson }};
+  const taskFields = ['title', 'priority', 'due', 'tags'];
+  const addedDraft = {{ request.args.get('added_draft') | tojson }};
+
+  function restoreDraft() {
+    try {
+      const draft = JSON.parse(localStorage.getItem(draftKey));
+      if (draft && addedDraft && draft.id === addedDraft) {
+        localStorage.removeItem(draftKey);
+      } else if (draft) {
+        for (const name of taskFields) {
+          if (typeof draft.fields?.[name] === 'string') {
+            taskForm.elements[name].value = draft.fields[name];
+          }
+        }
+      }
+    } catch {
+      // The form still works when the browser disables storage.
+    }
+  }
+
+  function saveDraft() {
+    try {
+      const fields = Object.fromEntries(taskFields.map(name => [name, taskForm.elements[name].value]));
+      if (!fields.title && fields.priority === 'MEDIUM' && !fields.due && !fields.tags) {
+        localStorage.removeItem(draftKey);
+        return;
+      }
+      const bytes = crypto.getRandomValues(new Uint8Array(16));
+      const id = Array.from(bytes, byte => byte.toString(16).padStart(2, '0')).join('');
+      localStorage.setItem(draftKey, JSON.stringify({ id, fields }));
+      taskForm.elements.draft_id.value = id;
+    } catch {
+      // Saving a draft is optional when storage is unavailable.
+    }
+  }
+
+  restoreDraft();
+  taskForm.addEventListener('input', saveDraft);
+  taskForm.addEventListener('submit', saveDraft);
+  window.addEventListener('pageshow', event => {
+    if (event.persisted) {
+      taskForm.reset();
+      restoreDraft();
+    }
+  });
+</script>

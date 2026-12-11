@@ -1,0 +1,130 @@
+:root {
+    color-scheme: light;
+    font: 100%/1.55 system-ui, sans-serif;
+    color: #172635;
+    background: #f0f4f6;
+}
+
+body { margin: 0; }
+
+header {
+    background: #fff;
+    border-bottom: 1px solid #d6e0e5;
+}
+
+nav {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.6rem 1.25rem;
+    max-width: 64rem;
+    margin: auto;
+    padding: 1rem 1.25rem;
+}
+
+a { color: #075c63; }
+
+.brand {
+    margin-right: auto;
+    color: inherit;
+    font-size: 1.125rem;
+    font-weight: 750;
+    text-decoration: none;
+}
+
+main {
+    max-width: 30rem;
+    margin: clamp(2rem, 8vw, 5rem) auto;
+    padding: 0 1rem;
+}
+
+.panel {
+    padding: clamp(1.25rem, 6vw, 2.5rem);
+    background: #fff;
+    border: 1px solid #d6e0e5;
+    border-radius: 0.85rem;
+    box-shadow: 0 0.65rem 2rem #1726350b;
+}
+
+h1 {
+    margin: 0 0 0.9rem;
+    font-size: clamp(1.75rem, 6vw, 2.375rem);
+    line-height: 1.15;
+}
+
+p { margin: 0 0 1rem; }
+
+.account-form {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    margin-top: 1.3rem;
+}
+
+.account-form label { font-weight: 650; }
+
+.account-form input:not([type="hidden"]) {
+    box-sizing: border-box;
+    width: 100%;
+    margin: 0.35rem 0 1rem;
+    padding: 0.65rem 0.75rem;
+    border: 1px solid #8396a0;
+    border-radius: 0.4rem;
+    color: inherit;
+    font: inherit;
+}
+
+.hint {
+    margin-top: -0.65rem;
+    color: #485e6d;
+    font-size: 0.875rem;
+}
+
+button, .button {
+    display: inline-block;
+    box-sizing: border-box;
+    padding: 0.65rem 1rem;
+    border: 1px solid transparent;
+    border-radius: 0.45rem;
+    background: #075c63;
+    color: #fff;
+    font: inherit;
+    font-weight: 650;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+button:hover, .button:hover { background: #06484d; }
+
+.nav-button {
+    padding: 0.35rem 0.7rem;
+    border-color: #8396a0;
+    background: #fff;
+    color: #075c63;
+}
+
+.nav-button:hover { background: #edf4f4; }
+
+:focus-visible {
+    outline: 2px solid #075c63;
+    outline-offset: 3px;
+}
+
+.panel-footer { margin: 1.25rem 0 0; }
+
+.notice {
+    padding: 0.75rem 1rem;
+    border: 1px solid;
+    border-radius: 0.45rem;
+}
+
+.success {
+    background: #e4f6ec;
+    color: #1b583e;
+}
+
+.error {
+    background: #ffefee;
+    color: #862b26;
+}

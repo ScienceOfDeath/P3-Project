@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Form expired{% endblock %}
+{% block content %}
+<section class="card">
+    <h1>Form expired</h1>
+    <p>Go back, reload the page, and submit the form again.</p>
+    <a href="{{ url_for('index') }}">Return to the home page</a>
+</section>
+{% endblock %}

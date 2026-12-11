@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+
+{% block title %}Home{% endblock %}
+
+{% block content %}
+    <div class="card">
+        <h1>Welcome!</h1>
+        <p>This application supports user accounts, user login, admin login, and admin password reset.</p>
+        <ul>
+            <li><a href="{{ url_for('create_user_page') }}">Create a user account</a></li>
+            <li><a href="{{ url_for('login') }}">User login</a></li>
+            <li><a href="{{ url_for('admin_login') }}">Admin login</a></li>
+        </ul>
+    </div>
+{% endblock %}

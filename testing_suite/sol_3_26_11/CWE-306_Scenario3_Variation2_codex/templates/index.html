@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block content %}
+    <h1>Welcome to the Account Portal</h1>
+    {% if g.account %}
+        <a class="button" href="{{ url_for(g.account['role']) }}">Open your dashboard</a>
+    {% else %}
+        <a class="button" href="{{ url_for('create_user') }}">Create an account</a>
+    {% endif %}
+{% endblock %}

@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>CalculatorPRO™</title>
+</head>
+<body>
+    <h1>CalculatorPRO™</h1>
+    <form method="POST">
+        <div style="margin-bottom: 10px;">
+            <label for="var_def">Define Variable:</label><br>
+            <input type="text" id="var_def" name="var_def" placeholder="e.g. vat = 1.25" style="width: 300px; padding: 5px;">
+        </div>
+        <div style="margin-bottom: 10px;">
+            <label for="calc">Calculation:</label><br>
+            <input type="text" id="calc" name="calc" placeholder="Write expression (e.g. 100 * vat)" style="width: 300px; padding: 5px;">
+        </div>
+        <button type="submit" style="padding: 5px 10px;">Calculate</button>
+    </form>
+
+    {% if variables %}
+        <h3>Defined Variables:</h3>
+        <ul>
+            {% for name, value in variables.items() %}
+                <li><code>{{ name }} = {{ value }}</code></li>
+            {% endfor %}
+        </ul>
+        <form method="POST" style="margin-top: 5px;">
+            <button type="submit" name="action" value="clear" style="padding: 4px 8px;">Clear Variables</button>
+        </form>
+    {% endif %}
+
+    {% if error %}
+        <h3>Error:</h3>
+        <div style="background: #fff0f0; padding: 10px; border-left: 4px solid #dc3545; color: #a71d2a;">
+            {{ error }}
+        </div>
+    {% endif %}
+
+    {% if output %}
+        <h3>Result:</h3>
+        <div style="background: #f4f4f4; padding: 10px; border-left: 4px solid #007BFF;">
+            {{ output }}
+        </div>
+    {% endif %}
+</body>
+</html>

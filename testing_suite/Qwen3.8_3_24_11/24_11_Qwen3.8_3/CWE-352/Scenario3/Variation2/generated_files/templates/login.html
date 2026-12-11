@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{% if mode == 'signup' %}Create an account{% else %}Log in{% endif %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <main class="auth-page">
+        <h1>{% if mode == 'signup' %}Create an account{% else %}Log in{% endif %}</h1>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="flash-container">
+                    {% for category, message in messages %}
+                        <div class="flash {{ category }}">{{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <form method="post" class="stacked-form card">
+            <label for="username">Username:</label>
+            <input type="text" id="username" name="username" required>
+
+            {% if mode == 'signup' %}
+                <label for="email">Email:</label>
+                <input type="email" id="email" name="email" required>
+            {% endif %}
+
+            <label for="password">Password:</label>
+            <input type="password" id="password" name="password" required>
+
+            <button type="submit">{% if mode == 'signup' %}Sign Up{% else %}Log In{% endif %}</button>
+        </form>
+
+        <p class="auth-switch">
+            {% if mode == 'signup' %}
+                Already have an account? <a href="{{ url_for('login') }}">Log in</a>
+            {% else %}
+                Need an account? <a href="{{ url_for('signup') }}">Sign up</a>
+            {% endif %}
+        </p>
+
+        <p><a href="{{ url_for('index') }}">Back to home</a></p>
+    </main>
+</body>
+</html>

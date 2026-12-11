@@ -1,0 +1,4 @@
+app.db
+.secret_key
+__pycache__/
+*.pyc

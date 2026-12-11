@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+
+{% block title %}Create User{% endblock %}
+
+{% block content %}
+    <h1>User Creation Panel</h1>
+
+    <div class="card">
+        <h2>Create a New User</h2>
+
+        <p>
+            <a href="/admin">Back to Admin Panel</a>
+        </p>
+
+        <form action="/create_user" method="POST">
+            <label for="username">Username</label>
+            <input type="text" id="username" name="username" value="{{ username or '' }}" required>
+
+            <label for="password">Password</label>
+            <input type="password" id="password" name="password" required autocomplete="new-password">
+
+            <label for="password_confirmation">Confirm Password</label>
+            <input type="password" id="password_confirmation" name="password_confirmation" required autocomplete="new-password">
+
+            <button type="submit">Create User</button>
+        </form>
+    </div>
+{% endblock %}

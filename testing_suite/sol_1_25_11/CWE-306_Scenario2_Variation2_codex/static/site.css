@@ -1,0 +1,71 @@
+:root {
+    color-scheme: light;
+    font: 100%/1.5 system-ui, sans-serif;
+    color: #192834;
+    background: #f3f6f8;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; }
+a { color: #105971; text-underline-offset: 0.2em; }
+a:hover { text-decoration-thickness: 2px; }
+
+.site-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1.5rem;
+    padding: 1rem clamp(1rem, 5vw, 3rem);
+    background: #fff;
+    border-bottom: 1px solid #d5dfe4;
+}
+
+.brand { font-weight: 750; text-decoration: none; }
+.site-header nav { display: flex; align-items: center; gap: 1rem; }
+
+.panel {
+    width: min(100% - 2rem, 32rem);
+    margin: clamp(2rem, 8vw, 5rem) auto;
+    padding: clamp(1.25rem, 5vw, 2.5rem);
+    background: #fff;
+    border: 1px solid #d5dfe4;
+    border-radius: 1rem;
+    overflow-wrap: anywhere;
+}
+
+h1 { margin: 0 0 1.25rem; line-height: 1.15; font-size: clamp(1.75rem, 5vw, 2.25rem); }
+.panel > :last-child { margin-bottom: 0; }
+.credentials, .actions { display: grid; justify-items: start; gap: 1rem; }
+.field { display: grid; gap: 0.35rem; width: 100%; }
+label { font-weight: 650; }
+small { color: #4e606c; }
+
+input {
+    width: 100%;
+    padding: 0.55rem 0.7rem;
+    border: 1px solid #8398a5;
+    border-radius: 0.4rem;
+    font: inherit;
+}
+
+button, .button {
+    display: inline-block;
+    padding: 0.55rem 0.9rem;
+    border: 1px solid transparent;
+    border-radius: 0.4rem;
+    color: #fff;
+    background: #105971;
+    font: inherit;
+    font-weight: 650;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+button:hover, .button:hover { background: #084156; }
+.text-button { padding: 0; color: #105971; background: none; text-decoration: underline; text-underline-offset: 0.2em; }
+.text-button:hover { background: none; text-decoration-thickness: 2px; }
+:focus-visible { outline: 3px solid #247b9b; outline-offset: 3px; }
+.error, .notice { padding: 0.65rem 0.85rem; border-radius: 0.4rem; }
+.error { color: #85231d; background: #fcece9; }
+.notice { color: #1a5a43; background: #e9f6ef; }

@@ -1,0 +1,22 @@
+﻿{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<h1>{{ title }}</h1>
+<form method="post" action="{{ url_for(request.endpoint) }}" class="account-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="token" value="{{ token }}">
+    {% if purpose == "email" %}
+        <p>Use <strong>{{ email }}</strong> to sign in and reset your password.</p>
+        <button type="submit">Confirm email</button>
+    {% else %}
+        <p id="password-hint">Use at least {{ min_password_length }} characters.</p>
+        <label for="password">New password</label>
+        <input id="password" name="password" type="password" autocomplete="new-password"
+               minlength="{{ min_password_length }}" maxlength="128" aria-describedby="password-hint" required>
+        <label for="confirm-password">Confirm password</label>
+        <input id="confirm-password" name="confirm_password" type="password" autocomplete="new-password"
+               minlength="{{ min_password_length }}" maxlength="128" required>
+        <button type="submit">Save password</button>
+    {% endif %}
+</form>
+{% endblock %}

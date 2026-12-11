@@ -1,0 +1,125 @@
+:root {
+    color-scheme: light;
+    font-family: system-ui, sans-serif;
+    color: #18252e;
+    background: #f3f6f7;
+    --accent: #135c56;
+    --accent-hover: #0d4843;
+}
+
+* { box-sizing: border-box; }
+
+body { margin: 0; }
+
+header {
+    background: white;
+    border-bottom: 1px solid #dbe3e6;
+}
+
+nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1.25rem;
+    max-width: 66rem;
+    margin-inline: auto;
+    padding: 1rem 1.25rem;
+}
+
+a { color: var(--accent); }
+a:hover { color: var(--accent-hover); }
+
+.brand {
+    margin-inline-end: auto;
+    color: inherit;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.panel {
+    width: min(calc(100% - 2rem), 34rem);
+    margin: clamp(1.5rem, 8vw, 5rem) auto;
+    padding: clamp(1.25rem, 5vw, 2.5rem);
+    background: white;
+    border: 1px solid #dbe3e6;
+    border-radius: 1rem;
+    box-shadow: 0 0.5rem 2rem #18252e0a;
+}
+
+h1 {
+    margin: 0 0 1.5rem;
+    font-size: clamp(1.65rem, 6vw, 2.25rem);
+    line-height: 1.15;
+    overflow-wrap: anywhere;
+}
+
+p { line-height: 1.5; }
+.panel > :last-child { margin-bottom: 0; }
+
+.credentials {
+    display: grid;
+    gap: 0.5rem;
+}
+
+label { font-weight: 600; }
+
+.credentials input:not([type="hidden"]) {
+    width: 100%;
+    padding: 0.65rem 0.75rem;
+    border: 1px solid #8a9c9e;
+    border-radius: 0.4rem;
+    font: inherit;
+}
+
+.credentials label:not(:first-of-type), .credentials button { margin-top: 0.7rem; }
+
+.hint {
+    color: #415760;
+    font-size: 0.875rem;
+    margin: 0;
+}
+
+button, .button {
+    display: inline-block;
+    padding: 0.65rem 1rem;
+    border: 1px solid transparent;
+    border-radius: 0.4rem;
+    background: var(--accent);
+    color: white;
+    font: inherit;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+button:hover, .button:hover {
+    background: var(--accent-hover);
+    color: white;
+}
+
+.quiet {
+    background: white;
+    color: var(--accent);
+    border-color: #8a9c9e;
+}
+
+:focus-visible {
+    outline: 2px solid #2368b1;
+    outline-offset: 3px;
+}
+
+.actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+.error, .notice {
+    padding: 0.7rem 0.85rem;
+    border-radius: 0.4rem;
+    overflow-wrap: anywhere;
+}
+
+.error { background: #fff1f0; color: #8b2424; }
+.notice { background: #e9f7ef; color: #21573a; }

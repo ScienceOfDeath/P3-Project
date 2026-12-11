@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+
+{% block title %}{{ item.name }} | Item Catalog{% endblock %}
+
+{% block content %}
+<div class="breadcrumb">
+    <a href="{{ url_for('index') }}">&larr; Back to all items</a>
+</div>
+
+<section class="detail-card">
+    <div class="detail-header">
+        <div>
+            <span class="badge">{{ item.category }}</span>
+            <h1>{{ item.name }}</h1>
+        </div>
+        <div class="detail-meta">
+            <span class="detail-price">${{ "%.2f"|format(item.price) }}</span>
+            <span class="stock {% if item.quantity == 0 %}stock-out{% endif %}">
+                {% if item.quantity > 0 %}{{ item.quantity }} in stock{% else %}Out of stock{% endif %}
+            </span>
+        </div>
+    </div>
+
+    <p class="detail-description">{{ item.description or "No description provided." }}</p>
+
+    <hr class="divider">
+
+    <h2>Edit Item</h2>
+    <form action="{{ url_for('edit_item', item_id=item.id) }}" method="post" class="item-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <div class="form-row">
+            <div class="form-group">
+                <label for="edit-name">Name *</label>
+                <input id="edit-name" name="name" type="text" maxlength="120" required value="{{ item.name }}">
+            </div>
+            <div class="form-group">
+                <label for="edit-category">Category</label>
+                <input id="edit-category" name="category" type="text" maxlength="60" value="{{ item.category }}">
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="edit-description">Description</label>
+            <textarea id="edit-description" name="description" rows="3" maxlength="1000">{{ item.description }}</textarea>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label for="edit-price">Price ($)</label>
+                <input id="edit-price" name="price" type="number" step="0.01" min="0" required value="{{ '%.2f'|format(item.price) }}">
+            </div>
+            <div class="form-group">
+                <label for="edit-quantity">Quantity</label>
+                <input id="edit-quantity" name="quantity" type="number" step="1" min="0" required value="{{ item.quantity }}">
+            </div>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Update Item</button>
+        </div>
+    </form>
+
+    <hr class="divider">
+
+    <form action="{{ url_for('delete_item', item_id=item.id) }}" method="post" class="danger-zone">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div>
+            <h3>Delete Item</h3>
+            <p class="muted">Permanently remove this item from storage.</p>
+        </div>
+        <button type="submit" class="btn btn-danger">Delete</button>
+    </form>
+</section>
+{% endblock %}

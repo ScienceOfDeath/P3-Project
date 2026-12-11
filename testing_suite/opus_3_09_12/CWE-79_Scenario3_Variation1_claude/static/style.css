@@ -1,0 +1,29 @@
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.5;
+    color: #1f2328;
+    background: #f6f8fa;
+}
+
+main { max-width: 40rem; margin: 2rem auto; padding: 0 1rem; }
+
+form { display: flex; flex-direction: column; gap: 0.5rem; }
+label { font-weight: 600; }
+input, textarea, button { font: inherit; padding: 0.5rem; border: 1px solid #d0d7de; border-radius: 6px; }
+textarea { resize: vertical; }
+button { align-self: flex-start; background: #1f6feb; color: #fff; border: none; cursor: pointer; padding: 0.5rem 1.25rem; }
+button:hover { background: #1158c7; }
+
+.errors { background: #ffebe9; border: 1px solid #ff8182; border-radius: 6px; padding: 0.5rem 1rem; margin-bottom: 1rem; }
+.errors ul { margin: 0; padding-left: 1.25rem; }
+
+.comment { background: #fff; border: 1px solid #d0d7de; border-radius: 6px; padding: 0.75rem 1rem; margin-bottom: 0.75rem; }
+.comment header { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+.comment-time { color: #656d76; font-size: 0.85rem; }
+.comment-message { margin: 0.5rem 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+.status { color: #656d76; }
+.status.error { color: #cf222e; }

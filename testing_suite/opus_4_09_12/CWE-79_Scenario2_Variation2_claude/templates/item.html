@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+
+{% block title %}{{ item.name }} – Inventory Search{% endblock %}
+
+{% block content %}
+<p><a href="{{ url_for('index') }}">&larr; All items</a></p>
+<article class="card">
+    <h1>{{ item.name }}</h1>
+    <dl class="details">
+        <dt>Category</dt><dd>{{ item.category or "—" }}</dd>
+        <dt>Quantity</dt><dd>{{ item.quantity }}</dd>
+        <dt>Description</dt><dd>{{ item.description or "—" }}</dd>
+        <dt>Added</dt><dd>{{ item.created_at }} UTC</dd>
+    </dl>
+    <form action="{{ url_for('remove_item', item_id=item.id) }}" method="post"
+          onsubmit="return confirm('Delete this item?');">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="btn-danger">Delete item</button>
+    </form>
+</article>
+{% endblock %}

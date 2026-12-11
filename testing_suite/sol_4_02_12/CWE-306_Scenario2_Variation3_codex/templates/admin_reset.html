@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Reset a user password{% endblock %}
+{% block content %}
+<p><a href="{{ url_for('admin') }}">Back to admin dashboard</a></p>
+<h1>Reset a user password</h1>
+<form class="account-form" method="post" action="{{ url_for('reset_password') }}">
+    {% set autocomplete = 'new-password' %}
+    {% set password_label = 'New password' %}
+    {% include "account_fields.html" %}
+    <button type="submit">Reset password</button>
+</form>
+{% endblock %}

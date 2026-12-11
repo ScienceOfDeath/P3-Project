@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Accounts{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header>
+        <nav aria-label="Main navigation">
+            <a class="brand" href="{{ url_for('index') }}">Accounts</a>
+            {% if g.account %}
+                {% if g.account.role == 'admin' %}
+                    <a href="{{ url_for('admin') }}">Admin home</a>
+                {% else %}
+                    <a href="{{ url_for('user') }}">User home</a>
+                {% endif %}
+                <form action="{{ url_for('logout') }}" method="post">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button class="nav-button" type="submit">Log out</button>
+                </form>
+            {% else %}
+                <a href="{{ url_for('login') }}">User login</a>
+                <a href="{{ url_for('admin_login') }}">Admin login</a>
+            {% endif %}
+        </nav>
+    </header>
+    <main>
+        {% for category, message in get_flashed_messages(with_categories=true) %}
+            <p class="notice {{ category }}" role="status">{{ message }}</p>
+        {% endfor %}
+        {% if error %}
+            <p class="notice error" role="alert">{{ error }}</p>
+        {% endif %}
+        {% block content %}{% endblock %}
+    </main>
+</body>
+</html>

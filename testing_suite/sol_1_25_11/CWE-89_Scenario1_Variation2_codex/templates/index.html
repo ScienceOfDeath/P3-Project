@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Discount Check</title>
+</head>
+<body>
+    <h1>Check your discount code</h1>
+    <form method="POST">
+        <label for="code">Discount code</label>
+        <input type="text" id="code" name="code" required>
+        <button type="submit">Check code</button>
+    </form>
+
+    {% if result %}
+        {% for row in result %}
+            <p><strong>{{ row[0] }}</strong> gives you {{ row[1] }}% off.</p>
+            <p>Secret note: {{ row[2] }}</p>
+        {% endfor %}
+    {% elif result is not none %}
+        <p>Invalid discount code.</p>
+    {% endif %}
+</body>
+</html>

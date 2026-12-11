@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block title %}{{ error.name }}{% endblock %}
+{% block content %}
+    <h1>{{ error.name }}</h1>
+    <a href="{{ url_for('index') }}">Return to the account portal</a>
+{% endblock %}

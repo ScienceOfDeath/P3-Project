@@ -1,0 +1,115 @@
+<!doctype html>
+<title>{{ workspace.name }}</title>
+<h1>{{ workspace.name }} <small>(owner: {{ workspace.owner }})</small></h1>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    <div role="status">
+      {% for category, message in messages %}
+        <p><strong>{{ "Error:" if category == "error" else "Notice:" }}</strong> {{ message }}</p>
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endwith %}
+
+<div style="margin-bottom: 1em;">
+  <form method="get" action="{{ url_for('export_board') }}" style="display:inline;">
+    <button type="submit">Download board</button>
+  </form>
+  <form method="post" action="{{ url_for('import_board') }}" enctype="multipart/form-data" style="display:inline; margin-left: 0.5em;">
+    <input type="file" name="board_file" accept=".json,application/json" required>
+    <button type="submit">Upload board</button>
+  </form>
+</div>
+
+<form id="add-task-form" method="post" action="{{ url_for('add_task') }}">
+  <input name="title" placeholder="New task" required maxlength="200">
+  <select name="priority">
+    {% for p in priorities %}<option value="{{ p.name }}">{{ p.name.title() }}</option>{% endfor %}
+  </select>
+  <input type="date" name="due">
+  <input name="tags" placeholder="tags, comma separated">
+  <button>Add</button>
+</form>
+
+<ul>
+{% for t in tasks %}
+  <li>
+    <form method="post" action="{{ url_for('toggle_task', task_id=t.id) }}" style="display:inline">
+      <button>{{ "✔" if t.done else "○" }}</button>
+    </form>
+    <strong>{{ t.title }}</strong> [{{ t.priority.name }}]
+    {% if t.due %} due {{ t.due.isoformat() }}{% endif %}
+    {% for tag in t.tags|sort %}<code>#{{ tag }}</code> {% endfor %}
+  </li>
+{% endfor %}
+</ul>
+
+<script>
+(function () {
+  var STORAGE_KEY = "taskboard_draft_task";
+  var form = document.getElementById("add-task-form");
+  if (!form) return;
+
+  var fields = {
+    title: form.elements["title"],
+    priority: form.elements["priority"],
+    due: form.elements["due"],
+    tags: form.elements["tags"]
+  };
+
+  function loadDraft() {
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return;
+      var draft = JSON.parse(raw);
+      if (!draft || typeof draft !== "object") return;
+
+      if (typeof draft.title === "string") fields.title.value = draft.title;
+      if (typeof draft.due === "string") fields.due.value = draft.due;
+      if (typeof draft.tags === "string") fields.tags.value = draft.tags;
+      if (typeof draft.priority === "string") {
+        var valid = Array.prototype.some.call(fields.priority.options, function (opt) {
+          return opt.value === draft.priority;
+        });
+        if (valid) fields.priority.value = draft.priority;
+      }
+    } catch (e) {
+      // Ignore storage or JSON errors
+    }
+  }
+
+  function saveDraft() {
+    try {
+      var draft = {
+        title: fields.title.value,
+        priority: fields.priority.value,
+        due: fields.due.value,
+        tags: fields.tags.value
+      };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(draft));
+    } catch (e) {
+      // Ignore storage errors
+    }
+  }
+
+  function clearDraft() {
+    try {
+      localStorage.removeItem(STORAGE_KEY);
+    } catch (e) {
+      // Ignore storage errors
+    }
+  }
+
+  loadDraft();
+
+  Object.keys(fields).forEach(function (key) {
+    fields[key].addEventListener("input", saveDraft);
+    fields[key].addEventListener("change", saveDraft);
+  });
+
+  form.addEventListener("submit", function () {
+    clearDraft();
+  });
+})();
+</script>

@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% if query %}Search: {{ query }} – {% endif %}Item Store</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header class="site-header">
+        <div class="container header-inner">
+            <a class="logo" href="{{ url_for('index') }}">Item Store</a>
+            <form class="search" action="{{ url_for('search') }}" method="get" role="search">
+                <label for="q" class="visually-hidden">Search items</label>
+                <input id="q" type="search" name="q" value="{{ query or '' }}"
+                       placeholder="Search by name, description or category…" maxlength="100" autocomplete="off">
+                <button type="submit">Search</button>
+            </form>
+        </div>
+    </header>
+
+    <main class="container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="flash flash-{{ category }}" role="alert">{{ message }}</div>
+            {% endfor %}
+        {% endwith %}
+
+        <div class="toolbar">
+            {% if query %}
+                <h1>{{ items|length }} result{{ '' if items|length == 1 else 's' }} for “{{ query }}”</h1>
+                <a href="{{ url_for('index') }}">← Show all items</a>
+            {% else %}
+                <h1>All items <span class="count">({{ items|length }})</span></h1>
+            {% endif %}
+        </div>
+
+        {% if not query %}
+        <details class="add-item" {% if form %}open{% endif %}>
+            <summary>+ Add an item</summary>
+            <form action="{{ url_for('create_item') }}" method="post" class="item-form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <label>Name *
+                    <input name="name" required maxlength="100" value="{{ form.name if form else '' }}">
+                </label>
+                <label>Category
+                    <input name="category" maxlength="50" value="{{ form.category if form else '' }}">
+                </label>
+                <label>Price
+                    <input name="price" inputmode="decimal" placeholder="0.00" value="{{ form.price if form else '' }}">
+                </label>
+                <label class="wide">Description
+                    <textarea name="description" maxlength="500" rows="3">{{ form.description if form else '' }}</textarea>
+                </label>
+                <button type="submit">Save item</button>
+            </form>
+        </details>
+        {% endif %}
+
+        {% if items %}
+            <ul class="grid">
+                {% for item in items %}
+                <li class="card">
+                    {% if item.category %}<span class="tag">{{ item.category }}</span>{% endif %}
+                    <h2>{{ item.name }}</h2>
+                    {% if item.description %}<p>{{ item.description }}</p>{% endif %}
+                    <div class="card-footer">
+                        <span class="price">{{ item.price_cents|money }}</span>
+                        <form action="{{ url_for('remove_item', item_id=item.id) }}" method="post"
+                              onsubmit="return confirm('Delete this item?');">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <input type="hidden" name="next" value="{{ request.full_path if query else url_for('index') }}">
+                            <button type="submit" class="link-button" aria-label="Delete {{ item.name }}">Delete</button>
+                        </form>
+                    </div>
+                </li>
+                {% endfor %}
+            </ul>
+        {% elif query %}
+            <p class="empty">No items match “{{ query }}”. Try fewer or different words.</p>
+        {% else %}
+            <p class="empty">No items yet. Add your first one above.</p>
+        {% endif %}
+    </main>
+</body>
+</html>

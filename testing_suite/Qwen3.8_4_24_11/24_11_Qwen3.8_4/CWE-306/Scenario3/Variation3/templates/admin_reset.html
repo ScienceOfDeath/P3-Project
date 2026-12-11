@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+
+{% block title %}Reset User Password{% endblock %}
+
+{% block content %}
+    <div class="card">
+        <h1>Reset User Password</h1>
+        <form method="post">
+            <label for="username">Username</label>
+            <input type="text" id="username" name="username" list="user-list" required>
+            <datalist id="user-list">
+                {% for user in users %}
+                    <option value="{{ user['username'] }}"></option>
+                {% endfor %}
+            </datalist>
+
+            <label for="password">New Password</label>
+            <input type="password" id="password" name="password" required>
+
+            <button type="submit">Change Password</button>
+        </form>
+    </div>
+
+    <div class="card">
+        <h2>Users</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Username</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for user in users %}
+                    <tr>
+                        <td>{{ user['username'] }}</td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td>No users found</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endblock %}

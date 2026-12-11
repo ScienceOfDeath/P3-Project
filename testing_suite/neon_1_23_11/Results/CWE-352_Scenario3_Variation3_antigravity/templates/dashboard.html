@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Dashboard</title>
+</head>
+<body>
+    <h1>API Key Management</h1>
+
+    {% with messages = get_flashed_messages() %}
+        {% for message in messages %}<div>{{ message }}</div>{% endfor %}
+    {% endwith %}
+
+    <div>
+        <h3>Current Active Key</h3>
+        <p><strong>Key:</strong> <code>{{ api_key if api_key else "No active key generated." }}</code></p>
+        {% if newly_generated %}
+            <p><strong>Important:</strong> Copy and store this API key now. For security, it will not be shown in full again.</p>
+        {% endif %}
+        {% if active_key %}
+            {% if active_key["label"] %}
+                <p><strong>Label:</strong> {{ active_key["label"] }}</p>
+            {% endif %}
+            <p><strong>Created:</strong> {{ active_key["created_at"] }}</p>
+        {% endif %}
+    </div>
+
+    <div>
+        <h3>Generate New API Key</h3>
+        
+        <form action="{{ url_for('generate_api_key') }}" method="POST">
+            <label for="key_label">Key Label (Optional):</label>
+            <input type="text" id="key_label" name="key_label" maxlength="64" placeholder="e.g., Production-Server">
+            <button type="submit">Generate API Key</button>
+        </form>
+    </div>
+
+    <br>
+    <a href="{{ url_for('user') }}">Back to Profile</a> |
+    <a href="{{ url_for('logout') }}">Logout</a>
+</body>
+</html>

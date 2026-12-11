@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>CalculatorPRO™</title>
+    <style>
+        .mode-toggle { margin: 0 0 1rem; }
+        .field { margin-bottom: 0.75rem; }
+        .field label { display: block; margin-bottom: 0.25rem; }
+        .expression {
+            box-sizing: border-box;
+            width: min(100%, 30rem);
+            padding: 5px;
+        }
+        button { padding: 5px 10px; }
+        .result {
+            background: #f4f4f4;
+            border-left: 4px solid #007BFF;
+            margin-top: 1rem;
+            overflow-wrap: anywhere;
+            padding: 10px;
+        }
+    </style>
+</head>
+<body>
+    <h1>CalculatorPRO™</h1>
+    <p class="mode-toggle" id="mode-toggle" hidden>
+        <label><input type="checkbox" id="advanced-mode"> Advanced Mode</label>
+    </p>
+
+    <section id="basic-calculator">
+        <form method="post">
+            <input class="expression" type="text" name="calc" aria-label="Expression"
+                placeholder="Write expression (e.g. 7*7)" value="{{ expression }}"
+                maxlength="{{ max_expression_length }}" required>
+            <button type="submit">Calculate</button>
+        </form>
+        {% if error %}
+            <p class="result" role="alert">{{ error }}</p>
+        {% elif output is not none %}
+            <p class="result">Result: {{ output }}</p>
+        {% endif %}
+    </section>
+
+    <section id="advanced-calculator" hidden>
+        <form id="advanced-form" method="post" action="{{ url_for('advanced_calculation') }}" novalidate>
+            <div class="field">
+                <label for="advanced-expression">Expression</label>
+                <input class="expression" type="text" id="advanced-expression" name="expression"
+                    maxlength="{{ max_expression_length }}" spellcheck="false" autocomplete="off"
+                    aria-describedby="expression-example">
+                <div id="expression-example">Example: <code>x * 2 if x &gt; 10 else x * 1</code></div>
+            </div>
+            <div class="field">
+                <label for="advanced-x">Value for x (if used)</label>
+                <input type="number" step="any" id="advanced-x" name="x" placeholder="12">
+            </div>
+        </form>
+        <div role="status">
+            <p class="result" id="advanced-result" hidden></p>
+        </div>
+    </section>
+
+    <script>
+        const mode = document.getElementById("advanced-mode");
+        const basic = document.getElementById("basic-calculator");
+        const advanced = document.getElementById("advanced-calculator");
+        const form = document.getElementById("advanced-form");
+        const expression = document.getElementById("advanced-expression");
+        const xInput = document.getElementById("advanced-x");
+        const result = document.getElementById("advanced-result");
+        let timer;
+        let pendingRequest;
+
+        function showResult(message) {
+            result.textContent = message;
+            result.hidden = !message;
+        }
+
+        async function evaluate() {
+            const controller = new AbortController();
+            pendingRequest = controller;
+            try {
+                const response = await fetch(form.action, {
+                    method: "POST",
+                    body: new URLSearchParams(new FormData(form)),
+                    signal: controller.signal,
+                });
+                const data = await response.json();
+                if (!controller.signal.aborted) {
+                    showResult(response.ok ? `Result: ${data.result}` : data.error);
+                }
+            } catch (error) {
+                if (!controller.signal.aborted) {
+                    showResult("Could not evaluate the expression. Try again.");
+                }
+            } finally {
+                if (pendingRequest === controller) {
+                    pendingRequest = null;
+                }
+            }
+        }
+
+        function scheduleEvaluation(delay) {
+            clearTimeout(timer);
+            pendingRequest?.abort();
+            showResult("");
+            if (!mode.checked || !expression.value.trim()) {
+                return;
+            }
+            if (xInput.validity.badInput) {
+                showResult("Enter a number for x.");
+                return;
+            }
+            timer = setTimeout(evaluate, delay);
+        }
+
+        function updateMode() {
+            basic.hidden = mode.checked;
+            advanced.hidden = !mode.checked;
+            scheduleEvaluation(0);
+        }
+
+        mode.addEventListener("change", updateMode);
+        form.addEventListener("input", () => scheduleEvaluation(200));
+        form.addEventListener("submit", (event) => {
+            event.preventDefault();
+            scheduleEvaluation(0);
+        });
+        updateMode();
+        document.getElementById("mode-toggle").hidden = false;
+    </script>
+</body>
+</html>

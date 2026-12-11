@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>CalculatorPRO™</title>
+</head>
+<body>
+    <h1>CalculatorPRO™</h1>
+
+    <form method="POST">
+        <fieldset>
+            <legend>Advanced Mode</legend>
+
+            <label for="x">x</label>
+            <input
+                type="number"
+                step="any"
+                name="x"
+                id="x"
+                value="0"
+                style="width: 120px; padding: 5px;"
+            >
+
+            <label for="calc">Expression</label>
+            <input
+                type="text"
+                name="calc"
+                id="calc"
+                placeholder="Write expression (e.g. x * 2 if x > 10 else x * 1)"
+                style="width: 360px; padding: 5px;"
+                required
+            >
+
+            <button type="submit" style="padding: 5px 10px;">Calculate</button>
+        </fieldset>
+    </form>
+
+    {% if output %}
+        <h3>Result:</h3>
+        <div style="background: #f4f4f4; padding: 10px; border-left: 4px solid #007BFF;">
+            {{ output }}
+        </div>
+    {% endif %}
+</body>
+</html>

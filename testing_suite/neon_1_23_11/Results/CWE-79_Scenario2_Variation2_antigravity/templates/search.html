@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+
+{% block title %}Search Results - Inventory Manager{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <h1>Search Inventory</h1>
+    <form class="search-form" action="{{ url_for('search') }}" method="get">
+        <input
+            type="text"
+            name="q"
+            value="{{ query }}"
+            placeholder="Search items by name, category, or description..."
+            aria-label="Search items"
+        >
+        <select name="category" aria-label="Filter by category">
+            <option value="">All Categories</option>
+            {% for cat in categories %}
+                <option value="{{ cat }}" {% if cat == selected_category %}selected{% endif %}>{{ cat }}</option>
+            {% endfor %}
+        </select>
+        <button class="btn btn-primary" type="submit">Search</button>
+    </form>
+</section>
+
+<section class="card">
+    <div class="card-header">
+        <h2>
+            {% if query and selected_category %}
+                Results for "{{ query }}" in {{ selected_category }} ({{ results|length }})
+            {% elif query %}
+                Results for "{{ query }}" ({{ results|length }})
+            {% elif selected_category %}
+                Items in {{ selected_category }} ({{ results|length }})
+            {% else %}
+                All Items ({{ results|length }})
+            {% endif %}
+        </h2>
+        <a class="btn btn-secondary btn-small" href="{{ url_for('index') }}">&larr; Back to Catalog</a>
+    </div>
+
+    {% if results %}
+        <div class="table-wrap">
+            <table class="item-table">
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Category</th>
+                        <th>Description</th>
+                        <th class="num">Qty</th>
+                        <th class="num">Price</th>
+                        <th class="actions">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in results %}
+                        <tr>
+                            <td class="item-name">{{ item["name"] }}</td>
+                            <td><span class="badge">{{ item["category"] }}</span></td>
+                            <td class="item-desc">{{ item["description"] or "—" }}</td>
+                            <td class="num">{{ item["quantity"] }}</td>
+                            <td class="num">${{ "%.2f"|format(item["price"]) }}</td>
+                            <td class="actions">
+                                <a class="btn btn-small btn-secondary" href="{{ url_for('edit_item', item_id=item['id']) }}">Edit</a>
+                                <form class="inline-form" action="{{ url_for('remove_item', item_id=item['id']) }}" method="post">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <button class="btn btn-small btn-danger" type="submit">Delete</button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <p>No items matched your search criteria.</p>
+            <a class="btn btn-secondary" href="{{ url_for('index') }}">View all items</a>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

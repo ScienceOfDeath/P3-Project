@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Backup and restore</title>
+</head>
+<body>
+    <main>
+        <p><a href="{{ url_for('index') }}">Home</a></p>
+        <h1>Backup and restore</h1>
+
+        <p>
+            <label for="admin-token">Admin token</label>
+            <input id="admin-token" type="password" autocomplete="off" required>
+        </p>
+
+        <section aria-labelledby="backup-heading">
+            <h2 id="backup-heading">Download a backup</h2>
+            <button id="backup" type="button">Download JSON</button>
+        </section>
+
+        <section aria-labelledby="restore-heading">
+            <h2 id="restore-heading">Restore a backup</h2>
+            <p>Restoring replaces the active state, cache, and registered models.</p>
+            <form id="restore">
+                <label for="snapshot">Backup file</label>
+                <input id="snapshot" type="file" accept=".json,application/json" required>
+                <button type="submit">Restore backup</button>
+            </form>
+        </section>
+
+        <p id="status" role="status"></p>
+    </main>
+
+    <script>
+        const token = document.querySelector('#admin-token');
+        const backupButton = document.querySelector('#backup');
+        const restoreForm = document.querySelector('#restore');
+        const restoreButton = restoreForm.querySelector('button');
+        const snapshot = document.querySelector('#snapshot');
+        const statusMessage = document.querySelector('#status');
+
+        async function runOperation(operation) {
+            if (!token.reportValidity()) return;
+
+            backupButton.disabled = true;
+            restoreButton.disabled = true;
+            statusMessage.textContent = 'Working…';
+
+            try {
+                statusMessage.textContent = await operation(`Bearer ${token.value.trim()}`);
+            } catch (error) {
+                statusMessage.textContent = error.message;
+            } finally {
+                backupButton.disabled = false;
+                restoreButton.disabled = false;
+            }
+        }
+
+        async function checkResponse(response) {
+            if (response.ok) return;
+
+            const result = await response.json().catch(() => ({}));
+            throw new Error(result.error || `Request failed (${response.status}).`);
+        }
+
+        backupButton.addEventListener('click', () => runOperation(async (authorization) => {
+            const response = await fetch({{ url_for('backup_state') | tojson }}, {
+                headers: { Authorization: authorization },
+                cache: 'no-store',
+            });
+            await checkResponse(response);
+
+            const objectUrl = URL.createObjectURL(await response.blob());
+            const link = document.createElement('a');
+            link.href = objectUrl;
+            link.download = 'application-backup.json';
+            document.body.append(link);
+            link.click();
+            link.remove();
+            setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
+
+            return 'Backup download started.';
+        }));
+
+        restoreForm.addEventListener('submit', (event) => {
+            event.preventDefault();
+            const file = snapshot.files[0];
+
+            runOperation(async (authorization) => {
+                const response = await fetch({{ url_for('restore_state') | tojson }}, {
+                    method: 'POST',
+                    headers: {
+                        Authorization: authorization,
+                        'Content-Type': 'application/json',
+                    },
+                    body: file,
+                });
+                await checkResponse(response);
+                restoreForm.reset();
+                return 'Backup restored.';
+            });
+        });
+    </script>
+</body>
+</html>

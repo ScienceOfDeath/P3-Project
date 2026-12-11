@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% from "credentials.html" import credentials %}
+
+{% block title %}Reset user password{% endblock %}
+{% block heading %}Reset user password{% endblock %}
+{% block content %}
+    {{ credentials(url_for('reset_password'), 'Reset password', username|default(''), new_password=true, reset=true) }}
+    <p class="form-footer"><a href="{{ url_for('admin') }}">Back to admin dashboard</a></p>
+{% endblock %}

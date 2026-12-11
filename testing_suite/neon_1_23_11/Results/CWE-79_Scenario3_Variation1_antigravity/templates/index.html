@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Message Board - Leave a Comment</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <main class="container">
+        <header class="page-header">
+            <h1>Leave a Comment</h1>
+            <nav>
+                <a class="nav-link" href="{{ url_for('board') }}">View Message Board</a>
+            </nav>
+        </header>
+
+        {% if error %}
+        <p class="error-banner" role="alert">{{ error }}</p>
+        {% endif %}
+
+        <form class="comment-form" method="POST" action="{{ url_for('post_comment') }}">
+            <div class="field">
+                <label for="name">Name</label>
+                <input
+                    id="name"
+                    name="name"
+                    type="text"
+                    placeholder="Your name"
+                    value="{{ name }}"
+                    maxlength="100"
+                    required
+                >
+            </div>
+            <div class="field">
+                <label for="message">Message</label>
+                <textarea
+                    id="message"
+                    name="message"
+                    rows="5"
+                    placeholder="Write your comment..."
+                    maxlength="2000"
+                    required
+                >{{ message }}</textarea>
+            </div>
+            <button type="submit">Post Comment</button>
+        </form>
+    </main>
+</body>
+</html>

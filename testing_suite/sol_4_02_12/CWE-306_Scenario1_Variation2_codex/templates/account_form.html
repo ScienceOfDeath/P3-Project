@@ -1,0 +1,32 @@
+{% macro account_form(action, submit_label, username, error, new_password=false, reset=false) %}
+    {% if error %}
+        <p class="error" role="alert">{{ error }}</p>
+    {% endif %}
+    <form class="account-form" method="post" action="{{ url_for(action) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="field">
+            <label for="username">{{ 'User to reset' if reset else 'Username' }}</label>
+            <input id="username" name="username" value="{{ username }}" autocomplete="{{ 'off' if reset else 'username' }}"
+                   maxlength="64" spellcheck="false" autocapitalize="none" {% if new_password and not reset %}aria-describedby="username-help"{% endif %} required>
+            {% if new_password and not reset %}
+                <small id="username-help">3 to 64 letters, digits, periods, underscores, or hyphens.</small>
+            {% endif %}
+        </div>
+        <div class="field">
+            <label for="password">{{ 'New password' if new_password else 'Password' }}</label>
+            <input id="password" name="password" type="password"
+                   autocomplete="{{ 'new-password' if new_password else 'current-password' }}"
+                   {% if new_password %}aria-describedby="password-help"{% endif %} required>
+            {% if new_password %}
+                <small id="password-help">Use 12 to 128 characters.</small>
+            {% endif %}
+        </div>
+        {% if new_password %}
+            <div class="field">
+                <label for="confirm-password">Confirm password</label>
+                <input id="confirm-password" name="confirm_password" type="password" autocomplete="new-password" required>
+            </div>
+        {% endif %}
+        <button class="button" type="submit">{{ submit_label }}</button>
+    </form>
+{% endmacro %}

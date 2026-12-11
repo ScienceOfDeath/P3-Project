@@ -1,0 +1,6 @@
+{% extends "credentials.html" %}
+{% set form_endpoint = "create_user" %}
+{% set new_password = true %}
+{% set button_text = "Create account" %}
+{% block title %}Create an account{% endblock %}
+{% block form_footer %}<p>Already registered? <a href="{{ url_for('login') }}">Sign in</a></p>{% endblock %}

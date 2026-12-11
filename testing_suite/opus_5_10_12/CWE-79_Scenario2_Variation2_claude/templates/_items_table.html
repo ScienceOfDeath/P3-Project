@@ -1,0 +1,20 @@
+<table class="items">
+    <thead>
+        <tr>
+            <th scope="col">Name</th>
+            <th scope="col">Category</th>
+            <th scope="col">Description</th>
+            <th scope="col" class="num">Quantity</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for item in items %}
+        <tr>
+            <td class="name">{{ item.name }}</td>
+            <td>{% if item.category %}<span class="tag">{{ item.category }}</span>{% endif %}</td>
+            <td>{{ item.description }}</td>
+            <td class="num{% if item.quantity == 0 %} out{% endif %}">{{ item.quantity }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>

@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block content %}
+<form class="credentials" method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <label for="username">{% block username_label %}Username{% endblock %}</label>
+    <input id="username" name="username" type="text" autocomplete="username"
+           autocapitalize="none" spellcheck="false" maxlength="64" required
+           value="{{ username|default('') }}"{% if username_hint %} aria-describedby="username-hint"{% endif %}>
+    {% if username_hint %}<p class="hint" id="username-hint">{{ username_hint }}</p>{% endif %}
+
+    <label for="password">{% block password_label %}Password{% endblock %}</label>
+    {% if new_password %}
+    <input id="password" name="password" type="password" autocomplete="new-password"
+           aria-describedby="password-hint" required>
+    <p class="hint" id="password-hint">{{ min_password_length }}–{{ max_password_length }} characters</p>
+    {% else %}
+    <input id="password" name="password" type="password" autocomplete="current-password" required>
+    {% endif %}
+
+    <button type="submit">{% block submit %}Sign in{% endblock %}</button>
+</form>
+{% block related %}{% endblock %}
+{% endblock %}

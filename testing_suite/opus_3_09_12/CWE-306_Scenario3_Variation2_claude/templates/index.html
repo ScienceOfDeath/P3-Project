@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Welcome{% endblock %}
+{% block content %}
+    <h1>Welcome!</h1>
+    <div class="card">
+        {% if current_user.is_authenticated %}
+            <p>You are signed in as <strong>{{ current_user.username }}</strong>.</p>
+            <a class="button" href="{{ url_for('admin') if current_user.is_admin else url_for('user') }}">Go to your home page</a>
+        {% else %}
+            <p>Log in or create an account to continue.</p>
+            <a class="button" href="{{ url_for('login') }}">Log in</a>
+            <a class="button secondary" href="{{ url_for('create_user') }}">Create account</a>
+            <p class="muted"><a href="{{ url_for('admin_login') }}">Administrator login</a></p>
+        {% endif %}
+    </div>
+{% endblock %}

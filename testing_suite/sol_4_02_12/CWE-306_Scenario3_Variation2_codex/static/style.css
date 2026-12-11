@@ -1,0 +1,122 @@
+:root {
+    font: 1rem/1.5 system-ui, sans-serif;
+    color: #172620;
+    background: #f0f4f1;
+    accent-color: #14583e;
+}
+
+body {
+    box-sizing: border-box;
+    max-width: 46rem;
+    margin: 0 auto;
+    padding: 1.25rem clamp(1rem, 5vw, 2rem);
+}
+
+header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.brand {
+    font-weight: 750;
+    text-decoration: none;
+}
+
+main {
+    margin-top: clamp(2rem, 8vh, 5rem);
+    padding: clamp(1.25rem, 6vw, 3rem);
+    border: 1px solid #d5dfd9;
+    border-radius: 1rem;
+    background: #fff;
+}
+
+h1 {
+    margin: 0 0 1.25rem;
+    font-size: clamp(1.75rem, 5vw, 2.5rem);
+    line-height: 1.15;
+    letter-spacing: -.03em;
+}
+
+a {
+    color: #14583e;
+    text-underline-offset: .15em;
+}
+
+.account-form, .actions {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+}
+
+.account-form {
+    flex-direction: column;
+    align-items: stretch;
+}
+
+.actions {
+    flex-wrap: wrap;
+}
+
+label {
+    display: block;
+    margin-bottom: .3rem;
+    font-weight: 650;
+}
+
+input:not([type="hidden"]) {
+    box-sizing: border-box;
+    width: 100%;
+    padding: .55rem .7rem;
+    border: 1px solid #788c81;
+    border-radius: .4rem;
+    color: inherit;
+    font: inherit;
+}
+
+.hint {
+    margin: .35rem 0 0;
+    color: #4b6055;
+    font-size: .9rem;
+}
+
+button, .button {
+    align-self: flex-start;
+    display: inline-block;
+    padding: .55rem .9rem;
+    border: 1px solid #14583e;
+    border-radius: .4rem;
+    background: #14583e;
+    color: #fff;
+    font: inherit;
+    font-weight: 650;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.secondary {
+    background: transparent;
+    color: #14583e;
+}
+
+:is(a, button, input):focus-visible {
+    outline: 2px solid #14583e;
+    outline-offset: 3px;
+}
+
+.notice {
+    margin: 0 0 1.25rem;
+    padding: .65rem .85rem;
+    border-radius: .4rem;
+    background: #e7f2eb;
+}
+
+.error {
+    background: #fbecea;
+    color: #812c24;
+}
+
+main > :last-child {
+    margin-bottom: 0;
+}

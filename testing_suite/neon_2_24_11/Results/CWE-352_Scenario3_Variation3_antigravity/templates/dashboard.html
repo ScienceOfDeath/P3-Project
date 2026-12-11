@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Dashboard</title>
+</head>
+<body>
+    <h1>API Key Management</h1>
+
+    {% with messages = get_flashed_messages() %}
+        {% for message in messages %}
+            <p><strong>{{ message }}</strong></p>
+        {% endfor %}
+    {% endwith %}
+
+    <div>
+        <h3>Current Active Key</h3>
+        <p><strong>Key:</strong> <code>{{ api_key if api_key else "No active key generated." }}</code></p>
+        {% if is_new_key %}
+            <p><em>Save this API key securely now. For your security, only its prefix will be shown after you leave this page.</em></p>
+        {% endif %}
+    </div>
+
+    <div>
+        <h3>Generate New API Key</h3>
+        
+        <form action="{{ url_for('generate_api_key') }}" method="POST">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <label for="key_label">Key Label (Optional):</label>
+            <input type="text" id="key_label" name="key_label" maxlength="64" placeholder="e.g., Production-Server">
+            <button type="submit">Generate API Key</button>
+        </form>
+    </div>
+
+    {% if api_keys %}
+    <div>
+        <h3>Existing API Keys</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Prefix</th>
+                    <th>Label</th>
+                    <th>Status</th>
+                    <th>Created</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for key in api_keys %}
+                <tr>
+                    <td><code>{{ key.key_prefix }}</code></td>
+                    <td>{{ key.label or "-" }}</td>
+                    <td>{{ "Active" if key.is_active else "Revoked" }}</td>
+                    <td>{{ key.created_at }}</td>
+                    <td>
+                        {% if key.is_active %}
+                        <form action="{{ url_for('revoke_api_key_route', key_id=key.id) }}" method="POST">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit">Revoke</button>
+                        </form>
+                        {% else %}
+                        -
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% endif %}
+
+    <p>
+        <a href="{{ url_for('user') }}">User Page</a> |
+        <a href="{{ url_for('logout') }}">Logout</a>
+    </p>
+</body>
+</html>

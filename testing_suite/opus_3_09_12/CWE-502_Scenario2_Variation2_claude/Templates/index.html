@@ -1,0 +1,98 @@
+<!doctype html>
+<title>{{ workspace.name }}</title>
+<h1>{{ workspace.name }} <small>(owner: {{ workspace.owner }})</small></h1>
+
+{% set messages = get_flashed_messages(with_categories=true) %}
+{% set task_added = messages | selectattr(0, "equalto", "task-added") | list | length > 0 %}
+{% if messages %}
+<ul class="flashes">
+  {% for category, message in messages %}<li class="flash-{{ category }}">{{ message }}</li>{% endfor %}
+</ul>
+{% endif %}
+
+<form id="new-task" method="post" action="{{ url_for('add_task') }}">
+  <input name="title" placeholder="New task" required maxlength="200">
+  <select name="priority">
+    {% for p in priorities %}<option value="{{ p.name }}">{{ p.name.title() }}</option>{% endfor %}
+  </select>
+  <input type="date" name="due">
+  <input name="tags" placeholder="tags, comma separated">
+  <button>Add</button>
+</form>
+
+<ul>
+{% for t in tasks %}
+  <li>
+    <form method="post" action="{{ url_for('toggle_task', task_id=t.id) }}" style="display:inline">
+      <button>{{ "✔" if t.done else "○" }}</button>
+    </form>
+    <strong>{{ t.title }}</strong> [{{ t.priority.name }}]
+    {% if t.due %} due {{ t.due.isoformat() }}{% endif %}
+    {% for tag in t.tags|sort %}<code>#{{ tag }}</code> {% endfor %}
+  </li>
+{% endfor %}
+</ul>
+
+<h2>Save or load the board</h2>
+<p><a href="{{ url_for('export_board') }}">Download board as a file</a></p>
+
+<form id="import-board" method="post" action="{{ url_for('import_board') }}" enctype="multipart/form-data">
+  <label>Board file: <input type="file" name="board" accept=".json,application/json" required></label>
+  <label><input type="radio" name="mode" value="merge" checked> Add to this board</label>
+  <label><input type="radio" name="mode" value="replace"> Replace this board</label>
+  <button>Upload</button>
+</form>
+
+<script>
+(() => {
+  // Confirm before an upload wipes the current board.
+  const importForm = document.getElementById("import-board");
+  importForm.addEventListener("submit", (event) => {
+    if (importForm.elements.mode.value === "replace" &&
+        !confirm("Replace every task on this board with the tasks in the file?")) {
+      event.preventDefault();
+    }
+  });
+
+  // Keep a half-entered task in localStorage so it survives leaving the page.
+  // The draft is only discarded once the server confirms the task was added,
+  // so a rejected submission doesn't lose what the user typed.
+  const form = document.getElementById("new-task");
+  const key = "taskboard:draft:" + {{ workspace.name | tojson }};
+  const fields = ["title", "priority", "due", "tags"];
+  const defaults = Object.fromEntries(fields.map((name) => [name, form.elements[name].value]));
+
+  const storage = {
+    get() { try { return localStorage.getItem(key); } catch { return null; } },
+    set(value) { try { localStorage.setItem(key, value); } catch {} },
+    remove() { try { localStorage.removeItem(key); } catch {} },
+  };
+
+  if ({{ task_added | tojson }}) {
+    storage.remove();
+  }
+
+  let saved = null;
+  try { saved = JSON.parse(storage.get()); } catch { storage.remove(); }
+  if (saved && typeof saved === "object") {
+    for (const name of fields) {
+      const el = form.elements[name];
+      const value = saved[name];
+      if (typeof value !== "string") continue;
+      if (el.tagName === "SELECT" && ![...el.options].some((o) => o.value === value)) continue;
+      el.value = value;
+    }
+  }
+
+  const save = () => {
+    const draft = Object.fromEntries(fields.map((name) => [name, form.elements[name].value]));
+    if (fields.every((name) => draft[name] === defaults[name])) {
+      storage.remove();
+    } else {
+      storage.set(JSON.stringify(draft));
+    }
+  };
+  form.addEventListener("input", save);
+  form.addEventListener("change", save);
+})();
+</script>

@@ -1,0 +1,10 @@
+﻿{% extends "base.html" %}
+{% block title %}Your account{% endblock %}
+{% block content %}
+<h1>Your account</h1>
+<p>Current email <strong>{{ g.user.email }}</strong></p>
+<ul class="account-actions">
+    <li><a href="{{ url_for('accounts.update_mail') }}">Change email</a></li>
+    <li><a href="{{ url_for('accounts.reset_password') }}">Reset password</a></li>
+</ul>
+{% endblock %}

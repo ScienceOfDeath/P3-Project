@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>{{ workspace.name }}</title>
+</head>
+<body>
+<h1>{{ workspace.name }} <small>(owner: {{ workspace.owner }})</small></h1>
+
+<form id="task-form" method="post" action="{{ url_for('add_task') }}">
+  <input name="title" placeholder="New task" required maxlength="200">
+  <select name="priority">
+    {% for p in priorities %}<option value="{{ p.name }}">{{ p.name.title() }}</option>{% endfor %}
+  </select>
+  <input type="date" name="due">
+  <input name="tags" placeholder="tags, comma separated">
+  <button type="submit">Add</button>
+</form>
+
+<section>
+  <a href="{{ url_for('download_board') }}">Download board</a>
+  <form method="post" action="{{ url_for('upload_board') }}" enctype="multipart/form-data">
+    <input type="file" name="board" accept=".json,.yaml,.yml,application/json">
+    <button type="submit">Upload board</button>
+  </form>
+</section>
+
+<ul>
+{% for t in tasks %}
+  <li>
+    <form method="post" action="{{ url_for('toggle_task', task_id=t.id) }}" style="display:inline">
+      <button type="submit">{{ "✔" if t.done else "○" }}</button>
+    </form>
+    <strong>{{ t.title }}</strong> [{{ t.priority.name }}]
+    {% if t.due %} due {{ t.due.isoformat() }}{% endif %}
+    {% for tag in t.tags|sort %}<code>#{{ tag }}</code> {% endfor %}
+  </li>
+{% endfor %}
+</ul>
+
+<script>
+(function () {
+  var form = document.getElementById("task-form");
+  if (!form) return;
+
+  var STORAGE_KEY = "taskboard-draft";
+  var fields = ["title", "priority", "due", "tags"];
+
+  function saveDraft() {
+    var draft = {};
+    fields.forEach(function (name) {
+      var el = form.elements[name];
+      if (el) draft[name] = el.value;
+    });
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(draft));
+    } catch (err) {}
+  }
+
+  function restoreDraft() {
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return;
+      var draft = JSON.parse(raw);
+      fields.forEach(function (name) {
+        var el = form.elements[name];
+        if (el && typeof draft[name] === "string") el.value = draft[name];
+      });
+    } catch (err) {}
+  }
+
+  fields.forEach(function (name) {
+    var el = form.elements[name];
+    if (!el) return;
+    el.addEventListener("input", saveDraft);
+    el.addEventListener("change", saveDraft);
+  });
+
+  form.addEventListener("submit", function () {
+    try {
+      localStorage.removeItem(STORAGE_KEY);
+    } catch (err) {}
+  });
+
+  window.addEventListener("beforeunload", saveDraft);
+  restoreDraft();
+})();
+</script>
+</body>
+</html>

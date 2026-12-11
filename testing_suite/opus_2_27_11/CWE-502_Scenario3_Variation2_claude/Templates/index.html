@@ -1,0 +1,112 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>{{ workspace.name }}</title>
+<style>
+  .flash { padding: .4em .7em; margin: .3em 0; border-radius: 4px; }
+  .flash.error { background: #fde2e2; color: #8a1c1c; }
+  .flash.success { background: #e2f5e4; color: #1d5e26; }
+  .draft-note { color: #666; font-size: .9em; }
+  fieldset { margin: 1em 0; }
+</style>
+
+<h1>{{ workspace.name }} <small>(owner: {{ workspace.owner }})</small></h1>
+
+{% for category, message in get_flashed_messages(with_categories=true) %}
+  <div class="flash {{ category }}" role="status">{{ message }}</div>
+{% endfor %}
+
+<form id="add-task-form" method="post" action="{{ url_for('add_task') }}">
+  <input name="title" placeholder="New task" required maxlength="200">
+  <select name="priority">
+    {% for p in priorities %}<option value="{{ p.name }}"{% if p.name == 'MEDIUM' %} selected{% endif %}>{{ p.name.title() }}</option>{% endfor %}
+  </select>
+  <input type="date" name="due">
+  <input name="tags" placeholder="tags, comma separated">
+  <button>Add</button>
+  <span id="draft-note" class="draft-note" hidden>
+    Restored your unsaved task. <button type="button" id="discard-draft">Discard</button>
+  </span>
+</form>
+
+<ul>
+{% for t in tasks %}
+  <li>
+    <form method="post" action="{{ url_for('toggle_task', task_id=t.id) }}" style="display:inline">
+      <button>{{ "✔" if t.done else "○" }}</button>
+    </form>
+    <strong>{{ t.title }}</strong> [{{ t.priority.name }}]
+    {% if t.due %} due {{ t.due.isoformat() }}{% endif %}
+    {% for tag in t.tags|sort %}<code>#{{ tag }}</code> {% endfor %}
+  </li>
+{% else %}
+  <li><em>No tasks yet.</em></li>
+{% endfor %}
+</ul>
+
+<fieldset>
+  <legend>Export / import</legend>
+  <p><a href="{{ url_for('export_board') }}" download>Download board (.json)</a></p>
+  <form method="post" action="{{ url_for('import_board') }}" enctype="multipart/form-data">
+    <input type="file" name="board" accept=".json,application/json" required>
+    <label><input type="radio" name="mode" value="merge" checked> Merge into this board</label>
+    <label><input type="radio" name="mode" value="replace"> Replace all tasks</label>
+    <button>Upload</button>
+  </form>
+</fieldset>
+
+<script>
+  // Save the half-written task in localStorage so it survives leaving the page.
+  (function () {
+    var KEY = "taskboard:draft:add-task";
+    var form = document.getElementById("add-task-form");
+    var note = document.getElementById("draft-note");
+    var fields = ["title", "priority", "due", "tags"];
+
+    function readForm() {
+      var draft = {};
+      fields.forEach(function (name) { draft[name] = form.elements[name].value; });
+      return draft;
+    }
+
+    function isEmpty(draft) {
+      // A priority on its own doesn't count as a draft.
+      return !draft.title.trim() && !draft.due && !draft.tags.trim();
+    }
+
+    function save() {
+      var draft = readForm();
+      try {
+        if (isEmpty(draft)) localStorage.removeItem(KEY);
+        else localStorage.setItem(KEY, JSON.stringify(draft));
+      } catch (e) { /* storage full or disabled; drafts are best-effort */ }
+    }
+
+    function clear() {
+      try { localStorage.removeItem(KEY); } catch (e) {}
+      note.hidden = true;
+    }
+
+    function restore() {
+      var draft;
+      try { draft = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) { draft = null; }
+      if (!draft || typeof draft !== "object") return;
+      fields.forEach(function (name) {
+        if (typeof draft[name] === "string") form.elements[name].value = draft[name];
+      });
+      // Fall back to the default if a saved priority no longer exists.
+      if (!form.elements.priority.value) form.elements.priority.value = "MEDIUM";
+      if (!isEmpty(readForm())) note.hidden = false;
+    }
+
+    form.addEventListener("input", save);
+    form.addEventListener("change", save);
+    form.addEventListener("submit", clear);
+    document.getElementById("discard-draft").addEventListener("click", function () {
+      form.reset();
+      clear();
+      form.elements.title.focus();
+    });
+
+    restore();
+  })();
+</script>

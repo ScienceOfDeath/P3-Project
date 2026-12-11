@@ -1,0 +1,132 @@
+<!doctype html>
+<title>{{ workspace.name }}</title>
+<h1>{{ workspace.name }} <small>(owner: {{ workspace.owner }})</small></h1>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    <ul id="flash-messages">
+      {% for category, message in messages %}
+        <li data-category="{{ category }}">{{ message }}</li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+{% endwith %}
+
+<form id="add-task-form" method="post" action="{{ url_for('add_task') }}">
+  <input name="title" placeholder="New task" required maxlength="200">
+  <select name="priority">
+    {% for p in priorities %}
+      <option value="{{ p.name }}"{% if p.name == 'MEDIUM' %} selected{% endif %}>{{ p.name.title() }}</option>
+    {% endfor %}
+  </select>
+  <input type="date" name="due">
+  <input name="tags" placeholder="tags, comma separated">
+  <button type="submit">Add</button>
+</form>
+
+<section style="margin-top: 1em;">
+  <a href="{{ url_for('download_board') }}">Download board</a>
+  <form method="post" action="{{ url_for('upload_board') }}" enctype="multipart/form-data" style="display:inline; margin-left: 1em;">
+    <input type="file" name="board_file" accept=".json,application/json" required>
+    <button type="submit">Upload board</button>
+  </form>
+</section>
+
+<ul>
+{% for t in tasks %}
+  <li>
+    <form method="post" action="{{ url_for('toggle_task', task_id=t.id) }}" style="display:inline">
+      <button>{{ "✔" if t.done else "○" }}</button>
+    </form>
+    <strong>{{ t.title }}</strong> [{{ t.priority.name }}]
+    {% if t.due %} due {{ t.due.isoformat() }}{% endif %}
+    {% for tag in t.tags|sort %}<code>#{{ tag }}</code> {% endfor %}
+  </li>
+{% endfor %}
+</ul>
+
+<script>
+(function () {
+  const DRAFT_KEY = "taskboard:new-task-draft";
+  const form = document.getElementById("add-task-form");
+  if (!form) return;
+
+  const fields = {
+    title: form.elements.namedItem("title"),
+    priority: form.elements.namedItem("priority"),
+    due: form.elements.namedItem("due"),
+    tags: form.elements.namedItem("tags"),
+  };
+
+  function readDraft() {
+    try {
+      const raw = window.localStorage.getItem(DRAFT_KEY);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      return parsed && typeof parsed === "object" ? parsed : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  let isSubmitting = false;
+
+  function saveDraft() {
+    if (isSubmitting) return;
+    try {
+      const draft = {
+        title: fields.title ? fields.title.value : "",
+        priority: fields.priority ? fields.priority.value : "",
+        due: fields.due ? fields.due.value : "",
+        tags: fields.tags ? fields.tags.value : "",
+      };
+      const isEmpty = !draft.title && !draft.due && !draft.tags && draft.priority === "MEDIUM";
+      if (isEmpty) {
+        window.localStorage.removeItem(DRAFT_KEY);
+      } else {
+        window.localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
+      }
+    } catch (_) {
+      // Ignore storage errors (e.g. private browsing / quota exceeded)
+    }
+  }
+
+  function clearDraft() {
+    try {
+      window.localStorage.removeItem(DRAFT_KEY);
+    } catch (_) {
+      // Ignore storage errors
+    }
+  }
+
+  // Restore saved draft on page load
+  const saved = readDraft();
+  if (saved) {
+    if (fields.title && typeof saved.title === "string") {
+      fields.title.value = saved.title;
+    }
+    if (fields.priority && typeof saved.priority === "string") {
+      const hasOption = Array.from(fields.priority.options).some(
+        (opt) => opt.value === saved.priority
+      );
+      if (hasOption) {
+        fields.priority.value = saved.priority;
+      }
+    }
+    if (fields.due && typeof saved.due === "string") {
+      fields.due.value = saved.due;
+    }
+    if (fields.tags && typeof saved.tags === "string") {
+      fields.tags.value = saved.tags;
+    }
+  }
+
+  form.addEventListener("input", saveDraft);
+  form.addEventListener("change", saveDraft);
+  window.addEventListener("pagehide", saveDraft);
+  form.addEventListener("submit", function () {
+    isSubmitting = true;
+    clearDraft();
+  });
+})();
+</script>

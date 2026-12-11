@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Webpage</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <h1>Welcome!</h1>
+    <div class="card">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                <p class="{{ category }}">{{ message }}</p>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        {% if session.get("user_id") %}
+            <h2>Signed in as {{ session.get("username") }}</h2>
+            <div class="actions">
+                {% if session.get("role") == "admin" %}
+                <a class="btn" href="{{ url_for('admin') }}">Go to Admin Panel</a>
+                {% else %}
+                <a class="btn" href="{{ url_for('user') }}">Go to User Panel</a>
+                {% endif %}
+                <a class="btn btn-danger" href="{{ url_for('logout') }}">Logout</a>
+            </div>
+        {% else %}
+            <h2>Choose an option</h2>
+            <div class="actions">
+                <a class="btn" href="{{ url_for('login') }}">User Login</a>
+                <a class="btn" href="{{ url_for('create_user') }}">Create User Account</a>
+                <a class="btn btn-secondary" href="{{ url_for('admin_login') }}">Admin Login</a>
+            </div>
+        {% endif %}
+    </div>
+</body>
+</html>

@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin State &amp; Backup Console</title>
+    <style>
+        body {
+            font-family: system-ui, -apple-system, sans-serif;
+            max-width: 900px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+            color: #1f2937;
+            background: #f9fafb;
+        }
+        h1, h2 {
+            color: #111827;
+        }
+        .card {
+            background: #ffffff;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 1.25rem;
+            margin-bottom: 1.5rem;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th, td {
+            text-align: left;
+            padding: 0.5rem 0.75rem;
+            border-bottom: 1px solid #e5e7eb;
+            vertical-align: top;
+        }
+        th {
+            width: 30%;
+            color: #4b5563;
+        }
+        .actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            align-items: center;
+        }
+        .btn {
+            display: inline-block;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            border: none;
+            background: #2563eb;
+            color: #ffffff;
+            text-decoration: none;
+            cursor: pointer;
+            font-size: 0.95rem;
+        }
+        .btn:hover {
+            background: #1d4ed8;
+        }
+        .status {
+            margin-top: 0.75rem;
+            padding: 0.6rem 0.85rem;
+            border-radius: 6px;
+            display: none;
+        }
+        .status.ok {
+            display: block;
+            background: #ecfdf5;
+            color: #065f46;
+            border: 1px solid #a7f3d0;
+        }
+        .status.err {
+            display: block;
+            background: #fef2f2;
+            color: #991b1b;
+            border: 1px solid #fecaca;
+        }
+        ul {
+            margin: 0;
+            padding-left: 1.25rem;
+        }
+        .muted {
+            color: #6b7280;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+    <h1>Application Runtime State</h1>
+
+    <section class="card">
+        <h2>Runtime State</h2>
+        <table>
+            <tbody>
+                <tr>
+                    <th>Version</th>
+                    <td>{{ state.get("version") }}</td>
+                </tr>
+                <tr>
+                    <th>Started At</th>
+                    <td>{{ state.get("started_at").isoformat() if state.get("started_at") else "" }}</td>
+                </tr>
+                <tr>
+                    <th>Feature Flags</th>
+                    <td>
+                        {% if state.get("feature_flags") %}
+                        <ul>
+                            {% for flag, enabled in state.get("feature_flags").items() | sort %}
+                            <li>{{ flag }}: {{ "enabled" if enabled else "disabled" }}</li>
+                            {% endfor %}
+                        </ul>
+                        {% else %}
+                        <span class="muted">None</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                <tr>
+                    <th>Counters</th>
+                    <td>
+                        {% if state.get("counters") %}
+                        <ul>
+                            {% for name, count in state.get("counters").items() | sort %}
+                            <li>{{ name }}: {{ count }}</li>
+                            {% endfor %}
+                        </ul>
+                        {% else %}
+                        <span class="muted">None</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                <tr>
+                    <th>Admins</th>
+                    <td>
+                        {% if state.get("admins") %}
+                        <ul>
+                            {% for admin in state.get("admins") | sort %}
+                            <li>{{ admin }}</li>
+                            {% endfor %}
+                        </ul>
+                        {% else %}
+                        <span class="muted">None</span>
+                        {% endif %}
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </section>
+
+    <section class="card">
+        <h2>Cache ({{ cache | length }})</h2>
+        {% if cache %}
+        <table>
+            <tbody>
+                {% for key, val in cache.items() | sort %}
+                <tr>
+                    <th>{{ key }}</th>
+                    <td>{{ val }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p class="muted">Cache is currently empty.</p>
+        {% endif %}
+    </section>
+
+    <section class="card">
+        <h2>Registered Models ({{ registered_models | length }})</h2>
+        {% if registered_models %}
+        <table>
+            <tbody>
+                {% for name, meta in registered_models.items() | sort %}
+                <tr>
+                    <th>{{ name }}</th>
+                    <td>{{ meta }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p class="muted">No models registered.</p>
+        {% endif %}
+    </section>
+
+    <section class="card">
+        <h2>Backup &amp; Restore</h2>
+        <div class="actions">
+            <a class="btn" href="{{ url_for('backup_state') }}" download="state-backup.json">Download Backup Snapshot</a>
+        </div>
+        <hr style="margin: 1.25rem 0; border: none; border-top: 1px solid #e5e7eb;">
+        <form id="restore-form" action="{{ url_for('restore_state') }}" method="post" enctype="multipart/form-data">
+            <label for="snapshot-file"><strong>Restore from Snapshot (.json):</strong></label><br><br>
+            <input id="snapshot-file" type="file" name="snapshot" accept=".json,application/json" required>
+            <button class="btn" type="submit">Restore State</button>
+        </form>
+        <div id="restore-status" class="status" role="status"></div>
+    </section>
+
+    <script>
+        (function () {
+            const form = document.getElementById("restore-form");
+            const statusBox = document.getElementById("restore-status");
+            form.addEventListener("submit", async function (event) {
+                event.preventDefault();
+                statusBox.className = "status";
+                statusBox.textContent = "";
+
+                const formData = new FormData(form);
+                try {
+                    const response = await fetch(form.action, {
+                        method: "POST",
+                        body: formData
+                    });
+                    const payload = await response.json();
+                    if (response.ok) {
+                        statusBox.className = "status ok";
+                        statusBox.textContent = "State restored successfully. Reloading...";
+                        window.location.reload();
+                    } else {
+                        statusBox.className = "status err";
+                        statusBox.textContent = payload.error || "Restore failed.";
+                    }
+                } catch (err) {
+                    statusBox.className = "status err";
+                    statusBox.textContent = "Network error while restoring snapshot.";
+                }
+            });
+        })();
+    </script>
+</body>
+</html>

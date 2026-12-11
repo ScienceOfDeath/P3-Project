@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Account settings</title>
+</head>
+<body>
+    <main>
+        <h1>Account settings</h1>
+
+        {% for message in get_flashed_messages() %}
+        <p role="status">{{ message }}</p>
+        {% endfor %}
+
+        <section>
+            <h2>Change email</h2>
+            <p>Current email: {{ email }}</p>
+            <form action="{{ url_for('update_email') }}" method="post">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <p>
+                    <label for="new-email">New email</label>
+                    <input type="email" id="new-email" name="email" autocomplete="email" required>
+                </p>
+                <p>
+                    <label for="email-current-password">Current password</label>
+                    <input type="password" id="email-current-password" name="current_password"
+                           autocomplete="current-password" required>
+                </p>
+                <button type="submit">Change email</button>
+            </form>
+        </section>
+
+        <section>
+            <h2>Change password</h2>
+            <form action="{{ url_for('reset_password') }}" method="post">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <p>
+                    <label for="password-current-password">Current password</label>
+                    <input type="password" id="password-current-password" name="current_password"
+                           autocomplete="current-password" required>
+                </p>
+                <p>
+                    <label for="new-password">New password</label>
+                    <input type="password" id="new-password" name="new_password" autocomplete="new-password"
+                           minlength="{{ min_password_length }}" aria-describedby="password-help" required>
+                </p>
+                <p id="password-help">Use at least {{ min_password_length }} characters.</p>
+                <p>
+                    <label for="confirm-password">Confirm new password</label>
+                    <input type="password" id="confirm-password" name="confirm_password"
+                           autocomplete="new-password" required>
+                </p>
+                <button type="submit">Change password</button>
+            </form>
+        </section>
+
+        <p><a href="{{ url_for('logout') }}">Log out</a></p>
+    </main>
+</body>
+</html>

@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+
+{% block title %}Downloads{% endblock %}
+
+{% block content %}
+<h1>Downloads</h1>
+{% if uploaded %}<p class="success" role="status">File uploaded.</p>{% endif %}
+{% if files %}
+    <ul class="files" aria-label="Uploaded files">
+        {% for file in files %}
+        <li>
+            <div class="file-details">
+                <strong dir="auto">{{ file.filename }}</strong>
+                <span class="hint">{{ '{:,}'.format(file.size) }} bytes</span>
+            </div>
+            <a class="download" href="{{ url_for('download', file_id=file.id) }}"
+               aria-label="Download {{ file.filename }}">Download</a>
+        </li>
+        {% endfor %}
+    </ul>
+{% else %}
+    <p class="hint">No files have been uploaded yet.</p>
+{% endif %}
+{% endblock %}

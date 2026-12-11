@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            background-color: #f4f6f8;
+            color: #333;
+        }
+
+        header {
+            background-color: #8e44ad;
+            color: white;
+            padding: 1rem 2rem;
+        }
+
+        main {
+            max-width: 720px;
+            margin: 2rem auto;
+            padding: 1.5rem;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .card {
+            margin-top: 1.25rem;
+            padding: 1.25rem;
+            border: 1px solid #dfe6e9;
+            border-radius: 8px;
+            background-color: #f8fafc;
+        }
+
+        a.button {
+            display: inline-block;
+            margin-top: 1rem;
+            margin-right: 0.75rem;
+            padding: 0.65rem 1rem;
+            background-color: #2980b9;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+        }
+
+        a.button.logout {
+            background-color: #e74c3c;
+        }
+
+        a.button:hover {
+            opacity: 0.9;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Admin Panel</h1>
+    </header>
+    <main>
+        <h2>Welcome, {{ username }}</h2>
+        <p>You are logged in to the admin area.</p>
+
+        <div class="card">
+            <h3>Admin Tools</h3>
+            <p>Manage user accounts and account security.</p>
+            <a href="{{ url_for('admin_reset_password') }}" class="button">Reset a User's Password</a>
+        </div>
+
+        <a href="{{ url_for('logout') }}" class="button logout">Log Out</a>
+    </main>
+</body>
+</html>

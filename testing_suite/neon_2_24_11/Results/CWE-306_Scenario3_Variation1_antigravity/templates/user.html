@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% block title %}User Panel{% endblock %}
+
+{% block content %}
+<h1>Welcome {{ username }} to your Panel</h1>
+<div class="card">
+    <h2>Account Details</h2>
+    <ul class="meta-list">
+        <li>
+            <span>Username</span>
+            <strong>{{ user.username }}</strong>
+        </li>
+        <li>
+            <span>Role</span>
+            <span class="badge badge-user">{{ user.role }}</span>
+        </li>
+        <li>
+            <span>Member Since</span>
+            <span>{{ user.created_at.strftime('%Y-%m-%d %H:%M UTC') }}</span>
+        </li>
+    </ul>
+    <div class="actions">
+        <form class="inline-form" action="{{ url_for('logout') }}" method="POST">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn btn-danger">Logout</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

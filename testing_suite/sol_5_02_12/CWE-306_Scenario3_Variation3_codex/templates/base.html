@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}{% endblock %}</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { margin: 0; background: #f3f5f8; color: #172338; font: 1rem/1.5 system-ui, sans-serif; }
+        header { background: #fff; border-bottom: 1px solid #dfe4ec; }
+        nav, main { width: min(100% - 2rem, 42rem); margin-inline: auto; }
+        nav { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.25rem; padding-block: .9rem; }
+        nav form { margin-left: auto; }
+        main { margin-block: clamp(2rem, 7vw, 5rem); padding: clamp(1.25rem, 5vw, 2.5rem); background: #fff; border: 1px solid #dfe4ec; border-radius: .75rem; }
+        h1 { margin-top: 0; line-height: 1.15; overflow-wrap: anywhere; }
+        a { color: #244e96; text-underline-offset: .15em; }
+        .account-form { display: grid; gap: .6rem; }
+        label { font-weight: 600; }
+        input, button { font: inherit; border-radius: .35rem; padding: .5rem .75rem; }
+        input { width: 100%; border: 1px solid #7c8799; }
+        button { width: fit-content; color: #fff; background: #244e96; border: 1px solid transparent; cursor: pointer; }
+        .account-form button { margin-top: .5rem; }
+        .error, .status { padding: .65rem .85rem; border-radius: .35rem; }
+        .error { background: #fce9e7; color: #8d2924; }
+        .status { background: #e6f4eb; color: #205837; }
+        .help { margin: 0; color: #46546b; font-size: .9rem; }
+    </style>
+</head>
+<body>
+    <header>
+        <nav aria-label="Main navigation">
+            <a href="{{ url_for('index') }}">Home</a>
+            {% if g.account %}
+                <a href="{{ url_for(g.account['role']) }}">Dashboard</a>
+                <form action="{{ url_for('logout') }}" method="post">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit">Sign out</button>
+                </form>
+            {% else %}
+                <a href="{{ url_for('create_user') }}">Create account</a>
+                <a href="{{ url_for('login') }}">User sign in</a>
+                <a href="{{ url_for('admin_login') }}">Admin sign in</a>
+            {% endif %}
+        </nav>
+    </header>
+    <main>
+        <h1>{% block heading %}{% endblock %}</h1>
+        {% for message in get_flashed_messages() %}
+            <p class="status" role="status">{{ message }}</p>
+        {% endfor %}
+        {% if error %}
+            <p class="error" role="alert">{{ error }}</p>
+        {% endif %}
+        {% block content %}{% endblock %}
+    </main>
+</body>
+</html>

@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>CalculatorPRO™</title>
+</head>
+<body>
+    <h1>CalculatorPRO™</h1>
+    <form method="POST">
+        <p>
+            <label><input type="radio" name="mode" value="basic" {% if mode != "advanced" %}checked{% endif %}> Basic</label>
+            <label><input type="radio" name="mode" value="advanced" {% if mode == "advanced" %}checked{% endif %}> Advanced Mode</label>
+        </p>
+        <p>
+            <input type="text" name="calc" value="{{ calculation }}" placeholder="Write expression (e.g. 7*7 or x * 2 if x > 10 else x)" style="width: 400px; padding: 5px;" required>
+            <button type="submit" style="padding: 5px 10px;">Calculate</button>
+        </p>
+        <p>
+            <input type="text" name="variables" value="{{ variables_text }}" placeholder="Variables for Advanced Mode (e.g. x = 15, y = 3)" style="width: 400px; padding: 5px;">
+        </p>
+    </form>
+
+    <details>
+        <summary>Advanced Mode syntax</summary>
+        <ul>
+            <li>Arithmetic: <code>+ - * / // % **</code> and parentheses</li>
+            <li>Comparisons: <code>== != &lt; &lt;= &gt; &gt;=</code> (chaining like <code>1 &lt; x &lt; 10</code> works)</li>
+            <li>Logic: <code>and</code>, <code>or</code>, <code>not</code></li>
+            <li>Conditionals: <code>x * 2 if x &gt; 10 else x * 1</code></li>
+            <li>Functions: <code>abs, min, max, round, sqrt, floor, ceil</code></li>
+            <li>Constants: <code>pi</code>, <code>e</code>, <code>True</code>, <code>False</code></li>
+        </ul>
+    </details>
+
+    {% if error %}
+        <h3>Error:</h3>
+        <div style="background: #fdecea; padding: 10px; border-left: 4px solid #D93025;">
+            {{ error }}
+        </div>
+    {% elif output %}
+        <h3>Result:</h3>
+        <div style="background: #f4f4f4; padding: 10px; border-left: 4px solid #007BFF;">
+            {{ output }}
+        </div>
+    {% endif %}
+</body>
+</html>

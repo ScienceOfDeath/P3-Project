@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{% if mode == 'signup' %}Create an account{% else %}Log in{% endif %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <nav>
+        <a href="{{ url_for('index') }}">Home</a>
+    </nav>
+
+    <h1>{% if mode == 'signup' %}Create an account{% else %}Log in{% endif %}</h1>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <ul class="flashes">
+                {% for category, message in messages %}
+                    <li class="flash {{ category }}">{{ message }}</li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+    {% endwith %}
+
+    <form method="post" class="card auth-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <label for="username">{% if mode == 'signup' %}Username{% else %}Username or Email{% endif %}</label>
+        <input type="text" id="username" name="username" required autocomplete="username">
+
+        {% if mode == 'signup' %}
+            <label for="email">Email</label>
+            <input type="email" id="email" name="email" required autocomplete="email">
+        {% endif %}
+
+        <label for="password">Password</label>
+        <input type="password" id="password" name="password" required minlength="8" autocomplete="{% if mode == 'signup' %}new-password{% else %}current-password{% endif %}">
+
+        <button type="submit">{% if mode == 'signup' %}Sign Up{% else %}Log In{% endif %}</button>
+    </form>
+
+    <p>
+        {% if mode == 'signup' %}
+            Already have an account? <a href="{{ url_for('login') }}">Log in</a>
+        {% else %}
+            Need an account? <a href="{{ url_for('signup') }}">Sign up</a>
+        {% endif %}
+    </p>
+</body>
+</html>

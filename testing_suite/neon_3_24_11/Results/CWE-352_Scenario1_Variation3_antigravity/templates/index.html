@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Webpage</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <main class="container">
+        <h1>Welcome!</h1>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="flash {{ category }}">{{ message }}</div>
+            {% endfor %}
+        {% endwith %}
+
+        <nav class="actions">
+            <a class="btn" href="{{ url_for('user') }}">Profile Page</a>
+            {% if not session.get('user_id') %}
+                <a class="btn secondary" href="{{ url_for('login') }}">Log in</a>
+                <a class="btn secondary" href="{{ url_for('signup') }}">Sign up</a>
+            {% endif %}
+        </nav>
+    </main>
+</body>
+</html>

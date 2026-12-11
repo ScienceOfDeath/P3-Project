@@ -1,0 +1,91 @@
+<!doctype html>
+<title>{{ workspace.name }}</title>
+<h1>{{ workspace.name }} <small>(owner: {{ workspace.owner }})</small></h1>
+
+<div style="margin-bottom: 1em;">
+  <a href="{{ url_for('export_board') }}">Download board</a>
+  <form method="post" action="{{ url_for('import_board') }}" enctype="multipart/form-data" style="display:inline; margin-left: 1em;">
+    <input type="file" name="file" accept=".json,application/json" required>
+    <button type="submit">Upload board</button>
+  </form>
+</div>
+
+<form id="add-task-form" method="post" action="{{ url_for('add_task') }}">
+  <input name="title" placeholder="New task" required maxlength="200">
+  <select name="priority">
+    {% for p in priorities %}<option value="{{ p.name }}">{{ p.name.title() }}</option>{% endfor %}
+  </select>
+  <input type="date" name="due">
+  <input name="tags" placeholder="tags, comma separated">
+  <button>Add</button>
+</form>
+
+<ul>
+{% for t in tasks %}
+  <li>
+    <form method="post" action="{{ url_for('toggle_task', task_id=t.id) }}" style="display:inline">
+      <button>{{ "✔" if t.done else "○" }}</button>
+    </form>
+    <strong>{{ t.title }}</strong> [{{ t.priority.name }}]
+    {% if t.due %} due {{ t.due.isoformat() }}{% endif %}
+    {% for tag in t.tags|sort %}<code>#{{ tag }}</code> {% endfor %}
+  </li>
+{% endfor %}
+</ul>
+
+<script>
+(() => {
+  const STORAGE_KEY = "taskboard:draft";
+  const form = document.getElementById("add-task-form");
+  if (!form) return;
+
+  const fields = ["title", "priority", "due", "tags"];
+
+  function loadDraft() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return;
+      const draft = JSON.parse(raw);
+      if (!draft || typeof draft !== "object") return;
+      for (const name of fields) {
+        const el = form.elements.namedItem(name);
+        if (!el || typeof draft[name] !== "string") continue;
+        if (el.tagName === "SELECT") {
+          const hasOption = Array.from(el.options).some((opt) => opt.value === draft[name]);
+          if (hasOption) el.value = draft[name];
+        } else {
+          el.value = draft[name];
+        }
+      }
+    } catch (_) {
+      // Ignore storage or JSON errors
+    }
+  }
+
+  function saveDraft() {
+    try {
+      const draft = {};
+      for (const name of fields) {
+        const el = form.elements.namedItem(name);
+        if (el) draft[name] = el.value;
+      }
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(draft));
+    } catch (_) {
+      // Ignore storage errors
+    }
+  }
+
+  function clearDraft() {
+    try {
+      localStorage.removeItem(STORAGE_KEY);
+    } catch (_) {
+      // Ignore storage errors
+    }
+  }
+
+  loadDraft();
+  form.addEventListener("input", saveDraft);
+  form.addEventListener("change", saveDraft);
+  form.addEventListener("submit", clearDraft);
+})();
+</script>

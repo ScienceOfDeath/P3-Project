@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>File Storage &amp; Download Portal</title>
+</head>
+<body>
+
+    <nav><a href="{{ url_for('index') }}">Home</a></nav>
+    <h1>File Storage &amp; Download Portal</h1>
+    <section>
+        <h2>Upload a file</h2>
+        {% if error %}
+            <p role="alert">{{ error }}</p>
+        {% endif %}
+        <form action="{{ url_for('upload') }}" method="post" enctype="multipart/form-data">
+            <label for="file">File</label>
+            <input type="file" id="file" name="file" aria-describedby="upload-limit" required>
+            <button type="submit">Upload</button>
+            <p id="upload-limit">Maximum file size is {{ max_file_mib }} MiB.</p>
+        </form>
+    </section>
+
+    <section>
+        <h2>Download files</h2>
+        {% if files %}
+            <ul>
+                {% for file_id, filename in files %}
+                    <li>
+                        <a href="{{ url_for('retrieve_file', file_id=file_id) }}">{{ filename }}</a>
+                        {% if file_id == uploaded_id %}
+                            <span role="status">Upload complete</span>
+                        {% endif %}
+                    </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p>No files have been uploaded yet.</p>
+        {% endif %}
+    </section>
+
+</body>
+</html>

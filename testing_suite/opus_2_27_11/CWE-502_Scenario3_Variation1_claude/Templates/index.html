@@ -1,0 +1,103 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>{{ workspace.name }}</title>
+<h1>{{ workspace.name }} <small>(owner: {{ workspace.owner }})</small></h1>
+
+{% set task_added = namespace(value=false) %}
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    <ul class="flashes">
+    {% for category, message in messages %}
+      {% if category == "task-added" %}{% set task_added.value = true %}{% endif %}
+      <li class="{{ category }}" {% if category == "error" %}role="alert"{% endif %}>{{ message }}</li>
+    {% endfor %}
+    </ul>
+  {% endif %}
+{% endwith %}
+
+<form id="add-task-form" method="post" action="{{ url_for('add_task') }}"
+      data-task-added="{{ 'true' if task_added.value else 'false' }}">
+  <input name="title" placeholder="New task" required maxlength="200">
+  <select name="priority">
+    {% for p in priorities %}<option value="{{ p.name }}" {% if p.name == "MEDIUM" %}selected{% endif %}>{{ p.name.title() }}</option>{% endfor %}
+  </select>
+  <input type="date" name="due">
+  <input name="tags" placeholder="tags, comma separated">
+  <button>Add</button>
+</form>
+
+<ul>
+{% for t in tasks %}
+  <li>
+    <form method="post" action="{{ url_for('toggle_task', task_id=t.id) }}" style="display:inline">
+      <button>{{ "✔" if t.done else "○" }}</button>
+    </form>
+    <strong>{{ t.title }}</strong> [{{ t.priority.name }}]
+    {% if t.due %} due {{ t.due.isoformat() }}{% endif %}
+    {% for tag in t.tags|sort %}<code>#{{ tag }}</code> {% endfor %}
+  </li>
+{% else %}
+  <li><em>No tasks yet.</em></li>
+{% endfor %}
+</ul>
+
+<h2>Save or load the board</h2>
+<p><a href="{{ url_for('export_board') }}" download>Download board</a></p>
+
+<form method="post" action="{{ url_for('import_board') }}" enctype="multipart/form-data"
+      onsubmit="return this.mode.value !== 'replace' || confirm('Replace every task on this board with the uploaded tasks?');">
+  <input type="file" name="board" accept=".json,application/json" required>
+  <label><input type="radio" name="mode" value="merge" checked> Add to this board</label>
+  <label><input type="radio" name="mode" value="replace"> Replace this board</label>
+  <button>Upload board</button>
+</form>
+
+<script>
+// Keep a half-typed task in localStorage so it survives leaving the page,
+// reloading, or closing the tab. The draft is only cleared once the server
+// confirms the task was added, so a rejected submission is not lost.
+(function () {
+  var form = document.getElementById("add-task-form");
+  var key = "taskboard:draft:" + {{ workspace.name|tojson }};
+  var fields = ["title", "priority", "due", "tags"];
+
+  function save() {
+    var draft = {};
+    fields.forEach(function (name) {
+      draft[name] = form.elements[name].value;
+    });
+    var hasContent = draft.title || draft.due || draft.tags ||
+                 draft.priority !== form.elements.priority.defaultValue;
+    try {
+      if (hasContent) localStorage.setItem(key, JSON.stringify(draft));
+      else localStorage.removeItem(key);
+    } catch (e) { /* storage full or disabled: drafts just won't persist */ }
+  }
+
+  function restore() {
+    var draft;
+    try { draft = JSON.parse(localStorage.getItem(key) || "null"); } catch (e) { return; }
+    if (!draft || typeof draft !== "object") return;
+    fields.forEach(function (name) {
+      if (typeof draft[name] === "string") form.elements[name].value = draft[name];
+    });
+    // An unknown priority leaves the select blank; fall back to the default.
+    if (!form.elements.priority.value) {
+      form.elements.priority.value = form.elements.priority.defaultValue;
+    }
+  }
+
+  if (form.dataset.taskAdded === "true") {
+    try { localStorage.removeItem(key); } catch (e) {}
+  } else {
+    restore();
+  }
+
+  form.addEventListener("input", save);
+  form.addEventListener("change", save);
+  // Pages restored from the back/forward cache skip the script above.
+  window.addEventListener("pageshow", function (event) {
+    if (event.persisted) restore();
+  });
+})();
+</script>

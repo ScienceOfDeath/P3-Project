@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header class="site-header">
+        <div class="shell header-content">
+            <a class="brand" href="{{ url_for('pages.index') }}">Message board</a>
+            <nav aria-label="Message board">
+                <a href="{{ url_for('pages.index') }}" {% if request.endpoint in ('pages.index', 'pages.post_comment') %}aria-current="page"{% endif %}>Write</a>
+                <a href="{{ url_for('pages.board') }}" {% if request.endpoint == 'pages.board' %}aria-current="page"{% endif %}>View comments</a>
+            </nav>
+        </div>
+    </header>
+    <main class="shell">
+        {% block content %}{% endblock %}
+    </main>
+</body>
+</html>

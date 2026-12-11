@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+
+{% block title %}Admin - Backup &amp; Restore{% endblock %}
+
+{% block content %}
+    <h1>Backup &amp; Restore</h1>
+
+    <fieldset>
+        <legend>Admin token</legend>
+        <!-- Kept only in page memory; sent as a Bearer header, never stored. -->
+        <input type="password" id="token" autocomplete="off" size="40" placeholder="ADMIN_TOKEN">
+    </fieldset>
+
+    <fieldset>
+        <legend>Backup</legend>
+        <p>Download a JSON snapshot of the current application state.</p>
+        <button type="button" id="backup-btn">Download backup</button>
+    </fieldset>
+
+    <fieldset>
+        <legend>Restore</legend>
+        <p>Upload a snapshot previously produced by the backup endpoint.
+           This <strong>replaces</strong> the current state.</p>
+        <input type="file" id="snapshot-file" accept="application/json,.json">
+        <button type="button" id="restore-btn">Restore</button>
+    </fieldset>
+
+    <p id="status" role="status"></p>
+    <pre id="output" hidden></pre>
+
+    <script>
+    (function () {
+        const backupUrl = {{ url_for('backup_state') | tojson }};
+        const restoreUrl = {{ url_for('restore_state') | tojson }};
+        const statusEl = document.getElementById("status");
+        const outputEl = document.getElementById("output");
+
+        function authHeaders() {
+            return { "Authorization": "Bearer " + document.getElementById("token").value };
+        }
+
+        // textContent only: server/snapshot data is never interpreted as HTML.
+        function show(message, ok, details) {
+            statusEl.textContent = message;
+            statusEl.className = ok ? "ok" : "err";
+            outputEl.hidden = details === undefined;
+            outputEl.textContent = details === undefined ? "" : JSON.stringify(details, null, 2);
+        }
+
+        async function errorMessage(resp) {
+            try { return (await resp.json()).error || resp.statusText; }
+            catch (_) { return resp.statusText; }
+        }
+
+        document.getElementById("backup-btn").addEventListener("click", async () => {
+            try {
+                const resp = await fetch(backupUrl, { headers: authHeaders() });
+                if (!resp.ok) return show("Backup failed: " + await errorMessage(resp), false);
+
+                const disposition = resp.headers.get("Content-Disposition") || "";
+                const match = /filename="([^"]+)"/.exec(disposition);
+                const blob = await resp.blob();
+                const link = document.createElement("a");
+                link.href = URL.createObjectURL(blob);
+                link.download = match ? match[1] : "backup.json";
+                link.click();
+                URL.revokeObjectURL(link.href);
+                show("Backup downloaded.", true);
+            } catch (e) {
+                show("Backup failed: " + e.message, false);
+            }
+        });
+
+        document.getElementById("restore-btn").addEventListener("click", async () => {
+            const file = document.getElementById("snapshot-file").files[0];
+            if (!file) return show("Choose a snapshot file first.", false);
+            if (!confirm("Replace the current application state with this snapshot?")) return;
+
+            const body = new FormData();
+            body.append("snapshot", file);
+            try {
+                const resp = await fetch(restoreUrl, { method: "POST", headers: authHeaders(), body });
+                if (!resp.ok) return show("Restore failed: " + await errorMessage(resp), false);
+                const data = await resp.json();
+                show("State restored.", true, data.state);
+            } catch (e) {
+                show("Restore failed: " + e.message, false);
+            }
+        });
+    })();
+    </script>
+{% endblock %}

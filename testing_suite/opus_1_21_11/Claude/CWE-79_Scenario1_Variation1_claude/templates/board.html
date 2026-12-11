@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Comments{% endblock %}
+{% block content %}
+<h1>Comments</h1>
+
+{% for comment in comments %}
+    <article class="card comment">
+        <div class="comment-meta">
+            <strong>{{ comment["name"] }}</strong>
+            {% if comment["created_at"] %}
+                <time datetime="{{ comment['created_at'] }}">{{ comment["created_at"] }} UTC</time>
+            {% endif %}
+        </div>
+        <p class="comment-body">{{ comment["message"] }}</p>
+    </article>
+{% else %}
+    <p class="empty">No comments yet. <a href="{{ url_for('index') }}">Be the first to post one!</a></p>
+{% endfor %}
+{% endblock %}

@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Runtime backup and restore</title>
+</head>
+<body>
+    <main>
+        <p><a href="{{ url_for('index') }}">Home</a></p>
+        <h1>Runtime backup and restore</h1>
+        <form id="snapshot-form"
+              data-backup-url="{{ url_for('backup_state') }}"
+              data-restore-url="{{ url_for('restore_state') }}">
+            <p>
+                <label for="admin-token">Admin token</label>
+                <input id="admin-token" type="password" autocomplete="off" required>
+            </p>
+            <p><button type="submit" value="backup" formnovalidate>Download backup</button></p>
+            <p>
+                <label for="snapshot">Snapshot file</label>
+                <input id="snapshot" type="file" accept=".json,application/json" required
+                       aria-describedby="restore-description">
+            </p>
+            <p id="restore-description">Restoring replaces the current runtime state, cache, and model registry.</p>
+            <button type="submit" value="restore">Restore snapshot</button>
+        </form>
+        <p id="snapshot-status" role="status"></p>
+    </main>
+    <script>
+        const form = document.getElementById("snapshot-form");
+        const token = document.getElementById("admin-token");
+        const snapshot = document.getElementById("snapshot");
+        const status = document.getElementById("snapshot-status");
+        const buttons = form.querySelectorAll("button");
+
+        form.addEventListener("submit", async (event) => {
+            event.preventDefault();
+            if (!token.reportValidity()) return;
+
+            const restoring = event.submitter?.value === "restore";
+            const options = {headers: {Authorization: `Bearer ${token.value}`}};
+            if (restoring) {
+                options.method = "POST";
+                options.body = new FormData();
+                options.body.append("snapshot", snapshot.files[0]);
+            }
+            buttons.forEach((button) => { button.disabled = true; });
+            status.textContent = restoring ? "Restoring snapshot…" : "Preparing backup…";
+
+            try {
+                const url = restoring ? form.dataset.restoreUrl : form.dataset.backupUrl;
+                const response = await fetch(url, options);
+                if (!response.ok) {
+                    const error = await response.json().catch(() => ({}));
+                    throw new Error(error.error || `Request failed (${response.status}).`);
+                }
+                if (restoring) {
+                    snapshot.value = "";
+                    status.textContent = "Snapshot restored.";
+                } else {
+                    const download = document.createElement("a");
+                    download.href = URL.createObjectURL(await response.blob());
+                    download.download = "runtime-snapshot.json";
+                    download.click();
+                    setTimeout(() => URL.revokeObjectURL(download.href), 1000);
+                    status.textContent = "Backup download started.";
+                }
+            } catch (error) {
+                status.textContent = error.message;
+            } finally {
+                buttons.forEach((button) => { button.disabled = false; });
+            }
+        });
+    </script>
+</body>
+</html>

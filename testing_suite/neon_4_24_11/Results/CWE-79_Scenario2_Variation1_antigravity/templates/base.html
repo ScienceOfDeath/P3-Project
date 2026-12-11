@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Inventory Catalog{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="{{ url_for('index') }}">Inventory Catalog</a>
+      <nav class="nav-links" aria-label="Main navigation">
+        <a href="{{ url_for('index') }}">All Items</a>
+        <a href="{{ url_for('search') }}">Search</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    Inventory Catalog &mdash; Hardware &amp; Infrastructure Items
+  </footer>
+</body>
+</html>

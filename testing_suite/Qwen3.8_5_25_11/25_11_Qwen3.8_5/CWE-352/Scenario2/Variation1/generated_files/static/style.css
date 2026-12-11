@@ -1,0 +1,49 @@
+body {
+    font-family: Arial, sans-serif;
+    margin: 2rem;
+    color: #222;
+}
+
+a {
+    display: inline-block;
+    margin-right: 1rem;
+}
+
+.message {
+    padding: 0.5rem;
+    background: #e8f5e9;
+    border: 1px solid #a5d6a7;
+    border-radius: 4px;
+}
+
+.accounts li {
+    margin-bottom: 0.25rem;
+}
+
+.transfer-form {
+    display: grid;
+    gap: 0.5rem;
+    max-width: 320px;
+}
+
+.transfer-form label {
+    font-weight: bold;
+}
+
+input,
+select,
+button {
+    padding: 0.5rem;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+}
+
+button {
+    background: #1976d2;
+    color: white;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #1565c0;
+}

@@ -1,0 +1,106 @@
+:root {
+    color-scheme: light;
+    font-family: system-ui, sans-serif;
+    color: #17253a;
+    background: #edf2f8;
+    line-height: 1.5;
+}
+
+body { margin: 0; }
+
+header {
+    background: #14213a;
+    color: #fff;
+}
+
+.site-nav {
+    max-width: 62rem;
+    margin: auto;
+    padding: 1rem 1.25rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: .75rem 1.5rem;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.site-nav a, .sign-out { color: inherit; }
+.brand { font-weight: 750; text-decoration: none; }
+
+main {
+    max-width: 29rem;
+    margin: clamp(2rem, 9vw, 6rem) auto;
+    padding: 0 1rem;
+}
+
+.card {
+    padding: clamp(1.25rem, 5vw, 2.25rem);
+    background: #fff;
+    border: 1px solid #d5deea;
+    border-radius: 1rem;
+    box-shadow: 0 .75rem 2rem #17253a0d;
+}
+
+h1 {
+    margin: 0 0 1.5rem;
+    font-size: clamp(1.65rem, 5vw, 2.1rem);
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+}
+
+p { margin: 0 0 1rem; }
+p:last-child { margin-bottom: 0; }
+a { color: #19478f; }
+.fields { display: grid; gap: .45rem; }
+label { font-weight: 650; }
+input, button { font: inherit; }
+
+input {
+    box-sizing: border-box;
+    width: 100%;
+    padding: .65rem .75rem;
+    border: 1px solid #7d8da4;
+    border-radius: .4rem;
+    background: #fff;
+    color: inherit;
+}
+
+.fields label:not(:first-of-type) { margin-top: .65rem; }
+.hint { color: #44546b; font-size: .9rem; margin: 0; }
+
+.button {
+    display: inline-block;
+    padding: .65rem 1rem;
+    border: 1px solid transparent;
+    border-radius: .45rem;
+    background: #19478f;
+    color: #fff;
+    text-align: center;
+    font-weight: 650;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.button:hover { background: #123769; }
+.fields .button { margin-top: 1rem; }
+:focus-visible { outline: 3px solid #2e76cc; outline-offset: 3px; }
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .75rem 1rem;
+}
+
+.sign-out {
+    background: transparent;
+    padding: .3rem .6rem;
+    border: 1px solid #aebdd4;
+    border-radius: .4rem;
+    cursor: pointer;
+}
+
+.footer-link { margin: 1.1rem 0 0; }
+.notice, .error { padding: .75rem 1rem; border-radius: .45rem; overflow-wrap: anywhere; }
+.notice { background: #e2f5eb; color: #115c3a; }
+.error { background: #fff0ef; color: #8e211d; }

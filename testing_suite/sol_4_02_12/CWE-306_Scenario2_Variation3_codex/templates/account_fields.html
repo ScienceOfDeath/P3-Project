@@ -1,0 +1,16 @@
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<div>
+    <label for="username">Username</label>
+    <input id="username" name="username" type="text" autocomplete="username"
+           autocapitalize="none" spellcheck="false" maxlength="64" required
+           value="{{ username | default('') }}">
+</div>
+<div>
+    <label for="password">{{ password_label | default('Password') }}</label>
+    <input id="password" name="password" type="password" autocomplete="{{ autocomplete }}"
+           maxlength="{{ password_max_length }}" required
+           {% if autocomplete == 'new-password' %}minlength="{{ password_min_length }}" aria-describedby="password-hint"{% endif %}>
+    {% if autocomplete == 'new-password' %}
+    <small id="password-hint">Use {{ password_min_length }} to {{ password_max_length }} characters.</small>
+    {% endif %}
+</div>

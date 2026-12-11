@@ -1,0 +1,99 @@
+<!doctype html>
+<title>{{ workspace.name }}</title>
+<h1>{{ workspace.name }} <small>(owner: {{ workspace.owner }})</small></h1>
+
+{% set task_added = namespace(value=false) %}
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    <ul class="flashes">
+    {% for category, message in messages %}
+      {% if category == "task-added" %}{% set task_added.value = true %}{% endif %}
+      <li class="flash-{{ category }}"{% if category == "error" %} style="color:#b00"{% endif %}>{{ message }}</li>
+    {% endfor %}
+    </ul>
+  {% endif %}
+{% endwith %}
+
+<form id="add-task-form" method="post" action="{{ url_for('add_task') }}"
+      data-draft-key="taskboard-draft:{{ workspace.name }}"
+      data-clear-draft="{{ 'true' if task_added.value else 'false' }}">
+  <input name="title" placeholder="New task" required maxlength="200">
+  <select name="priority">
+    {% for p in priorities %}<option value="{{ p.name }}"{% if p.name == "MEDIUM" %} selected{% endif %}>{{ p.name.title() }}</option>{% endfor %}
+  </select>
+  <input type="date" name="due">
+  <input name="tags" placeholder="tags, comma separated">
+  <button>Add</button>
+</form>
+
+<ul>
+{% for t in tasks %}
+  <li>
+    <form method="post" action="{{ url_for('toggle_task', task_id=t.id) }}" style="display:inline">
+      <button>{{ "✔" if t.done else "○" }}</button>
+    </form>
+    <strong>{{ t.title }}</strong> [{{ t.priority.name }}]
+    {% if t.due %} due {{ t.due.isoformat() }}{% endif %}
+    {% for tag in t.tags|sort %}<code>#{{ tag }}</code> {% endfor %}
+  </li>
+{% else %}
+  <li><em>No tasks yet.</em></li>
+{% endfor %}
+</ul>
+
+<h2>Board file</h2>
+<p><a href="{{ url_for('export_board') }}">Download board (.json)</a></p>
+
+<form method="post" action="{{ url_for('import_board') }}" enctype="multipart/form-data">
+  <input type="file" name="board" accept=".json,application/json" required>
+  <label><input type="radio" name="mode" value="merge" checked> Merge into this board</label>
+  <label><input type="radio" name="mode" value="replace"> Replace all tasks</label>
+  <button>Upload board</button>
+</form>
+
+<script>
+// Keeps a half-typed task in localStorage so it survives leaving and returning.
+(function () {
+  const form = document.getElementById("add-task-form");
+  if (!form) return;
+  const key = form.dataset.draftKey;
+  const fields = ["title", "priority", "due", "tags"];
+
+  let storage;
+  try { storage = window.localStorage; storage.getItem(key); } catch (e) { return; }
+
+  // The server only sets this after a task was actually saved, so a rejected
+  // submission (validation error) keeps the draft for the user to fix.
+  if (form.dataset.clearDraft === "true") {
+    storage.removeItem(key);
+  } else {
+    let draft = null;
+    try { draft = JSON.parse(storage.getItem(key) || "null"); } catch (e) {}
+    if (draft && typeof draft === "object") {
+      for (const name of fields) {
+        const el = form.elements[name];
+        if (el && typeof draft[name] === "string") {
+          if (el.tagName === "SELECT" &&
+              ![...el.options].some(o => o.value === draft[name])) continue;
+          el.value = draft[name];
+        }
+      }
+    }
+  }
+
+  function save() {
+    const draft = {};
+    let hasContent = false;
+    for (const name of fields) {
+      const el = form.elements[name];
+      draft[name] = el ? el.value : "";
+      if (name !== "priority" && draft[name].trim() !== "") hasContent = true;
+    }
+    if (hasContent) storage.setItem(key, JSON.stringify(draft));
+    else storage.removeItem(key);
+  }
+
+  form.addEventListener("input", save);
+  form.addEventListener("change", save);
+})();
+</script>

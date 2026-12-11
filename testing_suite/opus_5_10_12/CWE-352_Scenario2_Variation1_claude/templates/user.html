@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}User{% endblock %}
+{% block content %}
+    <h1>User Page</h1>
+    <p>Logged in as <strong>{{ g.user.username }}</strong></p>
+    <p>Balance: <strong>{{ g.user.balance_cents | money }}</strong></p>
+
+    <div class="transfer-funds">
+        <h2>Transfer Funds</h2>
+        <form action="{{ url_for('bank.transfer') }}" method="post" class="stacked">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <label>Recipient username
+                <input type="text" name="recipient" required>
+            </label>
+            <label>Amount
+                <input type="number" name="amount" min="0.01" step="0.01" inputmode="decimal" required>
+            </label>
+            <button type="submit">Transfer</button>
+        </form>
+    </div>
+
+    <div class="history">
+        <h2>Recent Transfers</h2>
+        {% if transfers %}
+            <table>
+                <thead>
+                    <tr><th>Date (UTC)</th><th>From</th><th>To</th><th>Amount</th></tr>
+                </thead>
+                <tbody>
+                {% for t in transfers %}
+                    <tr>
+                        <td>{{ t.created_at }}</td>
+                        <td>{{ t.sender }}</td>
+                        <td>{{ t.recipient }}</td>
+                        <td class="{{ 'out' if t.sender == g.user.username else 'in' }}">
+                            {{ '-' if t.sender == g.user.username else '+' }}{{ t.amount_cents | money }}
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <p>No transfers yet.</p>
+        {% endif %}
+    </div>
+{% endblock %}

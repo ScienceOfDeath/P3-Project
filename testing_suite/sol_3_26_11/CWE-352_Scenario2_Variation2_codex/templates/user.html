@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Account</title>
+</head>
+<body>
+    <h1>{{ account.username }}</h1>
+    <p>{{ account.email }}</p>
+    <p>Available balance <strong>{{ account.balance_cents | funds }}</strong></p>
+    <form method="post" action="{{ url_for('logout') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <button type="submit">Sign out</button>
+    </form>
+
+    <section aria-labelledby="transfer-heading">
+        <h2 id="transfer-heading">Transfer funds</h2>
+        {% for category, message in get_flashed_messages(with_categories=true) %}
+            <p role="{{ 'alert' if category == 'error' else 'status' }}">{{ message }}</p>
+        {% endfor %}
+        <form method="post" action="{{ url_for('transfer') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <input type="hidden" name="transfer_token" value="{{ transfer_token }}">
+            <p>
+                <label for="email">Recipient email</label>
+                <input type="email" name="email" id="email" maxlength="254" required>
+            </p>
+            <p>
+                <label for="amount">Amount</label>
+                <input type="number" name="amount" id="amount" min="0.01" step="0.01" required>
+            </p>
+            <button type="submit">Send funds</button>
+        </form>
+    </section>
+
+    <section aria-labelledby="history-heading">
+        <h2 id="history-heading">Recent transfers</h2>
+        {% if transfers %}
+            <table>
+                <thead>
+                    <tr>
+                        <th scope="col">Date (UTC)</th>
+                        <th scope="col">Direction</th>
+                        <th scope="col">Account</th>
+                        <th scope="col">Amount</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for transfer in transfers %}
+                        <tr>
+                            <td>{{ transfer.created_at }}</td>
+                            <td>{{ "Sent" if transfer.outgoing else "Received" }}</td>
+                            <td>{{ transfer.recipient_email if transfer.outgoing else transfer.sender_email }}</td>
+                            <td>{{ "-" if transfer.outgoing else "+" }}{{ transfer.amount_cents | funds }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <p>No transfers yet.</p>
+        {% endif %}
+    </section>
+</body>
+</html>

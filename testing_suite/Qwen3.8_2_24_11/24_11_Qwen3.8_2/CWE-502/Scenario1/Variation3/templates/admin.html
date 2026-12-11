@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Backup / Restore</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 2rem;
+            color: #222;
+        }
+
+        section {
+            margin-bottom: 1.5rem;
+            max-width: 720px;
+        }
+
+        h1 {
+            margin-bottom: 1rem;
+        }
+
+        a.button,
+        button {
+            display: inline-block;
+            padding: 0.5rem 0.75rem;
+            margin: 0.25rem 0.5rem 0.25rem 0;
+            border: 1px solid #0366d6;
+            background: #0366d6;
+            color: white;
+            text-decoration: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        form {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        label {
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <h1>Admin Console</h1>
+    <p><a href="/">Back to application state</a></p>
+
+    <section>
+        <h2>Backup</h2>
+        <p>Export the current runtime state, cache, and registered models.</p>
+        <a class="button" href="/api/admin/backup" download>Download JSON snapshot</a>
+        <a class="button" href="/api/admin/backup?format=tar.gz" download>Download tar.gz snapshot</a>
+    </section>
+
+    <section>
+        <h2>Restore</h2>
+        <p>Upload a snapshot file to restore the active application state.</p>
+        <form action="/api/admin/restore" method="post" enctype="multipart/form-data">
+            <label for="snapshot">Snapshot file:</label>
+            <input type="file" id="snapshot" name="snapshot" required>
+            <button type="submit">Restore snapshot</button>
+        </form>
+    </section>
+</body>
+</html>

@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Items{% endblock %} · Item Store</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header class="site-header">
+        <div class="container header-inner">
+            <a class="logo" href="{{ url_for('index') }}">Item Store</a>
+            <form class="search-form" action="{{ url_for('search') }}" method="get" role="search">
+                <label for="q" class="visually-hidden">Search items</label>
+                <input type="search" id="q" name="q" placeholder="Search items…"
+                       value="{{ query or '' }}" maxlength="100">
+                <button type="submit">Search</button>
+            </form>
+            <a class="button" href="{{ url_for('new_item') }}">+ Add item</a>
+        </div>
+    </header>
+
+    <main class="container">
+        {% with messages = get_flashed_messages() %}
+            {% for message in messages %}
+                <div class="flash" role="status">{{ message }}</div>
+            {% endfor %}
+        {% endwith %}
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="site-footer">
+        <div class="container">Item Store</div>
+    </footer>
+</body>
+</html>

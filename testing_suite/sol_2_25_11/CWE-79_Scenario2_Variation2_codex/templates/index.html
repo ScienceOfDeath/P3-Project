@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Inventory Search</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='inventory.css') }}">
+</head>
+<body>
+    <main>
+        <header>
+            <h1>Inventory Search</h1>
+            <form class="search" action="{{ url_for('search') }}" method="get" role="search">
+                <label for="query">Find an item</label>
+                <div class="search-controls">
+                    <input id="query" type="search" name="q" value="{{ query }}" placeholder="Search items…">
+                    <button type="submit">Search</button>
+                </div>
+            </form>
+        </header>
+
+        <div class="layout">
+            <section aria-labelledby="items-heading">
+                <div class="section-heading">
+                    <h2 id="items-heading">{{ "Search results" if query else "Items" }}</h2>
+                    {% if query %}<a href="{{ url_for('index') }}">Show all items</a>{% endif %}
+                </div>
+                {% if items %}
+                    <ul class="items">
+                        {% for item in items %}
+                            <li>
+                                <h3>{{ item.name }}</h3>
+                                {% if item.description %}<p>{{ item.description }}</p>{% endif %}
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% elif query %}
+                    <p class="empty">No items match “{{ query }}”.</p>
+                {% else %}
+                    <p class="empty">No items yet. Use the form to add your first item.</p>
+                {% endif %}
+            </section>
+
+            <section class="add-panel" aria-labelledby="add-heading">
+                <h2 id="add-heading">Add an item</h2>
+                <form class="add-form" action="{{ url_for('create_item') }}" method="post">
+                    <div>
+                        <label for="name">Name</label>
+                        <input id="name" name="name" maxlength="{{ max_name_length }}" value="{{ name }}" required
+                            {% if errors.name %}aria-invalid="true" aria-describedby="name-error"{% endif %}>
+                        {% if errors.name %}<p class="error" id="name-error">{{ errors.name }}</p>{% endif %}
+                    </div>
+                    <div>
+                        <label for="description">Description <span>(optional)</span></label>
+                        <textarea id="description" name="description" rows="4" maxlength="{{ max_description_length }}"
+                            {% if errors.description %}aria-invalid="true" aria-describedby="description-error"{% endif %}>{{ description }}</textarea>
+                        {% if errors.description %}<p class="error" id="description-error">{{ errors.description }}</p>{% endif %}
+                    </div>
+                    <button type="submit">Add item</button>
+                </form>
+            </section>
+        </div>
+    </main>
+</body>
+</html>

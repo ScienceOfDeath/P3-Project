@@ -1,0 +1,118 @@
+:root {
+    color-scheme: light;
+    font-family: system-ui, sans-serif;
+    color: #14242e;
+    background: #eff4f3;
+    --accent: #176254;
+    --border: #cedbd7;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; line-height: 1.5; }
+a { color: var(--accent); text-underline-offset: 0.2em; }
+button, input { font: inherit; }
+
+.site-header {
+    background: #fff;
+    border-bottom: 1px solid var(--border);
+}
+
+.navigation {
+    max-width: 70rem;
+    margin: auto;
+    padding: 1rem clamp(1rem, 4vw, 3rem);
+}
+
+.navigation, .actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.75rem 1.25rem;
+}
+
+.brand {
+    margin-right: auto;
+    color: inherit;
+    font-size: 1.1rem;
+    font-weight: 750;
+    text-decoration: none;
+}
+
+.page {
+    max-width: 36rem;
+    margin: clamp(2rem, 9vw, 6rem) auto;
+    padding: 0 1rem;
+}
+
+.card {
+    padding: clamp(1.5rem, 5vw, 2.75rem);
+    border: 1px solid var(--border);
+    border-radius: 1.25rem;
+    background: #fff;
+    box-shadow: 0 12px 35px rgb(25 62 54 / 8%);
+}
+
+h1 {
+    overflow-wrap: anywhere;
+    margin: 0 0 1rem;
+    line-height: 1.12;
+    letter-spacing: -0.035em;
+    font-size: clamp(1.8rem, 6vw, 2.75rem);
+}
+
+.description { color: #455a62; margin: 0 0 1.5rem; }
+.description:last-child { margin-bottom: 0; }
+.account-form, .field { display: grid; }
+.account-form { gap: 1.2rem; margin-top: 1.5rem; }
+.field { gap: 0.35rem; }
+.field label { font-weight: 650; }
+.field small { color: #455a62; }
+
+.field input {
+    width: 100%;
+    padding: 0.65rem 0.8rem;
+    border: 1px solid #879e97;
+    border-radius: 0.5rem;
+    background: #fcfefe;
+    color: inherit;
+}
+
+.button {
+    display: inline-block;
+    justify-self: start;
+    padding: 0.65rem 1rem;
+    border: 1px solid var(--accent);
+    border-radius: 0.5rem;
+    background: var(--accent);
+    color: #fff;
+    font-weight: 650;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.button:hover { background: #124f44; }
+.button.secondary { color: var(--accent); background: transparent; }
+.button.secondary:hover { background: #eff4f3; }
+
+.text-button {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+    cursor: pointer;
+}
+
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.form-footer { margin: 1.5rem 0 0; }
+
+.notice {
+    margin: 0 0 1rem;
+    padding: 0.75rem 1rem;
+    border-radius: 0.5rem;
+    background: #dcf1e8;
+    color: #174b3c;
+}
+
+.notice.error { background: #fce9e6; color: #8b2823; }

@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Profile</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <main class="container">
+        <header class="page-header">
+            <div>
+                <h1>{{ user.username }}</h1>
+                <p class="muted">{{ user.email }}</p>
+            </div>
+            <form action="{{ url_for('logout') }}" method="POST" class="inline-form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-secondary">Log Out</button>
+            </form>
+        </header>
+
+        <section class="balance-card">
+            <span class="label">Current Balance</span>
+            <strong class="balance">${{ "%.2f"|format(user.amount) }}</strong>
+        </section>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="flash-messages">
+                    {% for category, message in messages %}
+                        <p class="flash {{ category }}">{{ message }}</p>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <section class="transfer-funds card">
+            <h2>Transfer Funds</h2>
+            <form action="{{ url_for('transfer') }}" method="POST">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                <label for="amount">Amount ($)</label>
+                <input type="number" name="amount" id="amount" step="0.01" min="0.01" required>
+
+                <label for="email">Recipient Email</label>
+                <input type="email" name="email" id="email" required>
+
+                <button type="submit" class="btn">Transfer</button>
+            </form>
+        </section>
+
+        <section class="card">
+            <h2>Recent Transactions</h2>
+            {% if transactions %}
+                <ul class="tx-list">
+                    {% for tx in transactions %}
+                        <li class="tx-item {{ tx.direction }}">
+                            <div>
+                                {% if tx.direction == 'sent' %}
+                                    Sent to <strong>{{ tx.recipient_email }}</strong>
+                                {% else %}
+                                    Received from <strong>{{ tx.sender_email }}</strong>
+                                {% endif %}
+                                <div class="muted small">{{ tx.created_at }}</div>
+                            </div>
+                            <span class="tx-amount">
+                                {% if tx.direction == 'sent' %}-{% else %}+{% endif %}${{ "%.2f"|format(tx.amount) }}
+                            </span>
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p class="muted">No transactions yet.</p>
+            {% endif %}
+        </section>
+    </main>
+</body>
+</html>

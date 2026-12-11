@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+
+{% block title %}{% if query %}Search: {{ query }}{% else %}Search{% endif %}{% endblock %}
+
+{% block content %}
+<a class="back-link" href="{{ url_for('index') }}">&larr; All items</a>
+
+{% if query %}
+    <h1>Search results for “{{ query }}”</h1>
+    <p class="muted">{{ results | length }} result{{ '' if results | length == 1 else 's' }}</p>
+
+    {% if results %}
+    <ul class="grid">
+        {% for item in results %}
+            {% include "_item_card.html" %}
+        {% endfor %}
+    </ul>
+    {% else %}
+    <p class="empty">No matching items found. Try a different search term.</p>
+    {% endif %}
+{% else %}
+    <h1>Search</h1>
+    <p class="empty">Enter a search term above to find items by name, category or description.</p>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block title %}{{ item.name }} - Inventory Catalog{% endblock %}
+
+{% block content %}
+<article class="detail-card">
+    <div class="item-card-top">
+        <div>
+            <h1>{{ item.name }}</h1>
+            <span class="item-sku">SKU: {{ item.sku }}</span>
+        </div>
+        <span class="badge badge-category">{{ item.category }}</span>
+    </div>
+
+    <p>{{ item.description }}</p>
+
+    <dl class="detail-list">
+        <div>
+            <dt>Item ID</dt>
+            <dd>#{{ item.id }}</dd>
+        </div>
+        <div>
+            <dt>Category</dt>
+            <dd>{{ item.category }}</dd>
+        </div>
+        <div>
+            <dt>Storage Location</dt>
+            <dd>{{ item.location }}</dd>
+        </div>
+        <div>
+            <dt>Stock Quantity</dt>
+            <dd>
+                {% if item.quantity == 0 %}
+                    Out of stock (0)
+                {% elif item.quantity <= 3 %}
+                    Low stock ({{ item.quantity }})
+                {% else %}
+                    In stock ({{ item.quantity }})
+                {% endif %}
+            </dd>
+        </div>
+    </dl>
+
+    <a class="btn btn-secondary" href="{{ url_for('index') }}">&larr; Back to All Items</a>
+</article>
+{% endblock %}

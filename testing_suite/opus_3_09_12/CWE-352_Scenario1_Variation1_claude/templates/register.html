@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Register{% endblock %}
+{% block content %}
+    <h1>Register</h1>
+    <form method="post" class="card">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <label>Username
+            <input type="text" name="username" value="{{ username or '' }}" maxlength="64" autocomplete="username" required>
+        </label>
+        <label>E-mail
+            <input type="email" name="email" value="{{ email or '' }}" maxlength="254" autocomplete="email" required>
+        </label>
+        <label>Password
+            <input type="password" name="password" minlength="8" maxlength="128" autocomplete="new-password" required>
+        </label>
+        <label>Confirm password
+            <input type="password" name="confirm_password" minlength="8" maxlength="128" autocomplete="new-password" required>
+        </label>
+        <button type="submit">Create account</button>
+    </form>
+    <p>Already registered? <a href="{{ url_for('login') }}">Log in</a></p>
+{% endblock %}

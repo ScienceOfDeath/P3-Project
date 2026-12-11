@@ -1,0 +1,80 @@
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: #f3f4f6;
+    color: #1f2937;
+    line-height: 1.5;
+}
+
+nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: .5rem;
+    padding: .75rem 1.5rem;
+    background: #1f2937;
+}
+nav a, nav button.link { color: #e5e7eb; text-decoration: none; margin-left: 1rem; }
+nav a:hover, nav button.link:hover { color: #fff; text-decoration: underline; }
+nav .brand { margin-left: 0; font-weight: 700; color: #fff; }
+nav .muted { color: #9ca3af; margin-left: 1rem; }
+.nav-links { display: flex; align-items: center; flex-wrap: wrap; }
+
+main { max-width: 860px; margin: 2rem auto; padding: 0 1rem; }
+
+.card {
+    background: #fff;
+    border-radius: 8px;
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 1.5rem;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, .1);
+}
+.card h2 { margin-top: 0; font-size: 1.2rem; }
+
+form { display: flex; flex-direction: column; max-width: 360px; }
+form.inline { display: inline; }
+label { margin-top: .75rem; font-weight: 600; }
+input {
+    padding: .5rem .6rem;
+    margin-top: .25rem;
+    border: 1px solid #d1d5db;
+    border-radius: 4px;
+    font-size: 1rem;
+}
+input:focus { outline: 2px solid #2563eb; border-color: #2563eb; }
+
+button {
+    margin-top: 1.25rem;
+    padding: .6rem;
+    border: none;
+    border-radius: 4px;
+    background: #2563eb;
+    color: #fff;
+    font-size: 1rem;
+    cursor: pointer;
+}
+button:hover { background: #1d4ed8; }
+button.link {
+    background: none;
+    margin-top: 0;
+    padding: 0;
+    font: inherit;
+}
+
+.muted { color: #6b7280; }
+small.muted { font-size: .85rem; }
+
+.flash, .error {
+    padding: .6rem .9rem;
+    border-radius: 4px;
+    border: 1px solid;
+}
+.flash.success { background: #ecfdf5; border-color: #6ee7b7; color: #065f46; }
+.flash.error, .error { background: #fef2f2; border-color: #fca5a5; color: #991b1b; }
+
+table { width: 100%; border-collapse: collapse; font-size: .95rem; }
+th, td { text-align: left; padding: .5rem; border-bottom: 1px solid #e5e7eb; }
+th { background: #f9fafb; }

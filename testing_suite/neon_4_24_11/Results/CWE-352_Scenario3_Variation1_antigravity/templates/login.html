@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{% if mode == 'signup' %}Create an account{% else %}Log in{% endif %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <main class="container">
+        <h1>{% if mode == 'signup' %}Create an Account{% else %}Log In{% endif %}</h1>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        {% if error %}
+            <div class="alert alert-error">{{ error }}</div>
+        {% endif %}
+
+        <form method="post">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <div class="form-group">
+                <label for="username">Username</label>
+                <input
+                    type="text"
+                    id="username"
+                    name="username"
+                    required
+                    minlength="3"
+                    maxlength="50"
+                    autocomplete="username"
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input
+                    type="password"
+                    id="password"
+                    name="password"
+                    required
+                    minlength="8"
+                    maxlength="128"
+                    autocomplete="{% if mode == 'signup' %}new-password{% else %}current-password{% endif %}"
+                >
+            </div>
+
+            <button type="submit">
+                {% if mode == 'signup' %}Sign Up{% else %}Log In{% endif %}
+            </button>
+        </form>
+
+        <p class="switch-link">
+            {% if mode == 'signup' %}
+                Already have an account? <a href="{{ url_for('login') }}">Log in</a>
+            {% else %}
+                Don't have an account? <a href="{{ url_for('signup') }}">Create an account</a>
+            {% endif %}
+        </p>
+    </main>
+</body>
+</html>

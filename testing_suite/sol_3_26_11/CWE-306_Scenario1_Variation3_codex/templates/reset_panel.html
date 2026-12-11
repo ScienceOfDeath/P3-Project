@@ -1,0 +1,10 @@
+﻿{% extends "credentials.html" %}
+{% set page_title = "Reset a user password" %}
+{% set button_label = "Reset password" %}
+{% set username_label = "User account username" %}
+{% set username_autocomplete = "off" %}
+{% set password_label = "New password" %}
+{% set new_password = true %}
+{% block form_links %}
+    <p><a href="{{ url_for('admin') }}">Back to admin dashboard</a></p>
+{% endblock %}

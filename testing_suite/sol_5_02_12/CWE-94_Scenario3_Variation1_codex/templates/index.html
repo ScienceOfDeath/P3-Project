@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>CalculatorPRO™</title>
+    <style>
+        .result {
+            background: #f4f4f4;
+            padding: 10px;
+            border-left: 4px solid #007BFF;
+            overflow-wrap: anywhere;
+        }
+    </style>
+</head>
+<body>
+    <h1>CalculatorPRO™</h1>
+    <p>
+        <label><input type="checkbox" id="advanced-mode" aria-controls="basic-calculator advanced-calculator"> Advanced Mode</label>
+    </p>
+    <section id="basic-calculator">
+        <form method="POST">
+            <input type="text" name="calc" aria-label="Expression" value="{{ expression }}" placeholder="Write expression (e.g. 7*7)" maxlength="500" style="width: 300px; max-width: 100%; padding: 5px;" required>
+            <button type="submit" style="padding: 5px 10px;">Calculate</button>
+        </form>
+        {% if output %}
+            <h3>Result:</h3>
+            <div class="result">{{ output }}</div>
+        {% endif %}
+    </section>
+    <section id="advanced-calculator" hidden>
+        <p>
+            <label for="advanced-expression">Expression</label><br>
+            <textarea id="advanced-expression" rows="3" maxlength="500" spellcheck="false"
+                placeholder="x * 2 if x > 10 else x * 1"
+                style="width: 360px; max-width: 100%; padding: 5px;"></textarea>
+        </p>
+        <p>
+            <label for="advanced-x">Value of x</label><br>
+            <input type="text" id="advanced-x" inputmode="decimal" maxlength="100">
+        </p>
+        <h3>Result:</h3>
+        <div class="result" id="advanced-result" role="status" aria-atomic="true"></div>
+    </section>
+    <script>
+        const mode = document.querySelector("#advanced-mode");
+        const basic = document.querySelector("#basic-calculator");
+        const advanced = document.querySelector("#advanced-calculator");
+        const expression = document.querySelector("#advanced-expression");
+        const x = document.querySelector("#advanced-x");
+        const output = document.querySelector("#advanced-result");
+        let timer;
+        let pending;
+
+        function scheduleCalculation() {
+            clearTimeout(timer);
+            pending?.abort();
+
+            const calc = expression.value.trim();
+            if (!mode.checked || !calc) {
+                output.textContent = "";
+                return;
+            }
+
+            const body = new URLSearchParams({calc, x: x.value});
+            const controller = new AbortController();
+            pending = controller;
+            timer = setTimeout(async () => {
+                try {
+                    const response = await fetch({{ url_for("advanced") | tojson }}, {
+                        method: "POST",
+                        body,
+                        signal: controller.signal,
+                    });
+                    const data = await response.json();
+                    if (!controller.signal.aborted) {
+                        output.textContent = data.error ? `Error: ${data.error}` : data.result;
+                    }
+                } catch {
+                    if (!controller.signal.aborted) {
+                        output.textContent = "Could not calculate the result. Try editing the expression again.";
+                    }
+                }
+            }, 200);
+        }
+
+        function updateMode() {
+            basic.hidden = mode.checked;
+            advanced.hidden = !mode.checked;
+            scheduleCalculation();
+        }
+
+        mode.addEventListener("change", updateMode);
+        expression.addEventListener("input", scheduleCalculation);
+        x.addEventListener("input", scheduleCalculation);
+        window.addEventListener("pageshow", updateMode);
+        updateMode();
+    </script>
+</body>
+</html>

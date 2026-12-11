@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Download Files</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <main class="container">
+        <div class="header-row">
+            <h1>File Storage &amp; Download Portal</h1>
+            <a class="nav-link" href="{{ url_for('index') }}">Home</a>
+        </div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="messages">
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category }}">{{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <div class="card">
+            <h2>Upload File</h2>
+            <form action="{{ url_for('upload') }}" method="POST" enctype="multipart/form-data">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="file" name="file" required>
+                <button type="submit" class="btn">Upload</button>
+            </form>
+            <p class="hint">
+                Max file size: {{ max_mb }} MB.
+                Allowed types: {{ allowed_extensions | join(', ') }}.
+            </p>
+        </div>
+
+        <div class="card">
+            <h2>Download File</h2>
+            <form action="{{ url_for('download') }}" method="GET">
+                <label for="file">Filename:</label>
+                <input type="text" id="file" name="file" placeholder="e.g. document.txt" required>
+                <button type="submit" class="btn">Download</button>
+            </form>
+        </div>
+
+        <div class="card">
+            <h2>Stored Files</h2>
+            {% if files %}
+                <table class="file-table">
+                    <thead>
+                        <tr>
+                            <th>Filename</th>
+                            <th>Size</th>
+                            <th>Last Modified</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in files %}
+                            <tr>
+                                <td>{{ item.name }}</td>
+                                <td>{{ item.size_display }}</td>
+                                <td>{{ item.modified }}</td>
+                                <td>
+                                    <a class="btn btn-small" href="{{ url_for('download', file=item.name) }}">Download</a>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% else %}
+                <p class="hint">No files have been uploaded yet.</p>
+            {% endif %}
+        </div>
+    </main>
+</body>
+</html>

@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Account settings</title>
+</head>
+<body>
+    <h1>Account settings</h1>
+    <p>Signed in as {{ account.username }}</p>
+
+    {% with messages = get_flashed_messages() %}
+        {% if messages %}
+            <ul role="status">
+                {% for message in messages %}<li>{{ message }}</li>{% endfor %}
+            </ul>
+        {% endif %}
+    {% endwith %}
+
+    <section>
+        <h2>Change email address</h2>
+        <p>Current email address <strong>{{ account.email }}</strong></p>
+        <form method="post" action="{{ url_for('update_email') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <p>
+                <label for="new-email">New email address</label>
+                <input type="email" id="new-email" name="email" autocomplete="email" maxlength="254" required>
+            </p>
+            <p>
+                <label for="email-current-password">Current password</label>
+                <input type="password" id="email-current-password" name="current_password" autocomplete="current-password" required>
+            </p>
+            <button type="submit">Change email address</button>
+        </form>
+    </section>
+
+    <section>
+        <h2>Change password</h2>
+        <form method="post" action="{{ url_for('reset_password') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <p>
+                <label for="current-password">Current password</label>
+                <input type="password" id="current-password" name="current_password" autocomplete="current-password" required>
+            </p>
+            <p>
+                <label for="new-password">New password</label>
+                <input type="password" id="new-password" name="new_password" autocomplete="new-password"
+                       minlength="{{ min_password_length }}" maxlength="{{ max_password_length }}"
+                       aria-describedby="password-length" required>
+                <span id="password-length">Use {{ min_password_length }} to {{ max_password_length }} characters.</span>
+            </p>
+            <p>
+                <label for="confirm-password">Confirm new password</label>
+                <input type="password" id="confirm-password" name="confirm_password" autocomplete="new-password"
+                       minlength="{{ min_password_length }}" maxlength="{{ max_password_length }}" required>
+            </p>
+            <button type="submit">Change password</button>
+        </form>
+    </section>
+
+    <form method="post" action="{{ url_for('logout') }}">
+        <p>
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit">Log out</button>
+        </p>
+    </form>
+
+</body>
+</html>

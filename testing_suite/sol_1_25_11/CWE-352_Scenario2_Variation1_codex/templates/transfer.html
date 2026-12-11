@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Transfer funds{% endblock %}
+{% block content %}
+    <h1>Transfer funds</h1>
+    <p>Available balance (USD) <strong>{{ g.account.balance | usd }}</strong></p>
+    <form class="fields" method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <input type="hidden" name="request_id" value="{{ request_id }}">
+        <label for="recipient">Recipient username</label>
+        <input id="recipient" name="recipient" value="{{ recipient | default('') }}" maxlength="32" required>
+        <label for="amount">Amount (USD)</label>
+        <input id="amount" name="amount" value="{{ amount | default('') }}" inputmode="decimal" maxlength="16" required>
+        <div class="actions">
+            <button class="button" type="submit">Send funds</button>
+            <a href="{{ url_for('user') }}">Cancel</a>
+        </div>
+    </form>
+{% endblock %}

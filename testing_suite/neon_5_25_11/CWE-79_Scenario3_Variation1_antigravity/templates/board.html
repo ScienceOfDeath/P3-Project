@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Comments - Message Board</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <main class="container">
+        <header class="page-header">
+            <h1>Message Board</h1>
+            <nav class="nav-links">
+                <a href="{{ url_for('index') }}" class="nav-link">Post Comment</a>
+                <a href="{{ url_for('board') }}" class="nav-link active">View Comments</a>
+            </nav>
+        </header>
+
+        <section class="card">
+            <div class="section-header">
+                <h2>Comments</h2>
+                <a href="{{ url_for('index') }}" class="btn-primary">New Comment</a>
+            </div>
+
+            <p id="board-status" class="status-text" aria-live="polite"></p>
+
+            <div id="comments" class="comments-list">
+                {% if comments %}
+                    {% for comment in comments %}
+                    <article class="comment-card">
+                        <div class="comment-header">
+                            <strong class="comment-author">{{ comment.name }}</strong>
+                            {% if comment.created_at %}
+                            <time class="comment-time">{{ comment.created_at }} UTC</time>
+                            {% endif %}
+                        </div>
+                        <p class="comment-message">{{ comment.message }}</p>
+                    </article>
+                    {% endfor %}
+                {% else %}
+                    <p class="empty-state">No comments yet. Be the first to post!</p>
+                {% endif %}
+            </div>
+        </section>
+    </main>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

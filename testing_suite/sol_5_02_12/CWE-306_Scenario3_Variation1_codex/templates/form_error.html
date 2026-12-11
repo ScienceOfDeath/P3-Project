@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}Form expired{% endblock %}
+{% block heading %}Submit the form again{% endblock %}
+{% block content %}
+<p>The form session is missing or expired. Go back, reload the page, and try again.</p>
+<p class="footer-link"><a href="{{ url_for('index') }}">Back to home</a></p>
+{% endblock %}

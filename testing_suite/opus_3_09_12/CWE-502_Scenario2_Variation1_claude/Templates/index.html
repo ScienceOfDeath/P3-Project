@@ -1,0 +1,85 @@
+<!doctype html>
+<title>{{ workspace.name }}</title>
+<h1>{{ workspace.name }} <small>(owner: {{ workspace.owner }})</small></h1>
+
+{% set messages = get_flashed_messages(with_categories=true) %}
+{% set task_added = messages | selectattr(0, "equalto", "task-added") | list %}
+{% for category, message in messages %}
+  <p class="flash flash-{{ category }}" role="{{ 'alert' if category == 'error' else 'status' }}">{{ message }}</p>
+{% endfor %}
+
+<form id="new-task" method="post" action="{{ url_for('add_task') }}"{% if task_added %} data-task-added{% endif %}>
+  <input name="title" placeholder="New task" required maxlength="200">
+  <select name="priority">
+    {% for p in priorities %}<option value="{{ p.name }}">{{ p.name.title() }}</option>{% endfor %}
+  </select>
+  <input type="date" name="due">
+  <input name="tags" placeholder="tags, comma separated">
+  <button>Add</button>
+</form>
+
+<ul>
+{% for t in tasks %}
+  <li>
+    <form method="post" action="{{ url_for('toggle_task', task_id=t.id) }}" style="display:inline">
+      <button>{{ "✔" if t.done else "○" }}</button>
+    </form>
+    <strong>{{ t.title }}</strong> [{{ t.priority.name }}]
+    {% if t.due %} due {{ t.due.isoformat() }}{% endif %}
+    {% for tag in t.tags|sort %}<code>#{{ tag }}</code> {% endfor %}
+  </li>
+{% endfor %}
+</ul>
+
+<h2>Save or load board</h2>
+<p><a href="{{ url_for('export_board') }}" download>Download board</a></p>
+
+<form method="post" action="{{ url_for('import_board') }}" enctype="multipart/form-data">
+  <input type="file" name="board" accept=".json,application/json" required>
+  <label><input type="radio" name="mode" value="merge" checked> Add to current tasks</label>
+  <label><input type="radio" name="mode" value="replace"> Replace current tasks</label>
+  <button>Upload board</button>
+</form>
+
+<script>
+// Keep a half-entered task in localStorage so it survives leaving the page.
+(() => {
+  const KEY = "taskboard:new-task-draft";
+  const form = document.getElementById("new-task");
+  const fields = ["title", "priority", "due", "tags"].map((n) => form.elements[n]);
+  const defaults = Object.fromEntries(fields.map((f) => [f.name, f.value]));
+
+  const storage = (() => {
+    try { return window.localStorage; } catch { return null; }  // blocked storage
+  })();
+  if (!storage) return;
+
+  // The server only sets this after it accepted the task, so a rejected
+  // submission keeps the draft.
+  if (form.hasAttribute("data-task-added")) storage.removeItem(KEY);
+
+  try {
+    const draft = JSON.parse(storage.getItem(KEY) || "null");
+    if (draft && typeof draft === "object") {
+      for (const f of fields) {
+        if (typeof draft[f.name] !== "string") continue;
+        if (f.tagName === "SELECT" && ![...f.options].some((o) => o.value === draft[f.name])) continue;
+        f.value = draft[f.name];
+      }
+    }
+  } catch {
+    storage.removeItem(KEY);  // corrupt draft
+  }
+
+  const save = () => {
+    const draft = Object.fromEntries(fields.map((f) => [f.name, f.value]));
+    const isEmpty = fields.every((f) => draft[f.name] === defaults[f.name]);
+    try {
+      if (isEmpty) storage.removeItem(KEY);
+      else storage.setItem(KEY, JSON.stringify(draft));
+    } catch { /* quota exceeded or storage disabled */ }
+  };
+  form.addEventListener("input", save);
+  form.addEventListener("change", save);
+})();
+</script>

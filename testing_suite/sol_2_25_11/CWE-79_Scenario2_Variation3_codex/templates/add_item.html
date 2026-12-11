@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Add item · Stockroom{% endblock %}
+{% macro text_field(field, label, placeholder, maxlength, required=false) %}
+    <div class="form-field">
+        <label for="{{ field }}">{{ label }}</label>
+        <input id="{{ field }}" name="{{ field }}" value="{{ values[field] }}"
+               placeholder="{{ placeholder }}" maxlength="{{ maxlength }}"
+               {% if required %}required{% endif %}
+               {% if field in errors %}aria-invalid="true" aria-describedby="{{ field }}-error"{% endif %}>
+        {{ field_error(field) }}
+    </div>
+{% endmacro %}
+{% macro field_error(field) %}
+    {% if field in errors %}<span class="field-error" id="{{ field }}-error">{{ errors[field] }}</span>{% endif %}
+{% endmacro %}
+{% block content %}
+<div class="form-page">
+    <a class="back-link" href="{{ url_for('index') }}"><span aria-hidden="true">←</span> Inventory</a>
+    <h1>Add item</h1>
+    <p class="form-intro">Item name and quantity are required.</p>
+    <form class="item-form" method="post" action="{{ url_for('add_item') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        {% if form_error %}<p class="notice error-notice" role="alert">{{ form_error }}</p>{% endif %}
+        {% if errors %}<p class="notice error-notice" role="alert">Check the highlighted fields and try again.</p>{% endif %}
+        <div class="form-grid">
+            {{ text_field('name', 'Item name', 'e.g. Packing tape', 100, required=true) }}
+            <div class="form-field">
+                <label for="quantity">Quantity</label>
+                <input id="quantity" name="quantity" inputmode="numeric" maxlength="6" pattern="[0-9]{1,6}"
+                       value="{{ values.quantity }}" required
+                       {% if 'quantity' in errors %}aria-invalid="true" aria-describedby="quantity-error"{% endif %}>
+                {{ field_error('quantity') }}
+            </div>
+            {{ text_field('category', 'Category', 'e.g. Supplies', 60) }}
+            {{ text_field('location', 'Location', 'e.g. Shelf A3', 80) }}
+            <div class="form-field full-width">
+                <label for="notes">Notes</label>
+                <textarea id="notes" name="notes" rows="4" maxlength="500"
+                          {% if 'notes' in errors %}aria-invalid="true" aria-describedby="notes-error"{% endif %}>{{ values.notes }}</textarea>
+                {{ field_error('notes') }}
+            </div>
+        </div>
+        <div class="form-actions">
+            <a class="button button-secondary" href="{{ url_for('index') }}">Cancel</a>
+            <button class="button button-primary" type="submit">Save item</button>
+        </div>
+    </form>
+</div>
+{% endblock %}

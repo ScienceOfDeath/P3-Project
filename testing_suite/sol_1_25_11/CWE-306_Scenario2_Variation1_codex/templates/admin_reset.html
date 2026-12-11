@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% from "_account_form.html" import account_form with context %}
+{% block title %}Reset user password{% endblock %}
+{% block content %}
+    <h1>Reset user password</h1>
+    <p>Enter the username and the new password for that account.</p>
+    {{ account_form(url_for('reset_password'), username, 'New password', 'new-password', 'Reset password', 'off') }}
+    <p><a href="{{ url_for('admin') }}">Back to admin dashboard</a></p>
+{% endblock %}

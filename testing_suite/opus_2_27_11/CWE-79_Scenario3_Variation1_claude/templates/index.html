@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Leave a comment{% endblock %}
+{% block content %}
+<h1>Leave a comment</h1>
+
+{% if errors %}
+<ul class="errors" role="alert">
+    {% for error in errors %}<li>{{ error }}</li>{% endfor %}
+</ul>
+{% endif %}
+
+<form method="POST" action="{{ url_for('post_comment') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <label for="name">Name</label>
+    <input id="name" name="name" value="{{ name }}" required maxlength="{{ max_name_length }}" autocomplete="name">
+
+    <label for="message">Message</label>
+    <textarea id="message" name="message" rows="5" required maxlength="{{ max_message_length }}">{{ message }}</textarea>
+
+    <button type="submit">Post</button>
+</form>
+
+<p><a href="{{ url_for('board') }}">View comments</a></p>
+{% endblock %}

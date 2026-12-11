@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+
+{% block title %}Home{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h1>Welcome</h1>
+    <p>Use the links below to create an account or log in.</p>
+    <p>
+        <a class="button" href="{{ url_for('create_user_page') }}">Create User Account</a>
+        <a class="button" href="{{ url_for('login') }}">User Login</a>
+        <a class="button" href="{{ url_for('admin_login') }}">Admin Login</a>
+    </p>
+</div>
+{% endblock %}

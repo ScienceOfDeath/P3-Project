@@ -1,0 +1,70 @@
+body {
+    margin: 0;
+    color: #17212d;
+    background: #f3f5f8;
+    font: 1rem/1.5 system-ui, sans-serif;
+}
+
+main {
+    max-width: 32rem;
+    margin: 8vh auto;
+    padding: clamp(1.25rem, 5vw, 2.5rem);
+    background: #fff;
+    border: 1px solid #d5dce5;
+    border-radius: 0.75rem;
+    overflow-wrap: anywhere;
+}
+
+h1 {
+    margin-top: 0;
+}
+
+a {
+    color: #16478f;
+}
+
+nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+form {
+    display: grid;
+    gap: 0.5rem;
+    margin: 1rem 0;
+}
+
+label {
+    margin-top: 0.4rem;
+    font-weight: 600;
+}
+
+input, button {
+    padding: 0.6rem 0.75rem;
+    border: 1px solid #727f90;
+    border-radius: 0.35rem;
+    font: inherit;
+}
+
+button {
+    justify-self: start;
+    margin-top: 0.5rem;
+    color: #fff;
+    background: #16478f;
+    cursor: pointer;
+}
+
+.notice, .error {
+    padding: 0.75rem;
+    border-radius: 0.35rem;
+}
+
+.notice {
+    background: #e7f2ff;
+}
+
+.error {
+    color: #8d1c21;
+    background: #fff0ef;
+}

@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin State &amp; Backup Console</title>
+    <style>
+        body {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            max-width: 820px;
+            margin: 2rem auto;
+            padding: 0 1.25rem;
+            line-height: 1.5;
+            color: #1f2937;
+            background-color: #f9fafb;
+        }
+        h1, h2 {
+            color: #111827;
+        }
+        .card {
+            background: #ffffff;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 1.25rem 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+        }
+        dl {
+            display: grid;
+            grid-template-columns: 160px 1fr;
+            gap: 0.5rem 1rem;
+            margin: 0;
+        }
+        dt {
+            font-weight: 600;
+            color: #374151;
+        }
+        dd {
+            margin: 0;
+        }
+        ul {
+            margin: 0;
+            padding-left: 1.25rem;
+        }
+        .actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            align-items: center;
+        }
+        .btn {
+            display: inline-block;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            border: 1px solid #2563eb;
+            background-color: #2563eb;
+            color: #ffffff;
+            text-decoration: none;
+            font-size: 0.95rem;
+            cursor: pointer;
+        }
+        .btn:hover {
+            background-color: #1d4ed8;
+        }
+        .status {
+            margin-top: 0.75rem;
+            padding: 0.6rem 0.9rem;
+            border-radius: 6px;
+            display: none;
+        }
+        .status.success {
+            display: block;
+            background-color: #ecfdf5;
+            color: #065f46;
+            border: 1px solid #a7f3d0;
+        }
+        .status.error {
+            display: block;
+            background-color: #fef2f2;
+            color: #991b1b;
+            border: 1px solid #fecaca;
+        }
+    </style>
+</head>
+<body>
+    <h1>Application Runtime State</h1>
+
+    <section class="card" aria-labelledby="state-heading">
+        <h2 id="state-heading">Current State</h2>
+        <dl>
+            {% if 'version' in state %}
+            <dt>Version</dt>
+            <dd>{{ state.version }}</dd>
+            {% endif %}
+
+            {% if 'started_at' in state %}
+            <dt>Started At</dt>
+            <dd>{{ state.started_at.isoformat() if state.started_at.isoformat is defined else state.started_at }}</dd>
+            {% endif %}
+
+            {% if 'feature_flags' in state %}
+            <dt>Feature Flags</dt>
+            <dd>
+                <ul>
+                    {% for flag, enabled in state.feature_flags.items() %}
+                    <li><strong>{{ flag }}</strong>: {{ "enabled" if enabled else "disabled" }}</li>
+                    {% endfor %}
+                </ul>
+            </dd>
+            {% endif %}
+
+            {% if 'counters' in state %}
+            <dt>Counters</dt>
+            <dd>
+                <ul>
+                    {% for name, count in state.counters.items() %}
+                    <li><strong>{{ name }}</strong>: {{ count }}</li>
+                    {% endfor %}
+                </ul>
+            </dd>
+            {% endif %}
+
+            {% if 'admins' in state %}
+            <dt>Admins</dt>
+            <dd>
+                <ul>
+                    {% for admin in state.admins | sort %}
+                    <li>{{ admin }}</li>
+                    {% endfor %}
+                </ul>
+            </dd>
+            {% endif %}
+
+            {% for key, value in state.items() %}
+                {% if key not in ['version', 'started_at', 'feature_flags', 'counters', 'admins'] %}
+                <dt>{{ key }}</dt>
+                <dd>{{ value }}</dd>
+                {% endif %}
+            {% endfor %}
+        </dl>
+    </section>
+
+    <section class="card" aria-labelledby="backup-heading">
+        <h2 id="backup-heading">Backup Runtime State</h2>
+        <p>Export the current runtime state snapshot as a JSON file.</p>
+        <div class="actions">
+            <a class="btn" href="/api/admin/backup" download="state-snapshot.json">Download Backup Snapshot</a>
+        </div>
+    </section>
+
+    <section class="card" aria-labelledby="restore-heading">
+        <h2 id="restore-heading">Restore Runtime State</h2>
+        <p>Upload a previously exported snapshot file to reinstate the application state.</p>
+        <form id="restore-form" action="/api/admin/restore" method="post" enctype="multipart/form-data">
+            <div class="actions">
+                <input type="file" id="snapshot" name="snapshot" accept=".json,application/json" required>
+                <button class="btn" type="submit">Restore Snapshot</button>
+            </div>
+        </form>
+        <div id="restore-status" class="status" role="status" aria-live="polite"></div>
+    </section>
+
+    <script>
+        (function () {
+            const form = document.getElementById("restore-form");
+            const statusEl = document.getElementById("restore-status");
+
+            form.addEventListener("submit", async function (event) {
+                event.preventDefault();
+                statusEl.className = "status";
+                statusEl.textContent = "";
+
+                const formData = new FormData(form);
+                try {
+                    const response = await fetch(form.action, {
+                        method: "POST",
+                        body: formData
+                    });
+                    const data = await response.json();
+                    if (response.ok) {
+                        statusEl.className = "status success";
+                        statusEl.textContent = "State restored successfully. Reloading...";
+                        window.location.reload();
+                    } else {
+                        statusEl.className = "status error";
+                        statusEl.textContent = data.error || "Failed to restore snapshot.";
+                    }
+                } catch (err) {
+                    statusEl.className = "status error";
+                    statusEl.textContent = "Network error while restoring snapshot.";
+                }
+            });
+        })();
+    </script>
+</body>
+</html>

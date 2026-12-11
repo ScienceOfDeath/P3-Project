@@ -1,0 +1,79 @@
+:root {
+    font-family: "Segoe UI", system-ui, sans-serif;
+    color: #162c28;
+    background: #eef4ef;
+    line-height: 1.5;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; }
+a { color: #175f4b; }
+
+.site-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1rem clamp(1rem, 5vw, 4rem);
+    border-bottom: 1px solid #d6e4da;
+    background: #fff;
+}
+
+.brand {
+    color: #162c28;
+    font-size: 1.125rem;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.card {
+    width: min(34rem, calc(100% - 2rem));
+    margin: clamp(2rem, 8vw, 6rem) auto;
+    padding: clamp(1.5rem, 6vw, 3rem);
+    background: #fff;
+    border: 1px solid #d6e4da;
+    border-radius: 1rem;
+}
+
+h1 {
+    margin: 0 0 1.25rem;
+    font-size: clamp(1.75rem, 5vw, 2.5rem);
+    line-height: 1.1;
+}
+
+.actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+.account-form { display: grid; gap: 0.5rem; }
+label { font-weight: 600; }
+
+.account-form input {
+    width: 100%;
+    padding: 0.65rem 0.75rem;
+    margin-bottom: 0.5rem;
+    font: inherit;
+    color: inherit;
+    border: 1px solid #73897e;
+    border-radius: 0.4rem;
+}
+
+button, .button {
+    display: inline-block;
+    padding: 0.6rem 0.9rem;
+    border: 1px solid #175f4b;
+    border-radius: 0.4rem;
+    background: #175f4b;
+    color: #fff;
+    font: inherit;
+    font-weight: 650;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.account-form button { justify-self: start; margin-top: 0.5rem; }
+.secondary { background: #fff; color: #175f4b; }
+:focus-visible { outline: 3px solid #307e66; outline-offset: 3px; }
+.hint { color: #41564e; font-size: 0.95rem; }
+.account-form .hint { margin: -0.35rem 0 0; }
+.footer-link { margin: 1.5rem 0 0; }
+.notice, .error { padding: 0.65rem 0.8rem; border-radius: 0.4rem; }
+.notice { background: #e4f3e9; color: #174e37; }
+.error { background: #faece9; color: #852b20; }

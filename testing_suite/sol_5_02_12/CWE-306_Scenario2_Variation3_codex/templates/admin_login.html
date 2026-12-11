@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Admin sign in{% endblock %}
+{% block content %}
+<section class="card">
+    <h1>Admin sign in</h1>
+    <form class="credentials" method="post" action="{{ url_for('admin_login') }}">
+        {% include "_credentials.html" %}
+        <button type="submit">Sign in</button>
+    </form>
+    <p class="footer"><a href="{{ url_for('login') }}">User sign in</a></p>
+</section>
+{% endblock %}

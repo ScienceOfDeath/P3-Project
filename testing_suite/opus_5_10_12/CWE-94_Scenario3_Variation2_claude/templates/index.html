@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>CalculatorPRO™</title>
+    <style>
+        body { font-family: sans-serif; max-width: 640px; margin: 2em auto; }
+        input[type=text] { padding: 5px; }
+        .row { margin-bottom: 8px; }
+        .result { background: #f4f4f4; padding: 10px; border-left: 4px solid #007BFF; }
+        .error { background: #fdecea; padding: 10px; border-left: 4px solid #d93025; }
+        .help { color: #555; font-size: 0.9em; }
+        #advanced-help { display: none; }
+        #advanced:checked ~ #advanced-help { display: block; }
+    </style>
+</head>
+<body>
+    <h1>CalculatorPRO™</h1>
+    <form method="POST">
+        <div class="row">
+            <input type="text" name="calc" value="{{ form.calc }}" maxlength="500"
+                   placeholder="Write expression (e.g. 7*7)" style="width: 300px;" required>
+        </div>
+        <div class="row">
+            <label>x = <input type="text" name="x" value="{{ form.x }}" placeholder="optional" style="width: 100px;"></label>
+        </div>
+        <div class="row">
+            <input type="checkbox" id="advanced" name="advanced" {% if form.advanced %}checked{% endif %}>
+            <label for="advanced">Advanced Mode</label>
+            <div id="advanced-help" class="help">
+                Supports conditions and functions, e.g. <code>x * 2 if x &gt; 10 else x * 1</code><br>
+                Comparisons: <code>&lt; &lt;= &gt; &gt;= == !=</code> &middot; Logic: <code>and or not</code><br>
+                Functions: <code>abs round min max sqrt floor ceil log log10 exp sin cos tan</code> &middot; Constants: <code>pi e</code>
+            </div>
+        </div>
+        <button type="submit" style="padding: 5px 10px;">Calculate</button>
+    </form>
+
+    {% if error %}
+        <h3>Error:</h3>
+        <div class="error">{{ error }}</div>
+    {% elif output %}
+        <h3>Result:</h3>
+        <div class="result">{{ output }}</div>
+    {% endif %}
+</body>
+</html>

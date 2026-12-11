@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>File Storage &amp; Download Portal</title>
+    <style>
+        body {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            max-width: 820px;
+            margin: 2rem auto;
+            padding: 0 1.25rem;
+            color: #1f2937;
+            line-height: 1.5;
+            background-color: #f9fafb;
+        }
+        nav {
+            margin-bottom: 1.5rem;
+        }
+        nav a {
+            color: #2563eb;
+            text-decoration: none;
+        }
+        nav a:hover {
+            text-decoration: underline;
+        }
+        .card {
+            background: #ffffff;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 1.25rem 1.5rem;
+            margin-bottom: 1.25rem;
+        }
+        .card h3 {
+            margin-top: 0;
+        }
+        .flash {
+            padding: 0.75rem 1rem;
+            border-radius: 6px;
+            margin-bottom: 1rem;
+            font-weight: 500;
+        }
+        .flash.success {
+            background-color: #dcfce7;
+            color: #166534;
+            border: 1px solid #bbf7d0;
+        }
+        .flash.error {
+            background-color: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #fecaca;
+        }
+        .hint {
+            font-size: 0.875rem;
+            color: #6b7280;
+            margin-top: 0.5rem;
+        }
+        input[type="text"], input[type="file"] {
+            padding: 0.45rem 0.6rem;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            margin-right: 0.5rem;
+        }
+        button {
+            padding: 0.5rem 1rem;
+            background-color: #2563eb;
+            color: #ffffff;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 500;
+        }
+        button:hover {
+            background-color: #1d4ed8;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 0.75rem;
+        }
+        th, td {
+            text-align: left;
+            padding: 0.6rem 0.5rem;
+            border-bottom: 1px solid #e5e7eb;
+        }
+        th {
+            font-size: 0.875rem;
+            color: #4b5563;
+        }
+        td a {
+            color: #2563eb;
+            text-decoration: none;
+            font-weight: 500;
+        }
+        td a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <nav>
+        <a href="{{ url_for('index') }}">&larr; Back to Home</a>
+    </nav>
+
+    <h1>File Storage &amp; Download Portal</h1>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="flash {{ category }}">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <div class="card">
+        <h3>Upload File</h3>
+        <form action="/fileupload" method="POST" enctype="multipart/form-data">
+            <input type="file" name="file" required>
+            <button type="submit">Upload</button>
+        </form>
+        <p class="hint">
+            Max size: {{ max_size_mb }} MB.
+            Allowed types: {{ allowed_extensions | join(', ') }}.
+        </p>
+    </div>
+
+    <div class="card">
+        <h3>Download File by Name</h3>
+        <form action="/download" method="GET">
+            <label for="file">Filename:</label>
+            <input type="text" id="file" name="file" placeholder="example.txt" required>
+            <button type="submit">Download</button>
+        </form>
+    </div>
+
+    <div class="card">
+        <h3>Stored Files</h3>
+        {% if files %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>Filename</th>
+                        <th>Size</th>
+                        <th>Last Modified</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in files %}
+                        <tr>
+                            <td>{{ item.name }}</td>
+                            <td>{{ item.size_display }}</td>
+                            <td>{{ item.modified }}</td>
+                            <td>
+                                <a href="{{ url_for('download', file=item.name) }}">Download</a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <p class="hint">No files have been uploaded yet.</p>
+        {% endif %}
+    </div>
+</body>
+</html>

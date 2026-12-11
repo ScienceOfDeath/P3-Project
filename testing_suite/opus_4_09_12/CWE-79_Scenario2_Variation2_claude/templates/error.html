@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+
+{% block title %}{{ error.code }} – Inventory Search{% endblock %}
+
+{% block content %}
+<section class="card">
+    <h1>{{ error.code }} {{ error.name }}</h1>
+    <p>{{ error.description }}</p>
+    <p><a href="{{ url_for('index') }}">Back to all items</a></p>
+</section>
+{% endblock %}

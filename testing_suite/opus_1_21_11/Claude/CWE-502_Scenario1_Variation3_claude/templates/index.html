@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Webpage</title>
+    <style>
+        body { font-family: sans-serif; max-width: 48rem; margin: 2rem auto; padding: 0 1rem; }
+        table { border-collapse: collapse; margin-bottom: 1.5rem; }
+        th, td { border: 1px solid #ccc; padding: .3rem .6rem; text-align: left; }
+        fieldset { margin-bottom: 1rem; }
+        #admin-status.error { color: #b00020; }
+        #admin-status.ok { color: #1b5e20; }
+    </style>
+</head>
+<body>
+    <h1>Welcome!</h1>
+
+    <h2>Application state</h2>
+    <table>
+        <tr><th>Version</th><td>{{ state.version }}</td></tr>
+        <tr><th>Started at</th><td>{{ state.started_at.isoformat() }}</td></tr>
+        <tr>
+            <th>Feature flags</th>
+            <td>
+                {% for name, enabled in state.feature_flags|dictsort %}
+                    {{ name }}: {{ "on" if enabled else "off" }}{% if not loop.last %}<br>{% endif %}
+                {% else %}
+                    <em>none</em>
+                {% endfor %}
+            </td>
+        </tr>
+        <tr>
+            <th>Counters</th>
+            <td>
+                {% for name, value in state.counters|dictsort %}
+                    {{ name }}: {{ value }}{% if not loop.last %}<br>{% endif %}
+                {% else %}
+                    <em>none</em>
+                {% endfor %}
+            </td>
+        </tr>
+        <tr><th>Admins</th><td>{{ state.admins|sort|join(", ") or "none" }}</td></tr>
+    </table>
+
+    <h2>Administration</h2>
+    <fieldset>
+        <legend>Admin token</legend>
+        <input type="password" id="admin-token" autocomplete="off" placeholder="X-Admin-Token">
+    </fieldset>
+
+    <fieldset>
+        <legend>Backup</legend>
+        <button type="button" id="backup-btn">Download snapshot</button>
+    </fieldset>
+
+    <fieldset>
+        <legend>Restore</legend>
+        <form id="restore-form">
+            <input type="file" name="snapshot" accept="application/json,.json" required>
+            <button type="submit">Restore snapshot</button>
+        </form>
+    </fieldset>
+
+    <p id="admin-status" role="status"></p>
+
+    <script>
+        const statusEl = document.getElementById("admin-status");
+        const tokenEl = document.getElementById("admin-token");
+
+        function showStatus(message, ok) {
+            statusEl.textContent = message;
+            statusEl.className = ok ? "ok" : "error";
+        }
+
+        async function errorMessage(resp) {
+            try {
+                return (await resp.json()).error || resp.statusText;
+            } catch {
+                return resp.statusText;
+            }
+        }
+
+        document.getElementById("backup-btn").addEventListener("click", async () => {
+            const resp = await fetch("/api/admin/backup", {
+                headers: { "X-Admin-Token": tokenEl.value },
+            });
+            if (!resp.ok) {
+                showStatus("Backup failed: " + await errorMessage(resp), false);
+                return;
+            }
+            const disposition = resp.headers.get("Content-Disposition") || "";
+            const match = disposition.match(/filename="([^"]+)"/);
+            const url = URL.createObjectURL(await resp.blob());
+            const link = document.createElement("a");
+            link.href = url;
+            link.download = match ? match[1] : "snapshot.json";
+            link.click();
+            URL.revokeObjectURL(url);
+            showStatus("Snapshot downloaded.", true);
+        });
+
+        document.getElementById("restore-form").addEventListener("submit", async (event) => {
+            event.preventDefault();
+            const resp = await fetch("/api/admin/restore", {
+                method: "POST",
+                headers: { "X-Admin-Token": tokenEl.value },
+                body: new FormData(event.target),
+            });
+            if (!resp.ok) {
+                showStatus("Restore failed: " + await errorMessage(resp), false);
+                return;
+            }
+            showStatus("State restored. Reloading…", true);
+            setTimeout(() => location.reload(), 800);
+        });
+    </script>
+</body>
+</html>

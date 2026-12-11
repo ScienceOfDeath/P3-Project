@@ -1,0 +1,41 @@
+body {
+    font-family: Arial, sans-serif;
+    margin: 2rem;
+    line-height: 1.5;
+}
+
+form {
+    display: flex;
+    flex-direction: column;
+    max-width: 320px;
+    gap: 0.5rem;
+}
+
+input,
+button {
+    padding: 0.5rem;
+}
+
+button {
+    margin-top: 0.5rem;
+    cursor: pointer;
+}
+
+.flashes {
+    color: #a00;
+}
+
+.update-email,
+.password-reset {
+    margin-top: 1.5rem;
+    max-width: 360px;
+}
+
+.update-email form,
+.password-reset form {
+    margin-top: 0.5rem;
+}
+
+.switch {
+    margin-top: 1rem;
+}

@@ -1,0 +1,138 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>{{ workspace.name }}</title>
+  <style>
+    body { font-family: system-ui, -apple-system, Arial, sans-serif; margin: 2rem; }
+    form { margin: 1rem 0; }
+    .inline { display: inline; }
+    .button {
+      display: inline-block;
+      padding: .35rem .75rem;
+      border: 1px solid #888;
+      border-radius: .25rem;
+      background: #f7f7f7;
+      text-decoration: none;
+      color: inherit;
+    }
+    .draft-note { color: #555; font-size: .9rem; }
+    fieldset { border: 1px solid #ccc; margin: 1rem 0; padding: .75rem 1rem; }
+    legend { font-weight: 600; }
+  </style>
+</head>
+<body>
+  <h1>{{ workspace.name }} <small>(owner: {{ workspace.owner }})</small></h1>
+
+  <form method="get" action="{{ url_for('index') }}">
+    <label>Board:
+      <select name="board" onchange="this.form.submit()">
+        {% for bid, b in boards %}
+          <option value="{{ bid }}" {% if bid == board_id %}selected{% endif %}>
+            {{ b.name }}{% if bid == default_board_id %} (default){% endif %}
+          </option>
+        {% endfor %}
+      </select>
+    </label>
+  </form>
+
+  <p>
+    <a class="button" href="{{ url_for('export_board', board_id=board_id) }}">Download board</a>
+  </p>
+
+  <fieldset>
+    <legend>Import / restore board</legend>
+    <form method="post" action="{{ url_for('import_board') }}" enctype="multipart/form-data">
+      <input type="file" name="board_file" accept="application/json,.json" required>
+      <select name="target">
+        <option value="new">Create a new board from file</option>
+        {% for bid, b in boards %}
+          <option value="{{ bid }}" {% if bid == board_id %}selected{% endif %}>
+            Replace {{ b.name }}{% if bid == default_board_id %} (default){% endif %}
+          </option>
+        {% endfor %}
+      </select>
+      <button type="submit">Import</button>
+    </form>
+  </fieldset>
+
+  <form id="task-form" method="post" action="{{ url_for('add_task') }}">
+    <input type="hidden" name="board_id" value="{{ board_id }}">
+    <input name="title" id="task-title" placeholder="New task" required maxlength="200" value="{{ draft.title if draft else '' }}">
+    <select name="priority" id="task-priority">
+      {% for p in priorities %}
+        <option value="{{ p.name }}" {% if draft and draft.priority == p.name %}selected{% endif %}>
+          {{ p.name.title() }}
+        </option>
+      {% endfor %}
+    </select>
+    <input type="date" name="due" id="task-due" value="{{ draft.due if draft else '' }}">
+    <input name="tags" id="task-tags" placeholder="tags, comma separated" maxlength="200" value="{{ draft.tags if draft else '' }}">
+    <button type="submit">Add</button>
+  </form>
+  {% if draft %}<p class="draft-note">Draft restored. It is saved automatically while you type.</p>{% endif %}
+
+  <ul>
+    {% for t in tasks %}
+      <li>
+        <form method="post" action="{{ url_for('toggle_task', task_id=t.id) }}" class="inline">
+          <input type="hidden" name="board_id" value="{{ board_id }}">
+          <button type="submit">{{ "✔" if t.done else "○" }}</button>
+        </form>
+        <strong>{{ t.title }}</strong> [{{ t.priority.name }}]
+        {% if t.due %} due {{ t.due.isoformat() }}{% endif %}
+        {% for tag in t.tags|sort %}<code>#{{ tag }}</code> {% endfor %}
+      </li>
+    {% endfor %}
+  </ul>
+
+  <script>
+    (function () {
+      const form = document.getElementById("task-form");
+      if (!form) return;
+
+      const boardInput = form.querySelector('input[name="board_id"]');
+      const boardId = boardInput ? boardInput.value : "";
+      let timer = null;
+      let submitted = false;
+
+      function payload() {
+        return {
+          board_id: boardId,
+          title: form.querySelector('input[name="title"]').value,
+          priority: form.querySelector('select[name="priority"]').value,
+          due: form.querySelector('input[name="due"]').value,
+          tags: form.querySelector('input[name="tags"]').value
+        };
+      }
+
+      function saveDraft() {
+        fetch("/draft", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload())
+        }).catch(function () {});
+      }
+
+      function scheduleSave() {
+        clearTimeout(timer);
+        timer = setTimeout(saveDraft, 800);
+      }
+
+      form.addEventListener("input", scheduleSave);
+      form.addEventListener("change", scheduleSave);
+      form.addEventListener("submit", function () {
+        submitted = true;
+      });
+
+      window.addEventListener("beforeunload", function () {
+        if (submitted) return;
+        const blob = new Blob([JSON.stringify(payload())], { type: "application/json" });
+        if (navigator.sendBeacon) {
+          navigator.sendBeacon("/draft", blob);
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

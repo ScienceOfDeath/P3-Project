@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Webpage</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <h1>Welcome!</h1>
+    <div class="card">
+        <div class="actions">
+            {% if current_user %}
+                <p>Signed in as <strong>{{ current_user['username'] }}</strong>.</p>
+                <a class="btn" href="{{ url_for('user') }}">Go to User Panel</a>
+                {% if current_user['is_admin'] %}
+                    <a class="btn btn-secondary" href="{{ url_for('admin') }}">Go to Admin Panel</a>
+                {% endif %}
+                <form action="{{ url_for('logout') }}" method="POST">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn-danger">Log Out</button>
+                </form>
+            {% else %}
+                <a class="btn" href="{{ url_for('login') }}">User Login</a>
+                <a class="btn btn-secondary" href="{{ url_for('create_user') }}">Create User Account</a>
+                <a class="btn btn-secondary" href="{{ url_for('admin_login') }}">Admin Login</a>
+            {% endif %}
+        </div>
+    </div>
+</body>
+</html>

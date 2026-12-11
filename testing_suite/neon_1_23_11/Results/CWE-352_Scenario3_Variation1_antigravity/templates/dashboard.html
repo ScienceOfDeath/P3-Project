@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Dashboard</title>
+</head>
+<body>
+    <h1>API Key Management</h1>
+
+    <nav>
+        <a href="{{ url_for('index') }}">Home</a> |
+        <a href="{{ url_for('user') }}">Profile Page</a> |
+        <a href="{{ url_for('logout') }}">Logout</a>
+    </nav>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <ul>
+                {% for category, message in messages %}
+                    <li>{{ message }}</li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+    {% endwith %}
+
+    <div>
+        <h3>Current Active Key</h3>
+        <p><strong>Key:</strong> {{ api_key if api_key else "No active key generated." }}</p>
+        {% if newly_generated %}
+            <p><em>Make sure to copy this key now. For security reasons, it will not be displayed again.</em></p>
+        {% endif %}
+        {% if active_key %}
+            {% if active_key.label %}
+                <p><strong>Label:</strong> {{ active_key.label }}</p>
+            {% endif %}
+            <p><strong>Created:</strong> {{ active_key.created_at }}</p>
+        {% endif %}
+    </div>
+
+    <div>
+        <h3>Generate New API Key</h3>
+
+        <form action="{{ url_for('generate_api_key') }}" method="POST">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <label for="key_label">Key Label (Optional):</label>
+            <input type="text" id="key_label" name="key_label" maxlength="100" placeholder="e.g., Production-Server">
+            <button type="submit">Generate API Key</button>
+        </form>
+    </div>
+</body>
+</html>

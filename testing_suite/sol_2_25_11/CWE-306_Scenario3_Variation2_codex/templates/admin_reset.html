@@ -1,0 +1,9 @@
+{% extends "credentials.html" %}
+{% set new_password = true %}
+{% set submit_label = "Reset password" %}
+{% set password_label = "New password" %}
+{% block title %}Reset user password{% endblock %}
+{% block heading %}Reset a user's password{% endblock %}
+{% block form_footer %}
+<p class="form-footer"><a href="{{ url_for('admin') }}">Back to admin dashboard</a></p>
+{% endblock %}

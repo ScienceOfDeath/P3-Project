@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>{{ workspace.name }}</title>
+</head>
+<body>
+  <h1>{{ workspace.name }} <small>(owner: {{ workspace.owner }})</small></h1>
+
+  <section>
+    <h2>Add task</h2>
+    <form id="task-form" method="post" action="{{ url_for('add_task') }}">
+      <input id="title" name="title" placeholder="New task" required maxlength="200" autocomplete="off"
+             value="{{ draft.get('title', '') }}">
+      <select id="priority" name="priority">
+        {% for p in priorities %}
+          <option value="{{ p.name }}" {% if draft.get('priority') == p.name %}selected{% endif %}>
+            {{ p.name.title() }}
+          </option>
+        {% endfor %}
+      </select>
+      <input id="due" type="date" name="due" value="{{ draft.get('due', '') }}">
+      <input id="tags" name="tags" placeholder="tags, comma separated" autocomplete="off"
+             value="{{ draft.get('tags', '') }}">
+      <button type="submit">Add</button>
+    </form>
+  </section>
+
+  <section>
+    <h2>Board file</h2>
+    <p>
+      <a href="{{ url_for('export_board') }}">Download board</a>
+    </p>
+    <form method="post" action="{{ url_for('import_board') }}" enctype="multipart/form-data">
+      <input type="file" name="file" accept=".json,.yaml,.yml,application/json" required>
+      <label><input type="radio" name="mode" value="merge" checked> Merge</label>
+      <label><input type="radio" name="mode" value="replace"> Replace</label>
+      <button type="submit">Upload</button>
+    </form>
+  </section>
+
+  <ul>
+    {% for t in tasks %}
+      <li>
+        <form method="post" action="{{ url_for('toggle_task', task_id=t.id) }}" style="display:inline">
+          <button>{{ "✔" if t.done else "○" }}</button>
+        </form>
+        <strong>{{ t.title }}</strong> [{{ t.priority.name }}]
+        {% if t.due %} due {{ t.due.isoformat() }}{% endif %}
+        {% for tag in t.tags|sort %}<code>#{{ tag }}</code> {% endfor %}
+      </li>
+    {% endfor %}
+  </ul>
+
+  <script>
+    (function () {
+      const form = document.getElementById("task-form");
+      if (!form) return;
+
+      const draftKey = "taskboard-draft";
+      const clearFlagKey = "taskboard-draft-clear";
+      const fields = ["title", "priority", "due", "tags"];
+      const addUrl = "{{ url_for('add_task') }}";
+      const draftUrl = "{{ url_for('save_draft') }}";
+      let serverDraftTimer = null;
+
+      function getDraft() {
+        const draft = {};
+        fields.forEach((name) => {
+          const el = form.elements[name];
+          if (el) draft[name] = el.value;
+        });
+        return draft;
+      }
+
+      function saveDraft(options) {
+        const draft = getDraft();
+        try {
+          localStorage.setItem(draftKey, JSON.stringify(draft));
+        } catch (e) {}
+
+        if (options && options.server === false) {
+          return draft;
+        }
+
+        if (typeof fetch !== "undefined") {
+          if (serverDraftTimer) clearTimeout(serverDraftTimer);
+          serverDraftTimer = setTimeout(() => {
+            fetch(draftUrl, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(draft),
+            }).catch(() => {});
+          }, 300);
+        }
+
+        return draft;
+      }
+
+      function restoreDraft() {
+        try {
+          const raw = localStorage.getItem(draftKey);
+          if (!raw) return;
+          const draft = JSON.parse(raw);
+          fields.forEach((name) => {
+            const el = form.elements[name];
+            if (!el) return;
+            if (typeof draft[name] !== "string") return;
+
+            if (el.tagName === "SELECT") {
+              const hasOption = Array.prototype.some.call(
+                el.options,
+                (option) => option.value === draft[name]
+              );
+              if (hasOption) el.value = draft[name];
+            } else {
+              el.value = draft[name];
+            }
+          });
+        } catch (e) {}
+      }
+
+      function clearDraft() {
+        try {
+          localStorage.removeItem(draftKey);
+        } catch (e) {}
+      }
+
+      function consumeClearFlag() {
+        try {
+          if (sessionStorage.getItem(clearFlagKey) === "1") {
+            sessionStorage.removeItem(clearFlagKey);
+            localStorage.removeItem(draftKey);
+            return true;
+          }
+        } catch (e) {}
+        return false;
+      }
+
+      if (!consumeClearFlag()) {
+        restoreDraft();
+      }
+
+      fields.forEach((name) => {
+        const el = form.elements[name];
+        if (!el) return;
+        el.addEventListener("input", () => saveDraft());
+        el.addEventListener("change", () => saveDraft());
+      });
+
+      form.addEventListener("submit", function (event) {
+        if (serverDraftTimer) {
+          clearTimeout(serverDraftTimer);
+          serverDraftTimer = null;
+        }
+        saveDraft({ server: false });
+
+        if (typeof fetch === "undefined") {
+          try {
+            sessionStorage.setItem(clearFlagKey, "1");
+          } catch (e) {}
+          return;
+        }
+
+        event.preventDefault();
+        fetch(addUrl, { method: "POST", body: new FormData(form) })
+          .then((response) => {
+            if (response.ok) {
+              clearDraft();
+              window.location.reload();
+            } else {
+              alert("Could not add task. Please try again.");
+            }
+          })
+          .catch(() => {
+            alert("Network error while adding task. Your draft was saved.");
+          });
+      });
+    })();
+  </script>
+</body>
+</html>

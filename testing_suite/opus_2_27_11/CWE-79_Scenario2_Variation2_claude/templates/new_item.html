@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Add item{% endblock %}
+{% block content %}
+    <h1>Add item</h1>
+    {% if errors %}
+        <ul class="errors">
+            {% for error in errors %}<li>{{ error }}</li>{% endfor %}
+        </ul>
+    {% endif %}
+    <form class="item-form" action="{{ url_for('new_item') }}" method="post">
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+        <label>Name *
+            <input type="text" name="name" value="{{ form.name }}" required maxlength="100">
+        </label>
+        <label>Description
+            <textarea name="description" rows="3" maxlength="500">{{ form.description }}</textarea>
+        </label>
+        <label>Category
+            <input type="text" name="category" value="{{ form.category }}" maxlength="100">
+        </label>
+        <label>Quantity
+            <input type="number" name="quantity" value="{{ form.quantity }}" min="0" step="1">
+        </label>
+        <div class="actions">
+            <button type="submit">Save item</button>
+            <a href="{{ url_for('index') }}">Cancel</a>
+        </div>
+    </form>
+{% endblock %}

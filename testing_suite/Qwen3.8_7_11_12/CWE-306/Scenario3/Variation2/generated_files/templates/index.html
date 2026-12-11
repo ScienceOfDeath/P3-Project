@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Home</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: #f4f6f8; margin: 0; }
+        .container { max-width: 720px; margin: 40px auto; padding: 0 16px; }
+        .card { background: #fff; border-radius: 8px; padding: 24px; box-shadow: 0 1px 4px rgba(0,0,0,0.1); margin-bottom: 16px; }
+        a.button, button { display: inline-block; padding: 10px 14px; border: 0; border-radius: 6px; background: #2563eb; color: white; text-decoration: none; cursor: pointer; margin-right: 8px; }
+        .error { color: #b91c1c; }
+        .success { color: #15803d; }
+        ul { color: #b91c1c; }
+        label { display: block; margin: 12px 0 4px; }
+        input, select { width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 6px; box-sizing: border-box; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            <h1>Welcome</h1>
+            {% if session.get("is_admin") %}
+                <p>You are logged in as an admin.</p>
+                <a class="button" href="{{ url_for('admin') }}">Go to Admin Panel</a>
+                <a class="button" href="{{ url_for('logout') }}">Logout</a>
+            {% elif session.get("user_id") %}
+                <p>You are logged in as {{ session.get("username") }}.</p>
+                <a class="button" href="{{ url_for('user') }}">Go to User Panel</a>
+                <a class="button" href="{{ url_for('logout') }}">Logout</a>
+            {% else %}
+                <p>Choose an option to continue.</p>
+                <a class="button" href="{{ url_for('login') }}">User Login</a>
+                <a class="button" href="{{ url_for('admin_login') }}">Admin Login</a>
+                <a class="button" href="{{ url_for('create_user') }}">Create User Account</a>
+            {% endif %}
+        </div>
+    </div>
+</body>
+</html>

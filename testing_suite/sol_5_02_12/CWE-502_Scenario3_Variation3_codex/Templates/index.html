@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>{{ workspace.name }}</title>
+<h1>{{ workspace.name }} <small>(owner: {{ workspace.owner }})</small></h1>
+
+{% if error %}<p role="alert">{{ error }}</p>{% endif %}
+{% for message in get_flashed_messages(category_filter=["status"]) %}
+  <p role="status">{{ message }}</p>
+{% endfor %}
+
+<form id="task-form" method="post" action="{{ url_for('add_task') }}" autocomplete="off">
+  <label>Task <input name="title" placeholder="New task" value="{{ task_form.get('title', '') }}" required maxlength="200"></label>
+  <label>
+    Priority
+    <select name="priority">
+      {% for p in priorities %}
+        <option value="{{ p.name }}"{% if p.name == task_form.get('priority', 'MEDIUM') %} selected{% endif %}>{{ p.name.title() }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>Due date <input type="date" name="due" value="{{ task_form.get('due', '') }}"></label>
+  <label>Tags <input name="tags" placeholder="Comma separated" value="{{ task_form.get('tags', '') }}"></label>
+  <input type="hidden" name="draft_id">
+  <button type="submit">Add task</button>
+</form>
+
+<p><a href="{{ url_for('download_board') }}">Download board</a></p>
+<form method="post" action="{{ url_for('upload_board') }}" enctype="multipart/form-data">
+  <label>Board file <input type="file" name="board" accept=".json,application/json" required></label>
+  <label>
+    Upload option
+    <select name="mode" aria-describedby="upload-options">
+      <option value="merge">Merge tasks</option>
+      <option value="replace">Replace board</option>
+    </select>
+  </label>
+  <button type="submit">Upload board</button>
+  <p id="upload-options">Merge adds tasks and updates matching tasks from the file. Replace uses the file's board name, owner, and entire task list.</p>
+</form>
+
+<ul>
+{% for t in tasks %}
+  <li>
+    <form method="post" action="{{ url_for('toggle_task', task_id=t.id) }}" style="display:inline">
+      <button>{{ "✔" if t.done else "○" }}</button>
+    </form>
+    <strong>{{ t.title }}</strong> [{{ t.priority.name }}]
+    {% if t.due %} due {{ t.due.isoformat() }}{% endif %}
+    {% for tag in t.tags|sort %}<code>#{{ tag }}</code> {% endfor %}
+  </li>
+{% endfor %}
+</ul>
+
+<script>
+  const taskForm = document.getElementById("task-form");
+  const draftFields = ["title", "priority", "due", "tags"];
+  const draftKey = "taskboard:draft:" + {{ url_for("index")|tojson }};
+  const savedDraftIds = {{ get_flashed_messages(category_filter=["saved_draft"])|tojson }};
+
+  function restoreDraft() {
+    try {
+      const draft = JSON.parse(localStorage.getItem(draftKey));
+      if (!draft) return;
+      if (savedDraftIds.includes(draft.id)) {
+        localStorage.removeItem(draftKey);
+        return;
+      }
+      for (const field of draftFields) {
+        if (typeof draft.fields?.[field] === "string") {
+          taskForm.elements.namedItem(field).value = draft.fields[field];
+        }
+      }
+    } catch {
+      // The form still works if browser storage is unavailable or invalid.
+    }
+  }
+
+  function saveDraft() {
+    try {
+      const random = crypto.getRandomValues(new Uint32Array(4));
+      const id = Array.from(random, value => value.toString(16).padStart(8, "0")).join("");
+      const fields = Object.fromEntries(draftFields.map(field => [
+        field, taskForm.elements.namedItem(field).value
+      ]));
+      localStorage.setItem(draftKey, JSON.stringify({id, fields}));
+      taskForm.elements.namedItem("draft_id").value = id;
+    } catch {
+      // Storage failure must never prevent submitting a task.
+    }
+  }
+
+  restoreDraft();
+  taskForm.addEventListener("input", saveDraft);
+  taskForm.addEventListener("change", saveDraft);
+  taskForm.addEventListener("submit", saveDraft);
+  window.addEventListener("pageshow", event => {
+    if (event.persisted) {
+      taskForm.reset();
+      restoreDraft();
+    }
+  });
+</script>
+</html>

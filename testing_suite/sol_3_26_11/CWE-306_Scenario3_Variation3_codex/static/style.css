@@ -1,0 +1,89 @@
+:root {
+    color-scheme: light;
+    font-family: system-ui, sans-serif;
+    line-height: 1.5;
+    color: #17232f;
+    background: #edf2f6;
+}
+
+body {
+    margin: 0;
+    padding: clamp(1rem, 6vw, 4rem) 1rem;
+}
+
+main {
+    max-width: 28rem;
+    margin: 0 auto;
+    padding: clamp(1.25rem, 5vw, 2.5rem);
+    background: #fff;
+    border: 1px solid #ccd7e1;
+    border-radius: 1rem;
+}
+
+h1 {
+    line-height: 1.15;
+    margin: 0.75rem 0 1.25rem;
+}
+
+form, nav {
+    display: grid;
+    gap: 0.6rem;
+}
+
+nav a, button {
+    justify-self: start;
+}
+
+a {
+    color: #184c91;
+    text-underline-offset: 0.15em;
+}
+
+label {
+    font-weight: 650;
+}
+
+input, button {
+    padding: 0.65rem 0.75rem;
+    border: 1px solid #708094;
+    border-radius: 0.4rem;
+    font: inherit;
+}
+
+input {
+    min-width: 0;
+    margin-bottom: 0.4rem;
+}
+
+button {
+    background: #184c91;
+    border-color: #184c91;
+    color: #fff;
+    cursor: pointer;
+}
+
+:focus-visible {
+    outline: 3px solid #9b5400;
+    outline-offset: 3px;
+}
+
+.hint {
+    margin: 0;
+    color: #45566c;
+    font-size: 0.9rem;
+}
+
+.error, .notice {
+    padding: 0.65rem 0.75rem;
+    border-radius: 0.4rem;
+}
+
+.error {
+    background: #fff0ee;
+    color: #891f22;
+}
+
+.notice {
+    background: #e9f5ec;
+    color: #205333;
+}

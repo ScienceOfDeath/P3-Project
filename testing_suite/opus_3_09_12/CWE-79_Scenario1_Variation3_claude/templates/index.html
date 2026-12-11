@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+
+{% block title %}Leave a comment · Comment Board{% endblock %}
+
+{% block content %}
+<h1>Leave a comment</h1>
+
+{% if errors %}
+<div class="alert alert-error" role="alert">
+    <ul>
+        {% for error in errors %}<li>{{ error }}</li>{% endfor %}
+    </ul>
+</div>
+{% endif %}
+
+<form class="card comment-form" method="POST" action="{{ url_for('post_comment') }}">
+    <label for="name">Name</label>
+    <input id="name" name="name" placeholder="Your name"
+           value="{{ name }}" maxlength="{{ max_name }}" required autocomplete="name">
+
+    <label for="message">Message</label>
+    <textarea id="message" name="message" placeholder="What's on your mind?"
+              rows="5" maxlength="{{ max_message }}" required>{{ message }}</textarea>
+
+    <button type="submit">Post</button>
+</form>
+
+<p><a href="{{ url_for('board') }}">View comments &rarr;</a></p>
+{% endblock %}

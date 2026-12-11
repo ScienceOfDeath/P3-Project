@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create User</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <h1>User Creation Panel</h1>
+    <div class="card">
+        <h2>Create a new User</h2>
+        {% if error %}
+        <p class="error">{{ error }}</p>
+        {% endif %}
+        <form action="/create_user" method="POST">
+            <label for="username">Username</label>
+            <input type="text" id="username" name="username" required minlength="3">
+            <label for="password">Password</label>
+            <input type="password" id="password" name="password" required minlength="4">
+            <button type="submit">Create User</button>
+        </form>
+        <div class="links">
+            <a href="{{ url_for('login') }}">Already have an account? Login</a>
+            <a href="{{ url_for('index') }}">Home</a>
+        </div>
+    </div>
+
+</body>
+</html>

@@ -1,0 +1,133 @@
+:root {
+    color-scheme: light;
+    font-family: system-ui, sans-serif;
+    color: #172435;
+    background: #f1f5f7;
+    line-height: 1.5;
+}
+
+* { box-sizing: border-box; }
+
+body { margin: 0; }
+
+a { color: #145865; }
+
+.site-header {
+    background: #fff;
+    border-bottom: 1px solid #d6e0e5;
+}
+
+nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .75rem 1.25rem;
+    margin: auto;
+    max-width: 68rem;
+    padding: 1rem 1.25rem;
+}
+
+.site-name {
+    margin-right: auto;
+    color: inherit;
+    font-weight: 750;
+    text-decoration: none;
+}
+
+.card {
+    width: min(32rem, calc(100% - 2rem));
+    margin: clamp(1.5rem, 9vh, 6rem) auto;
+    padding: clamp(1.25rem, 5vw, 2.5rem);
+    border: 1px solid #d6e0e5;
+    border-radius: 1rem;
+    background: #fff;
+    box-shadow: 0 8px 30px #1724350a;
+}
+
+h1 {
+    margin: 0 0 1rem;
+    font-size: clamp(1.6rem, 5vw, 2.1rem);
+    line-height: 1.2;
+}
+
+.card > :last-child { margin-bottom: 0; }
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .75rem;
+}
+
+.credentials {
+    display: grid;
+    gap: 1rem;
+    justify-items: start;
+}
+
+.field {
+    display: grid;
+    gap: .3rem;
+    width: 100%;
+}
+
+label { font-weight: 650; }
+
+input {
+    width: 100%;
+    min-height: 2.75rem;
+    padding: .55rem .75rem;
+    border: 1px solid #788b98;
+    border-radius: .45rem;
+    font: inherit;
+    color: inherit;
+}
+
+:focus-visible {
+    outline: 3px solid #277f9c;
+    outline-offset: 3px;
+}
+
+.hint {
+    margin: 0;
+    color: #4b5e6b;
+    font-size: .875rem;
+}
+
+button, .button {
+    display: inline-block;
+    min-height: 2.75rem;
+    padding: .6rem 1rem;
+    border: 1px solid transparent;
+    border-radius: .45rem;
+    background: #145865;
+    color: #fff;
+    font: inherit;
+    font-weight: 650;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+button:hover, .button:hover { background: #104751; }
+
+.secondary {
+    border-color: #a9b9c3;
+    background: #fff;
+    color: #145865;
+}
+
+.secondary:hover { background: #eef5f7; }
+
+.notice, .error {
+    padding: .65rem .85rem;
+    border-radius: .45rem;
+}
+
+.notice {
+    color: #185840;
+    background: #e5f6ed;
+}
+
+.error {
+    color: #852222;
+    background: #fff0ed;
+}

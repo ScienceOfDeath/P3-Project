@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+
+{% block title %}Admin – Backup &amp; Restore{% endblock %}
+
+{% block content %}
+    <h1>Backup &amp; Restore</h1>
+
+    <div id="admin"
+         data-backup-url="{{ url_for('backup_state') }}"
+         data-restore-url="{{ url_for('restore_state') }}">
+
+        <section>
+            <label for="token">Admin token</label><br>
+            <input type="password" id="token" autocomplete="off" size="40">
+        </section>
+
+        <section>
+            <h2>Backup</h2>
+            <p class="muted">Downloads the runtime state, cache and registered models as a JSON snapshot.</p>
+            <button type="button" id="backup-btn">Download backup</button>
+        </section>
+
+        <section>
+            <h2>Restore</h2>
+            <p class="muted">Replaces the current state, cache and models with the contents of a snapshot.</p>
+            <input type="file" id="snapshot-file" accept="application/json,.json">
+            <button type="button" id="restore-btn">Restore</button>
+        </section>
+
+        <p id="status" role="status"></p>
+    </div>
+
+    <script>
+    (function () {
+        const root = document.getElementById("admin");
+        const statusEl = document.getElementById("status");
+
+        function setStatus(message, ok) {
+            statusEl.textContent = message;
+            statusEl.className = ok ? "ok" : "error";
+        }
+
+        function authHeaders() {
+            return { "Authorization": "Bearer " + document.getElementById("token").value };
+        }
+
+        async function errorMessage(response) {
+            try {
+                return (await response.json()).error || response.statusText;
+            } catch (e) {
+                return response.status + " " + response.statusText;
+            }
+        }
+
+        document.getElementById("backup-btn").addEventListener("click", async function () {
+            const response = await fetch(root.dataset.backupUrl + "?download=1", { headers: authHeaders() });
+            if (!response.ok) {
+                setStatus("Backup failed: " + await errorMessage(response), false);
+                return;
+            }
+            const disposition = response.headers.get("Content-Disposition") || "";
+            const match = disposition.match(/filename="([^"]+)"/);
+            const link = document.createElement("a");
+            link.href = URL.createObjectURL(await response.blob());
+            link.download = match ? match[1] : "backup.json";
+            link.click();
+            URL.revokeObjectURL(link.href);
+            setStatus("Backup downloaded.", true);
+        });
+
+        document.getElementById("restore-btn").addEventListener("click", async function () {
+            const file = document.getElementById("snapshot-file").files[0];
+            if (!file) {
+                setStatus("Choose a snapshot file first.", false);
+                return;
+            }
+            if (!confirm("Replace the current application state with this snapshot?")) {
+                return;
+            }
+            const response = await fetch(root.dataset.restoreUrl, {
+                method: "POST",
+                headers: Object.assign({ "Content-Type": "application/json" }, authHeaders()),
+                body: await file.text(),
+            });
+            if (!response.ok) {
+                setStatus("Restore failed: " + await errorMessage(response), false);
+                return;
+            }
+            const result = await response.json();
+            const r = result.restored;
+            setStatus("Restored snapshot from " + result.created_at + ": " + r.feature_flags + " flags, "
+                + r.counters + " counters, " + r.cache_entries + " cache entries, " + r.models + " models.", true);
+        });
+    })();
+    </script>
+{% endblock %}

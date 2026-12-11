@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+
+{% block title %}
+    {% if mode == "edit" %}Edit Item{% else %}Add New Item{% endif %} - Inventory Manager
+{% endblock %}
+
+{% block content %}
+<section class="card form-card">
+    <div class="card-header">
+        <h1>{% if mode == "edit" %}Edit Item{% else %}Add New Item{% endif %}</h1>
+        <a class="btn btn-secondary btn-small" href="{{ url_for('index') }}">&larr; Back</a>
+    </div>
+
+    <form method="post" class="item-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <div class="form-group">
+            <label for="name">Name *</label>
+            <input
+                id="name"
+                name="name"
+                type="text"
+                maxlength="120"
+                required
+                value="{{ item['name'] }}"
+                placeholder="e.g. Wireless Mouse"
+            >
+        </div>
+
+        <div class="form-group">
+            <label for="category">Category</label>
+            <input
+                id="category"
+                name="category"
+                type="text"
+                maxlength="60"
+                value="{{ item['category'] }}"
+                placeholder="e.g. Electronics, Office, Accessories"
+            >
+        </div>
+
+        <div class="form-group">
+            <label for="description">Description</label>
+            <textarea
+                id="description"
+                name="description"
+                rows="3"
+                maxlength="500"
+                placeholder="Brief details about the item..."
+            >{{ item['description'] }}</textarea>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label for="quantity">Quantity *</label>
+                <input
+                    id="quantity"
+                    name="quantity"
+                    type="number"
+                    min="0"
+                    step="1"
+                    required
+                    value="{{ item['quantity'] }}"
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="price">Price ($) *</label>
+                <input
+                    id="price"
+                    name="price"
+                    type="number"
+                    min="0"
+                    step="0.01"
+                    required
+                    value="{{ item['price'] }}"
+                >
+            </div>
+        </div>
+
+        <div class="form-actions">
+            <button class="btn btn-primary" type="submit">
+                {% if mode == "edit" %}Save Changes{% else %}Create Item{% endif %}
+            </button>
+            <a class="btn btn-secondary" href="{{ url_for('index') }}">Cancel</a>
+        </div>
+    </form>
+</section>
+{% endblock %}

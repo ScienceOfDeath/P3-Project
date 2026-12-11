@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Reset Password</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 0; background: #f4f6f8; }
+        .card {
+            max-width: 460px;
+            margin: 40px auto;
+            padding: 24px;
+            background: #ffffff;
+            border: 1px solid #d9dee3;
+            border-radius: 8px;
+        }
+        h1 { text-align: center; }
+        label { display: block; margin-top: 12px; }
+        input {
+            width: 100%;
+            padding: 10px;
+            margin-top: 6px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            box-sizing: border-box;
+        }
+        button {
+            width: 100%;
+            margin-top: 18px;
+            padding: 12px;
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+        button:hover { background: #1d4ed8; }
+        .error { color: #b91c1c; }
+        .success { color: #15803d; }
+        .users {
+            margin-top: 24px;
+            padding-top: 16px;
+            border-top: 1px solid #e2e8f0;
+        }
+        .users ul {
+            padding-left: 20px;
+            margin: 10px 0;
+        }
+        .links { margin-top: 18px; text-align: center; }
+        .links a {
+            display: inline-block;
+            margin: 6px 8px;
+            color: #2563eb;
+            text-decoration: none;
+        }
+        .links a:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+    <h1>Reset User Password</h1>
+    <div class="card">
+        <h2>Reset Password for User</h2>
+
+        {% if success %}
+        <p class="success">{{ success }}</p>
+        {% endif %}
+
+        {% if error %}
+        <p class="error">{{ error }}</p>
+        {% endif %}
+
+        <form action="{{ url_for('reset_password') }}" method="POST">
+            <label for="username">Username</label>
+            <input type="text" id="username" name="username" required>
+
+            <label for="password">New Password</label>
+            <input type="password" id="password" name="password" required>
+
+            <label for="confirm_password">Confirm New Password</label>
+            <input type="password" id="confirm_password" name="confirm_password" required>
+
+            <button type="submit">Change Password</button>
+        </form>
+
+        <div class="users">
+            <h3>Existing Users</h3>
+            {% if users %}
+                <ul>
+                    {% for user in users %}
+                    <li>{{ user['username'] }}</li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p>No user accounts found.</p>
+            {% endif %}
+        </div>
+
+        <div class="links">
+            <a href="{{ url_for('admin') }}">Back to Admin Panel</a>
+            <a href="{{ url_for('logout') }}">Logout</a>
+        </div>
+    </div>
+</body>
+</html>

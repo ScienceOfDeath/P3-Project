@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Welcome{% endblock %}
+{% block content %}
+<section class="card">
+    <h1>Welcome</h1>
+    {% if g.account %}
+        <a class="button" href="{{ url_for('admin' if g.account.role == 'admin' else 'user') }}">Open dashboard</a>
+    {% else %}
+        <div class="actions">
+            <a class="button" href="{{ url_for('create_user') }}">Create an account</a>
+            <a href="{{ url_for('login') }}">Sign in</a>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

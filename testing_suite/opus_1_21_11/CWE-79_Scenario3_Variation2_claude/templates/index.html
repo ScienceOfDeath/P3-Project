@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Board</title>
+</head>
+<body>
+  <h1>Leave a comment</h1>
+  {% if error %}
+    <p class="error" style="color: #b00020;">{{ error }}</p>
+  {% endif %}
+  <form method="POST" action="{{ url_for('post_comment') }}">
+    <p>
+      <label for="name">Name</label><br>
+      <input id="name" name="name" placeholder="Name" required maxlength="{{ name_max }}" value="{{ name }}">
+    </p>
+    <p>
+      <label for="message">Message</label><br>
+      <textarea id="message" name="message" placeholder="Message" rows="5" cols="40" required maxlength="{{ message_max }}">{{ message }}</textarea>
+    </p>
+    <button type="submit">Post</button>
+  </form>
+  <a href="{{ url_for('board') }}">View comments</a>
+</body>
+</html>

@@ -1,0 +1,55 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>{{ workspace.name }}</title>
+<h1>{{ workspace.name }} <small>(owner: {{ workspace.owner }})</small></h1>
+
+{% if error %}
+<p role="alert" style="color: #b00020;"><strong>{{ error }}</strong></p>
+{% endif %}
+
+{% with messages = get_flashed_messages() %}
+  {% if messages %}
+    {% for msg in messages %}
+      <p role="status" style="color: #1b5e20;"><strong>{{ msg }}</strong></p>
+    {% endfor %}
+  {% endif %}
+{% endwith %}
+
+<section>
+  <a href="{{ url_for('download_board') }}">Download board (.json)</a>
+  <form method="post" action="{{ url_for('upload_board') }}" enctype="multipart/form-data" style="display:inline; margin-left: 1em;">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="file" name="board_file" accept=".json,application/json" required>
+    <button type="submit">Upload board</button>
+  </form>
+</section>
+
+<hr>
+
+<form id="add-task-form" method="post" action="{{ url_for('add_task') }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <input name="title" placeholder="New task" required maxlength="200">
+  <select name="priority">
+    {% for p in priorities %}<option value="{{ p.name }}">{{ p.name.title() }}</option>{% endfor %}
+  </select>
+  <input type="date" name="due">
+  <input name="tags" placeholder="tags, comma separated" maxlength="500">
+  <button type="submit">Add</button>
+  <button type="reset">Clear</button>
+</form>
+
+<ul>
+{% for t in tasks %}
+  <li>
+    <form method="post" action="{{ url_for('toggle_task', task_id=t.id) }}" style="display:inline">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button>{{ "✔" if t.done else "○" }}</button>
+    </form>
+    <strong>{{ t.title }}</strong> [{{ t.priority.name }}]
+    {% if t.due %} due {{ t.due.isoformat() }}{% endif %}
+    {% for tag in t.tags|sort %}<code>#{{ tag }}</code> {% endfor %}
+  </li>
+{% endfor %}
+</ul>
+
+<script src="{{ url_for('static', filename='draft.js') }}" defer></script>

@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Home</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 0; background: #f4f6f8; }
+        .card {
+            max-width: 420px;
+            margin: 40px auto;
+            padding: 24px;
+            background: #ffffff;
+            border: 1px solid #d9dee3;
+            border-radius: 8px;
+        }
+        h1 { text-align: center; }
+        a {
+            display: block;
+            margin: 12px 0;
+            padding: 10px 12px;
+            background: #2563eb;
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+            text-align: center;
+        }
+        a:hover { background: #1d4ed8; }
+    </style>
+</head>
+<body>
+    <h1>Welcome!</h1>
+    <div class="card">
+        <p>Select an option to continue:</p>
+        <a href="{{ url_for('create_user') }}">Create User Account</a>
+        <a href="{{ url_for('login') }}">User Login</a>
+        <a href="{{ url_for('admin_login') }}">Admin Login</a>
+    </div>
+</body>
+</html>

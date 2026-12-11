@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Create account{% endblock %}
+{% block heading %}<h1>Create an account</h1>{% endblock %}
+{% block content %}
+    {% set new_password = true %}
+    {% set submit_label = "Create account" %}
+    {% include "_credentials.html" %}
+    <p>Already have an account? <a href="{{ url_for('login') }}">Sign in</a>.</p>
+{% endblock %}

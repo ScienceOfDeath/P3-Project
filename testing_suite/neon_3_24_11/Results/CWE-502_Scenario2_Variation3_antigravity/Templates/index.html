@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>{{ workspace.name }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script src="{{ url_for('static', filename='draft.js') }}" defer></script>
+</head>
+<body>
+  <h1>{{ workspace.name }} <small>(owner: {{ workspace.owner }})</small></h1>
+
+  {% with messages = get_flashed_messages() %}
+    {% if messages %}
+      <div class="notice" role="status">
+        {% for msg in messages %}<p>{{ msg }}</p>{% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  {% if error %}
+    <div class="error" role="alert">{{ error }}</div>
+  {% endif %}
+
+  <section class="board-io">
+    <a href="{{ url_for('export_board') }}">Download board (.json)</a>
+    <form method="post" action="{{ url_for('import_board') }}" enctype="multipart/form-data" class="inline-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label>
+        Upload board:
+        <input type="file" name="board_file" accept=".json,application/json" required>
+      </label>
+      <button type="submit">Import</button>
+    </form>
+  </section>
+
+  <form id="task-form" method="post" action="{{ url_for('add_task') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input name="title" placeholder="New task" required maxlength="200">
+    <select name="priority">
+      {% for p in priorities %}<option value="{{ p.name }}"{% if p.name == 'MEDIUM' %} selected{% endif %}>{{ p.name.title() }}</option>{% endfor %}
+    </select>
+    <input type="date" name="due">
+    <input name="tags" placeholder="tags, comma separated" maxlength="500">
+    <button type="submit">Add</button>
+    <button type="button" id="clear-draft">Clear</button>
+  </form>
+
+  <ul>
+  {% for t in tasks %}
+    <li>
+      <form method="post" action="{{ url_for('toggle_task', task_id=t.id) }}" class="inline-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit">{{ "✔" if t.done else "○" }}</button>
+      </form>
+      <strong>{{ t.title }}</strong> [{{ t.priority.name }}]
+      {% if t.due %} due {{ t.due.isoformat() }}{% endif %}
+      {% for tag in t.tags|sort %}<code>#{{ tag }}</code> {% endfor %}
+    </li>
+  {% endfor %}
+  </ul>
+</body>
+</html>

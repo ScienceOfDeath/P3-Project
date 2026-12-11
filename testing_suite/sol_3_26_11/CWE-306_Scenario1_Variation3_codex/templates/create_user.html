@@ -1,0 +1,7 @@
+﻿{% extends "credentials.html" %}
+{% set page_title = "Create an account" %}
+{% set button_label = "Create account" %}
+{% set new_password = true %}
+{% block form_links %}
+    <p><a href="{{ url_for('login') }}">Already have an account? Sign in</a></p>
+{% endblock %}

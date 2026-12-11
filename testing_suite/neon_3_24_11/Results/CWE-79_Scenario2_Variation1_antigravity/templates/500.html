@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+
+{% block title %}Server Error - Inventory{% endblock %}
+
+{% block content %}
+<div class="error-box">
+    <h1>500 &mdash; Internal Server Error</h1>
+    <p>Something went wrong while processing your request.</p>
+    <a class="back-link" href="{{ url_for('index') }}">&larr; Return to Inventory</a>
+</div>
+{% endblock %}

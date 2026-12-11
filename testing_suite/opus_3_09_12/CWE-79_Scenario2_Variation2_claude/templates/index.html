@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section>
+    <h2>All items <span class="count">({{ items|length }})</span></h2>
+    {% set empty_message = "No items yet. Add one below." %}
+    {% include "_items_table.html" %}
+</section>
+
+<section>
+    <h2>Add an item</h2>
+    <form action="{{ url_for('create_item') }}" method="post" class="add-item">
+        <label>Name
+            <input type="text" name="name" maxlength="100" required>
+        </label>
+        <label>Description
+            <input type="text" name="description" maxlength="500">
+        </label>
+        <label>Quantity
+            <input type="number" name="quantity" min="0" step="1" value="0">
+        </label>
+        <button type="submit">Add item</button>
+    </form>
+</section>
+{% endblock %}

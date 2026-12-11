@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}{{ "Search results" if query else "Inventory" }}{% endblock %}
+{% block content %}
+    <section class="hero" aria-labelledby="inventory-title">
+        <div>
+            <h1 id="inventory-title">Inventory</h1>
+            <p>Track quantities and find items by name, category, or description.</p>
+        </div>
+        <a class="button button-accent" href="{{ url_for('item_form') }}">
+            <span class="plus-icon" aria-hidden="true"></span> Add item
+        </a>
+    </section>
+
+    <section class="panel inventory" aria-labelledby="list-title">
+        <div class="inventory-header">
+            <div class="list-heading">
+                <h2 id="list-title">{{ "Search results" if query else "All items" }}</h2>
+                <p class="item-count">{{ items|length }} {{ "item" if items|length == 1 else "items" }}{% if query %} found{% endif %}</p>
+            </div>
+            <form class="search-form" role="search" action="{{ url_for('search') }}" method="get">
+                <label class="sr-only" for="query">Search items</label>
+                <div class="search-field">
+                    <span class="search-icon" aria-hidden="true"></span>
+                    <input type="search" id="query" name="q" value="{{ query }}"
+                           maxlength="{{ max_query_length }}" placeholder="Search items…">
+                </div>
+                <button class="button button-primary" type="submit">Search</button>
+            </form>
+        </div>
+
+        {% if query %}
+            <div class="query-summary">
+                <p>Results for <strong>“{{ query }}”</strong></p>
+                <a href="{{ url_for('index') }}">Clear search</a>
+            </div>
+        {% endif %}
+
+        {% if items %}
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th scope="col" class="item-column">Item</th>
+                            <th scope="col" class="category-column">Category</th>
+                            <th scope="col">Quantity</th>
+                            <th scope="col" class="actions-column">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in items %}
+                            <tr>
+                                <th scope="row">
+                                    <a class="item-name" href="{{ url_for('item_form', item_id=item.id) }}">{{ item.name }}</a>
+                                    {% if item.description %}<p class="item-description">{{ item.description }}</p>{% endif %}
+                                </th>
+                                <td>{% if item.category %}<span class="category">{{ item.category }}</span>{% else %}<span class="uncategorized">No category</span>{% endif %}</td>
+                                <td class="quantity">{{ item.quantity }}</td>
+                                <td class="actions-column">
+                                    <a class="edit-link" href="{{ url_for('item_form', item_id=item.id) }}"
+                                       aria-label="Edit {{ item.name }}">Edit</a>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <span class="empty-icon {{ 'empty-search' if query else 'empty-box' }}" aria-hidden="true"></span>
+                {% if query %}
+                    <h3>No matching items</h3>
+                    <p>Try a shorter search or a different term.</p>
+                {% else %}
+                    <h3>No items yet</h3>
+                    <p>Add your first item to start tracking inventory.</p>
+                    <a class="button button-secondary" href="{{ url_for('item_form') }}">Add your first item</a>
+                {% endif %}
+            </div>
+        {% endif %}
+    </section>
+{% endblock %}

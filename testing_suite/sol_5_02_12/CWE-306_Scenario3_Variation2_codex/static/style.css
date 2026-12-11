@@ -1,0 +1,144 @@
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: #f3f5fa;
+    color: #17233a;
+    font: 1rem/1.5 system-ui, sans-serif;
+}
+
+.site-header {
+    background: #fff;
+    border-bottom: 1px solid #dfe5ef;
+}
+
+nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+    max-width: 64rem;
+    margin: auto;
+    padding: 1rem clamp(1rem, 4vw, 2rem);
+}
+
+.brand {
+    color: #17233a;
+    font-weight: 750;
+    text-decoration: none;
+}
+
+.nav-links,
+.actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.75rem 1.25rem;
+}
+
+.panel {
+    width: calc(100% - 2rem);
+    max-width: 33rem;
+    margin: clamp(2rem, 9vw, 6rem) auto 2rem;
+    padding: clamp(1.25rem, 5vw, 2.5rem);
+    background: #fff;
+    border: 1px solid #dfe5ef;
+    border-radius: 0.85rem;
+    box-shadow: 0 0.75rem 2rem #17233a0b;
+}
+
+h1 {
+    margin: 0 0 1rem;
+    font-size: clamp(1.65rem, 5vw, 2.25rem);
+    line-height: 1.15;
+}
+
+p {
+    margin: 0 0 1.25rem;
+}
+
+a {
+    color: #243f9d;
+    text-underline-offset: 0.17em;
+}
+
+.account-form,
+.field {
+    display: grid;
+    gap: 1rem;
+}
+
+.field {
+    gap: 0.35rem;
+}
+
+label {
+    font-weight: 650;
+}
+
+input {
+    width: 100%;
+    padding: 0.65rem 0.75rem;
+    border: 1px solid #8794ab;
+    border-radius: 0.4rem;
+    color: inherit;
+    font: inherit;
+}
+
+small {
+    color: #48566e;
+}
+
+button,
+.button {
+    display: inline-block;
+    justify-self: start;
+    padding: 0.65rem 1rem;
+    background: #243f9d;
+    border: 0;
+    border-radius: 0.4rem;
+    color: #fff;
+    font: inherit;
+    font-weight: 650;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+button:hover,
+.button:hover {
+    background: #192e7d;
+}
+
+.text-button,
+.text-button:hover {
+    padding: 0;
+    background: transparent;
+    color: #243f9d;
+    font-weight: inherit;
+    text-decoration: underline;
+    text-underline-offset: 0.17em;
+}
+
+:focus-visible {
+    outline: 3px solid #3557ca;
+    outline-offset: 3px;
+}
+
+.notice {
+    padding: 0.75rem 1rem;
+    background: #e7f5ec;
+    border-radius: 0.4rem;
+    color: #185636;
+}
+
+.notice.error {
+    background: #fcebec;
+    color: #8d2430;
+}
+
+.form-footer {
+    margin: 1.25rem 0 0;
+}

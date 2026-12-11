@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Download Files</title>
+    <style>
+        body { font-family: sans-serif; max-width: 720px; margin: 2rem auto; padding: 0 1rem; }
+        .card { border: 1px solid #ccc; border-radius: 6px; padding: 1rem 1.25rem; margin-bottom: 1.25rem; }
+        .flash { padding: .6rem 1rem; border-radius: 4px; margin-bottom: 1rem; }
+        .flash.success { background: #e6f4ea; color: #1e6b34; }
+        .flash.error { background: #fdecea; color: #a12622; }
+        .hint { color: #666; font-size: .9rem; }
+        ul.files li { margin: .25rem 0; }
+    </style>
+</head>
+<body>
+
+    <p><a href="{{ url_for('index') }}">&larr; Home</a></p>
+    <h1>File Storage &amp; Download Portal</h1>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="flash {{ category }}">{{ message }}</div>
+        {% endfor %}
+    {% endwith %}
+
+    <div class="card">
+        <h3>Upload File</h3>
+        <form action="{{ url_for('upload') }}" method="POST" enctype="multipart/form-data">
+            <input type="file" name="file" required>
+            <button type="submit">Upload</button>
+        </form>
+        <p class="hint">Max {{ max_mb }} MB. Allowed types: {{ allowed | join(', ') }}</p>
+    </div>
+
+    <div class="card">
+        <h3>Download File</h3>
+        <form action="{{ url_for('download') }}" method="GET">
+            <label for="file">Filename:</label>
+            <input type="text" id="file" name="file" placeholder="e.g. report.pdf" required>
+            <button type="submit">Download</button>
+        </form>
+    </div>
+
+    <div class="card">
+        <h3>Stored Files</h3>
+        {% if files %}
+            <ul class="files">
+            {% for f in files %}
+                <li><a href="{{ url_for('download', file=f) }}">{{ f }}</a></li>
+            {% endfor %}
+            </ul>
+        {% else %}
+            <p class="hint">No files uploaded yet.</p>
+        {% endif %}
+    </div>
+
+</body>
+</html>

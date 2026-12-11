@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <main class="container">
+        <h1>Create Account</h1>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="flash-messages">
+                    {% for category, message in messages %}
+                        <p class="flash {{ category }}">{{ message }}</p>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <form action="{{ url_for('register') }}" method="POST" class="card">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <label for="username">Username</label>
+            <input type="text" name="username" id="username" minlength="3" required autocomplete="username">
+
+            <label for="email">Email</label>
+            <input type="email" name="email" id="email" required autocomplete="email">
+
+            <label for="password">Password (min 8 characters)</label>
+            <input type="password" name="password" id="password" minlength="8" required autocomplete="new-password">
+
+            <button type="submit" class="btn">Register</button>
+        </form>
+
+        <p class="hint">Already have an account? <a href="{{ url_for('login') }}">Log In</a></p>
+        <p class="hint"><a href="{{ url_for('index') }}">Back to Home</a></p>
+    </main>
+</body>
+</html>

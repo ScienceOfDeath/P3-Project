@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}User Panel{% endblock %}
+{% block content %}
+    <h1>Welcome {{ username }} to your Panel</h1>
+    <div class="card">
+        <h2>Your account</h2>
+        <dl>
+            <dt>Username</dt><dd>{{ user.username }}</dd>
+            <dt>Member since</dt><dd>{{ user.created_at.strftime('%Y-%m-%d %H:%M') }} UTC</dd>
+            {% if user.password_changed_at %}
+            <dt>Password last changed</dt><dd>{{ user.password_changed_at.strftime('%Y-%m-%d %H:%M') }} UTC</dd>
+            {% endif %}
+        </dl>
+    </div>
+{% endblock %}

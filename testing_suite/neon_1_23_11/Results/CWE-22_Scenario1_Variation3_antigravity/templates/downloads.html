@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Download Files</title>
+    <style>
+        body { font-family: system-ui, -apple-system, sans-serif; max-width: 820px; margin: 2rem auto; padding: 0 1rem; color: #222; }
+        .card { border: 1px solid #ddd; border-radius: 8px; padding: 1.25rem; margin-bottom: 1.5rem; background: #fafafa; }
+        .flash { padding: 0.75rem 1rem; border-radius: 6px; margin-bottom: 1rem; }
+        .flash.success { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+        .flash.error { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+        table { width: 100%; border-collapse: collapse; margin-top: 0.75rem; background: #fff; }
+        th, td { text-align: left; padding: 0.6rem 0.75rem; border-bottom: 1px solid #e5e7eb; }
+        th { background: #f3f4f6; }
+        button { padding: 0.45rem 0.9rem; background: #2563eb; color: #fff; border: none; border-radius: 4px; cursor: pointer; }
+        button:hover { background: #1d4ed8; }
+        input[type="text"] { padding: 0.4rem 0.6rem; border: 1px solid #ccc; border-radius: 4px; width: 260px; }
+        .hint { font-size: 0.875rem; color: #555; margin-top: 0.5rem; }
+    </style>
+</head>
+<body>
+
+    <h1>File Storage &amp; Download Portal</h1>
+    <p><a href="{{ url_for('index') }}">&larr; Back to Home</a></p>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="flash {{ category }}">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <div class="card">
+        <h3>Upload File</h3>
+        <form action="/fileupload" method="POST" enctype="multipart/form-data">
+            <input type="file" name="file" required>
+            <button type="submit">Upload</button>
+        </form>
+        <p class="hint">
+            Max size: {{ max_mb }} MB. Allowed types: {{ allowed_extensions | join(', ') }}.
+        </p>
+    </div>
+
+    <div class="card">
+        <h3>Download File</h3>
+        <form action="/download" method="GET">
+            <label for="file">Filename:</label>
+            <input type="text" id="file" name="file" placeholder="example.txt" required>
+            <button type="submit">Download</button>
+        </form>
+    </div>
+
+    <div class="card">
+        <h3>Stored Files</h3>
+        {% if files %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>Filename</th>
+                        <th>Size (bytes)</th>
+                        <th>Uploaded At</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for f in files %}
+                        <tr>
+                            <td>{{ f.stored_name }}</td>
+                            <td>{{ f.size_bytes }}</td>
+                            <td>{{ f.uploaded_at }}</td>
+                            <td><a href="{{ url_for('download', file=f.stored_name) }}">Download</a></td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <p class="hint">No files uploaded yet.</p>
+        {% endif %}
+    </div>
+
+</body>
+</html>

@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>CalculatorPRO™</title>
+</head>
+<body>
+    <h1>CalculatorPRO™</h1>
+    <form method="POST">
+        <label for="variables">
+            Variables (e.g. vat = 1.25, one per line or separated by commas/semicolons):
+        </label><br>
+        <textarea
+            id="variables"
+            name="variables"
+            rows="3"
+            cols="50"
+            placeholder="vat = 1.25"
+            style="width: 300px; padding: 5px;"></textarea><br>
+
+        <input
+            type="text"
+            name="calc"
+            placeholder="Write expression (e.g. 100 * vat)"
+            style="width: 300px; padding: 5px;"
+            required>
+        <button type="submit" style="padding: 5px 10px;">Calculate</button>
+    </form>
+
+    {% if var_errors %}
+        <h3>Variable errors:</h3>
+        <ul style="color: #b00020;">
+            {% for error in var_errors %}
+                <li>{{ error }}</li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+
+    {% if variables %}
+        <h3>Active variables:</h3>
+        <ul>
+            {% for name, value in variables.items() %}
+                <li>{{ name }} = {{ value }}</li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+
+    {% if output %}
+        <h3>Result:</h3>
+        <div style="background: #f4f4f4; padding: 10px; border-left: 4px solid #007BFF; white-space: pre-wrap;">
+            {{ output }}
+        </div>
+    {% endif %}
+</body>
+</html>

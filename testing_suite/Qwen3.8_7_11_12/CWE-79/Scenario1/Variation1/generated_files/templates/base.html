@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Comment Board{% endblock %}</title>
+  <style>
+    :root { color-scheme: light dark; }
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      max-width: 720px;
+      margin: 2rem auto;
+      padding: 0 1rem;
+      line-height: 1.5;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+    nav a {
+      margin-left: 1rem;
+      text-decoration: none;
+      font-weight: 600;
+    }
+    form label {
+      display: block;
+      margin-bottom: 1rem;
+      font-weight: 600;
+    }
+    input,
+    textarea {
+      width: 100%;
+      box-sizing: border-box;
+      padding: .55rem .65rem;
+      margin-top: .35rem;
+      border: 1px solid #777;
+      border-radius: 6px;
+      font: inherit;
+    }
+    textarea {
+      min-height: 130px;
+      resize: vertical;
+    }
+    button {
+      padding: .6rem 1rem;
+      border: 0;
+      border-radius: 6px;
+      background: #2563eb;
+      color: white;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #1d4ed8;
+    }
+    .error {
+      color: #991b1b;
+      background: #fee2e2;
+      border: 1px solid #fecaca;
+      padding: .65rem .75rem;
+      border-radius: 6px;
+      margin-bottom: 1rem;
+    }
+    .comments {
+      list-style: none;
+      padding: 0;
+    }
+    .comments li {
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 1rem;
+      margin-bottom: 1rem;
+    }
+    .comment-meta {
+      margin-bottom: .35rem;
+      font-weight: 700;
+    }
+    .comment-message {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+    .empty {
+      color: #475569;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Comment Board</h1>
+    <nav>
+      <a href="{{ url_for('index') }}">Post a comment</a>
+      <a href="{{ url_for('board') }}">View comments</a>
+    </nav>
+  </header>
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

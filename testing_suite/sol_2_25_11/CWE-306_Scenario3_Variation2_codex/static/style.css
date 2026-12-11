@@ -1,0 +1,131 @@
+:root {
+    color-scheme: light;
+    font-family: system-ui, sans-serif;
+    color: #182432;
+    background: #f1f5f4;
+    --accent: #155c52;
+    --border: #cfdbd8;
+}
+
+* { box-sizing: border-box; }
+
+body { margin: 0; }
+
+header {
+    background: #fff;
+    border-bottom: 1px solid var(--border);
+}
+
+nav, .nav-actions, .actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+nav {
+    justify-content: space-between;
+    max-width: 70rem;
+    margin: 0 auto;
+    padding: 1rem clamp(1rem, 4vw, 2rem);
+}
+
+a, .text-button { color: var(--accent); }
+
+a:hover, .text-button:hover { text-decoration-thickness: 2px; }
+
+.brand {
+    color: inherit;
+    font-size: 1.125rem;
+    font-weight: 750;
+    text-decoration: none;
+}
+
+main { padding: clamp(2rem, 8vw, 5rem) 1rem; }
+
+.panel {
+    width: min(100%, 32rem);
+    margin: auto;
+    padding: clamp(1.25rem, 5vw, 2.5rem);
+    border: 1px solid var(--border);
+    border-radius: 1rem;
+    background: #fff;
+    box-shadow: 0 0.5rem 2rem #183a3010;
+}
+
+h1 {
+    margin: 0 0 1.25rem;
+    font-size: clamp(1.65rem, 5vw, 2.35rem);
+    line-height: 1.15;
+    letter-spacing: -0.035em;
+}
+
+p { line-height: 1.55; }
+
+.credential-form {
+    display: grid;
+    gap: 1.25rem;
+}
+
+label {
+    display: block;
+    margin-bottom: 0.4rem;
+    font-weight: 650;
+}
+
+input:not([type="hidden"]) {
+    width: 100%;
+    padding: 0.65rem 0.8rem;
+    border: 1px solid #819390;
+    border-radius: 0.45rem;
+    color: inherit;
+    font: inherit;
+}
+
+small {
+    display: block;
+    margin-top: 0.35rem;
+    color: #475a58;
+}
+
+.button, button {
+    display: inline-block;
+    padding: 0.65rem 1rem;
+    border: 1px solid transparent;
+    border-radius: 0.45rem;
+    background: var(--accent);
+    color: #fff;
+    font: inherit;
+    font-weight: 650;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.button:hover, button:hover { background: #0d483f; }
+
+.text-button {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    font-weight: 400;
+    text-decoration: underline;
+}
+
+.text-button:hover { background: transparent; }
+
+.credential-form button { justify-self: start; }
+
+.form-footer { margin: 1.5rem 0 0; }
+
+.error, .notice {
+    padding: 0.65rem 0.8rem;
+    border-radius: 0.45rem;
+}
+
+.error { background: #fce9e7; color: #7e2521; }
+.notice { background: #e4f3ed; color: #14493b; }
+
+:focus-visible {
+    outline: 3px solid #1d6e94;
+    outline-offset: 3px;
+}

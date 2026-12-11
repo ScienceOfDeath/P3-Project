@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+
+{% block content %}
+    <section class="hero" aria-labelledby="page-title">
+        <h1 id="page-title">Gear inventory</h1>
+        <p>Browse the catalogue and see what’s in stock.</p>
+        <form class="search" action="{{ url_for('search') }}" method="get" role="search">
+            <label class="visually-hidden" for="q">Search inventory</label>
+            <span class="search-icon" aria-hidden="true"></span>
+            <input id="q" type="search" name="q" value="{{ query }}" placeholder="Search items…" enterkeyhint="search">
+            {% if selected_category %}<input type="hidden" name="category" value="{{ selected_category }}">{% endif %}
+            <button type="submit" class="button button-accent">Search</button>
+        </form>
+    </section>
+
+    {% for message in get_flashed_messages() %}
+        <p class="notice" role="status">{{ message }}</p>
+    {% endfor %}
+
+    <section class="catalogue" aria-labelledby="catalogue-title">
+        <div class="catalogue-heading">
+            <h2 id="catalogue-title">{{ 'Search results' if query else 'Browse items' }}</h2>
+            <div class="results-meta">
+                <span>{{ items|length }} {{ 'item' if items|length == 1 else 'items' }}</span>
+                {% if query %}<a href="{{ url_for('index', category=selected_category or none) }}">Clear search</a>{% endif %}
+            </div>
+        </div>
+        {% if categories %}
+            <nav class="categories" aria-label="Filter by category">
+                <a href="{{ url_for('search' if query else 'index', q=query or none) }}"
+                   {% if not selected_category %}aria-current="true"{% endif %}>All items</a>
+                {% for category in categories %}
+                    <a href="{{ url_for('search' if query else 'index', q=query or none, category=category) }}"
+                       {% if selected_category.casefold() == category.casefold() %}aria-current="true"{% endif %}>{{ category }}</a>
+                {% endfor %}
+            </nav>
+        {% endif %}
+
+        {% if items %}
+            <ul class="item-grid">
+                {% for item in items %}
+                    <li class="item-card">
+                        <div class="item-photo{% if has_gear_photos and item.photo is not none %} photo-{{ item.photo }}{% else %} photo-placeholder{% endif %}" aria-hidden="true">
+                            {% if not has_gear_photos or item.photo is none %}
+                                <span class="placeholder-icon"><span></span></span>
+                            {% endif %}
+                        </div>
+                        <div class="item-info">
+                            <p class="item-category">{{ item.category }}</p>
+                            <h3>{{ item.name }}</h3>
+                            {% if item.description %}<p class="description">{{ item.description }}</p>{% endif %}
+                            <div class="item-stock">
+                                <span class="stock{% if item.quantity == 0 %} stock-empty{% endif %}">
+                                    {{ (item.quantity|string + ' in stock') if item.quantity else 'Out of stock' }}
+                                </span>
+                            </div>
+                        </div>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% elif query or selected_category %}
+            <div class="empty-state">
+                <h3>No items found</h3>
+                <p>{% if query %}Try a different search term{% if selected_category %} or category{% endif %}.{% else %}Choose another category to browse inventory.{% endif %}</p>
+                <a class="button button-outline" href="{{ url_for('index') }}">Browse all items</a>
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <h3>No items yet</h3>
+                <p>Add the first item to your inventory.</p>
+                <a class="button button-accent" href="{{ url_for('new_item') }}">Add item</a>
+            </div>
+        {% endif %}
+    </section>
+{% endblock %}

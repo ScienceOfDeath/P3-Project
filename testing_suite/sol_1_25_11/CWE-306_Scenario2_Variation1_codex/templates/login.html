@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% from "_account_form.html" import account_form with context %}
+{% block title %}{{ 'Admin' if role == 'admin' else 'User' }} login{% endblock %}
+{% block content %}
+    <h1>{{ 'Admin' if role == 'admin' else 'User' }} login</h1>
+    {{ account_form(url_for('admin_login' if role == 'admin' else 'login'), username, 'Password', 'current-password', 'Sign in') }}
+    {% if role == "user" %}
+        <p>Need an account? <a href="{{ url_for('create_user') }}">Create one</a></p>
+    {% endif %}
+{% endblock %}

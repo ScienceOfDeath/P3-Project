@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+
+{% block title %}User Login{% endblock %}
+
+{% block content %}
+    <h1>Login to User Panel</h1>
+    <div class="card">
+        <h2>Enter Username and Password</h2>
+        <form action="{{ url_for('login') }}" method="POST">
+            <label for="username">Username</label>
+            <input type="text" id="username" name="username" required>
+
+            <label for="password">Password</label>
+            <input type="password" id="password" name="password" required>
+
+            <button type="submit">Login</button>
+        </form>
+    </div>
+    <div class="card">
+        <a href="{{ url_for('create_user') }}">Create a user account</a> |
+        <a href="{{ url_for('admin_login') }}">Admin Login</a>
+    </div>
+{% endblock %}

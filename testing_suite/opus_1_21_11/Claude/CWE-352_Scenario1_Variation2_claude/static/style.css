@@ -1,0 +1,8 @@
+body { font-family: sans-serif; max-width: 40rem; margin: 2rem auto; padding: 0 1rem; }
+nav { display: flex; gap: 1rem; align-items: center; margin-bottom: 1rem; }
+form { display: flex; flex-direction: column; gap: 0.4rem; max-width: 22rem; }
+form.inline { display: inline; }
+button { align-self: flex-start; margin-top: 0.4rem; }
+.flash { padding: 0.5rem 0.75rem; border-radius: 4px; }
+.flash.success { background: #e6f4ea; color: #1e4620; }
+.flash.error { background: #fdecea; color: #611a15; }

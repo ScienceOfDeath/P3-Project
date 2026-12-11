@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Comments{% endblock %}
+{% block content %}
+  <div class="board-heading">
+    <div>
+      <h1>Comments</h1>
+      <p class="intro">{{ comments|length }} {{ 'comment' if comments|length == 1 else 'comments' }}{% if comments %} · Newest first{% endif %}</p>
+    </div>
+    {% if comments %}<a class="button" href="{{ url_for('index') }}">Write a comment</a>{% endif %}
+  </div>
+  {% if comments %}
+    <ul id="comments" class="comments">
+      {% for comment in comments %}
+        <li class="panel comment">
+          <span class="initial" aria-hidden="true">{{ comment.name[:1]|upper }}</span>
+          <div class="comment-content">
+            <h2>{{ comment.name }}</h2>
+            <p>{{ comment.message }}</p>
+          </div>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <section id="comments" class="panel empty">
+      <h2>No comments yet</h2>
+      <a href="{{ url_for('index') }}">Write the first comment</a>
+    </section>
+  {% endif %}
+{% endblock %}

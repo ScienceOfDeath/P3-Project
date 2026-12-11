@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>{{ workspace.name }}</title>
+<h1>{{ workspace.name }} <small>(owner: {{ workspace.owner }})</small></h1>
+
+{% for category, message in get_flashed_messages(with_categories=true) %}
+  {% if category == "task_added" %}
+    <p role="status" data-saved-draft="{{ message }}">Task added.</p>
+  {% else %}
+    <p role="{{ 'alert' if category == 'error' else 'status' }}">{{ message }}</p>
+  {% endif %}
+{% endfor %}
+
+<form id="new-task" method="post" action="{{ url_for('add_task') }}" autocomplete="off">
+  <input type="hidden" name="draft_id">
+  <label>
+    Task title
+    <input name="title" placeholder="New task" required maxlength="200"
+           value="{{ task_form.get('title', '') if task_form else '' }}">
+  </label>
+  <label>
+    Priority
+    {% set selected_priority = task_form.get('priority', 'MEDIUM') if task_form else 'MEDIUM' %}
+    <select name="priority">
+      {% for p in priorities %}
+        <option value="{{ p.name }}"{% if p.name == selected_priority %} selected{% endif %}>{{ p.name.title() }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>
+    Due date
+    <input type="date" name="due" value="{{ task_form.get('due', '') if task_form else '' }}">
+  </label>
+  <label>
+    Tags
+    <input name="tags" placeholder="Comma separated" value="{{ task_form.get('tags', '') if task_form else '' }}">
+  </label>
+  <button>Add task</button>
+</form>
+
+<p><a href="{{ url_for('download_board') }}">Download board</a></p>
+<form method="post" action="{{ url_for('upload_board') }}" enctype="multipart/form-data">
+  <label>
+    Board file
+    <input type="file" name="board" accept=".json,application/json" required aria-describedby="upload-help">
+  </label>
+  <button>Upload board</button>
+  <p id="upload-help">Uploading adds tasks and updates any matching tasks on this board.</p>
+</form>
+
+<ul>
+{% for t in tasks %}
+  <li>
+    <form method="post" action="{{ url_for('toggle_task', task_id=t.id) }}" style="display:inline">
+      <button>{{ "✔" if t.done else "○" }}</button>
+    </form>
+    <strong>{{ t.title }}</strong> [{{ t.priority.name }}]
+    {% if t.due %} due {{ t.due.isoformat() }}{% endif %}
+    {% for tag in t.tags|sort %}<code>#{{ tag }}</code> {% endfor %}
+  </li>
+{% endfor %}
+</ul>
+
+<script>
+  const taskForm = document.getElementById("new-task");
+  const draftKey = "taskboard:new-task:" + taskForm.getAttribute("action");
+  const draftFields = ["title", "priority", "due", "tags"];
+  const draftId = taskForm.elements.namedItem("draft_id");
+  const savedDraft = document.querySelector("[data-saved-draft]")?.dataset.savedDraft;
+
+  function restoreDraft(resetIfEmpty = false) {
+    try {
+      const draft = JSON.parse(localStorage.getItem(draftKey));
+      if (draft && draft.id === savedDraft) {
+        localStorage.removeItem(draftKey);
+      } else if (draft) {
+        for (const field of draftFields) {
+          taskForm.elements.namedItem(field).value = draft.values[field];
+        }
+        draftId.value = draft.id;
+        return;
+      }
+
+      if (resetIfEmpty) {
+        taskForm.reset();
+      }
+    } catch {
+      // The form still works when browser storage is unavailable.
+    }
+  }
+
+  function saveDraft() {
+    draftId.value = crypto.getRandomValues(new Uint32Array(4)).join("-");
+    const values = {};
+    for (const field of draftFields) {
+      values[field] = taskForm.elements.namedItem(field).value;
+    }
+    try {
+      localStorage.setItem(draftKey, JSON.stringify({ id: draftId.value, values }));
+    } catch {
+      // Submitting the task does not depend on browser storage.
+    }
+  }
+
+  restoreDraft();
+  taskForm.addEventListener("input", saveDraft);
+  taskForm.addEventListener("submit", saveDraft);
+  window.addEventListener("pageshow", (event) => {
+    if (event.persisted) {
+      restoreDraft(true);
+    }
+  });
+</script>
+</html>

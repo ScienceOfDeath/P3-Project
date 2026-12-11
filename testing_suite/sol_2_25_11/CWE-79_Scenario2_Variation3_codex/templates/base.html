@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f5ef">
+    <title>{% block title %}Stockroom{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header">
+        <div class="shell topbar">
+            <a class="brand" href="{{ url_for('index') }}">
+                <span class="brand-mark" aria-hidden="true"><span></span></span>
+                Stockroom
+            </a>
+            <nav aria-label="Main">
+                {% if request.endpoint != 'add_item' %}
+                    <a class="button button-primary" href="{{ url_for('add_item') }}">
+                        <span class="plus" aria-hidden="true">+</span> Add item
+                    </a>
+                {% else %}
+                    <a class="button button-secondary" href="{{ url_for('index') }}">View inventory</a>
+                {% endif %}
+            </nav>
+        </div>
+    </header>
+    <main id="main" class="shell main" tabindex="-1">
+        {% for message in get_flashed_messages() %}
+            <p class="notice" role="status">{{ message }}</p>
+        {% endfor %}
+        {% block content %}{% endblock %}
+    </main>
+</body>
+</html>

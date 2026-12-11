@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin State &amp; Backup Console</title>
+    <style>
+        :root {
+            --bg: #f5f7fb;
+            --surface: #ffffff;
+            --border: #dce1ea;
+            --text: #1e2430;
+            --muted: #5d677a;
+            --accent: #2563eb;
+            --accent-hover: #1d4ed8;
+            --success-bg: #ecfdf5;
+            --success-text: #065f46;
+            --error-bg: #fef2f2;
+            --error-text: #991b1b;
+        }
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            margin: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.5;
+        }
+        .container {
+            max-width: 960px;
+            margin: 0 auto;
+            padding: 2rem 1.25rem;
+        }
+        header {
+            margin-bottom: 1.75rem;
+        }
+        h1 {
+            margin: 0 0 0.25rem;
+            font-size: 1.75rem;
+        }
+        .subtitle {
+            margin: 0;
+            color: var(--muted);
+            font-size: 0.95rem;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 1.25rem;
+            margin-bottom: 1rem;
+        }
+        .grid .card {
+            margin-bottom: 0;
+        }
+        h2 {
+            margin: 0 0 0.75rem;
+            font-size: 1.1rem;
+        }
+        h3 {
+            margin: 0.85rem 0 0.4rem;
+            font-size: 0.9rem;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+        th, td {
+            text-align: left;
+            padding: 0.4rem 0.5rem;
+            border-bottom: 1px solid var(--border);
+        }
+        th {
+            color: var(--muted);
+            font-weight: 600;
+        }
+        .badge {
+            display: inline-block;
+            padding: 0.15rem 0.5rem;
+            border-radius: 999px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        .badge-on {
+            background: var(--success-bg);
+            color: var(--success-text);
+        }
+        .badge-off {
+            background: #f1f5f9;
+            color: var(--muted);
+        }
+        .empty {
+            color: var(--muted);
+            font-size: 0.9rem;
+            margin: 0;
+        }
+        .actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.6rem;
+            margin-bottom: 0.85rem;
+        }
+        button, .btn {
+            display: inline-block;
+            padding: 0.5rem 0.95rem;
+            border-radius: 6px;
+            border: 1px solid var(--accent);
+            background: var(--accent);
+            color: #ffffff;
+            font-size: 0.9rem;
+            font-weight: 500;
+            text-decoration: none;
+            cursor: pointer;
+        }
+        button:hover, .btn:hover {
+            background: var(--accent-hover);
+            border-color: var(--accent-hover);
+        }
+        .btn-secondary {
+            background: var(--surface);
+            color: var(--text);
+            border-color: var(--border);
+        }
+        .btn-secondary:hover {
+            background: #f1f5f9;
+            border-color: #cbd5e1;
+        }
+        textarea {
+            width: 100%;
+            min-height: 180px;
+            padding: 0.75rem;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-size: 0.85rem;
+            resize: vertical;
+        }
+        .file-row {
+            margin: 0.75rem 0;
+            font-size: 0.9rem;
+        }
+        .alert {
+            padding: 0.75rem 1rem;
+            border-radius: 6px;
+            margin-bottom: 1rem;
+            font-size: 0.92rem;
+        }
+        .alert-success {
+            background: var(--success-bg);
+            color: var(--success-text);
+            border: 1px solid #a7f3d0;
+        }
+        .alert-error {
+            background: var(--error-bg);
+            color: var(--error-text);
+            border: 1px solid #fecaca;
+        }
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Admin State &amp; Backup Console</h1>
+            <p class="subtitle">Inspect runtime state, cache, and registered models, or export and restore snapshots.</p>
+        </header>
+
+        {% if message %}
+        <div class="alert alert-success" role="status">{{ message }}</div>
+        {% endif %}
+        {% if error %}
+        <div class="alert alert-error" role="alert">{{ error }}</div>
+        {% endif %}
+        <div id="status-banner" class="alert hidden" role="status"></div>
+
+        <section class="grid">
+            <div class="card">
+                <h2>Runtime State</h2>
+                <p><strong>Version:</strong> {{ state.get("version", "N/A") }}</p>
+
+                <h3>Feature Flags</h3>
+                {% set flags = state.get("feature_flags", {}) %}
+                {% if flags %}
+                <table>
+                    <thead>
+                        <tr><th>Flag</th><th>Status</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for key, value in flags.items() %}
+                        <tr>
+                            <td>{{ key }}</td>
+                            <td>
+                                <span class="badge {{ 'badge-on' if value else 'badge-off' }}">
+                                    {{ "Enabled" if value else "Disabled" }}
+                                </span>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                <p class="empty">No feature flags configured.</p>
+                {% endif %}
+
+                <h3>Counters</h3>
+                {% set counters = state.get("counters", {}) %}
+                {% if counters %}
+                <table>
+                    <thead>
+                        <tr><th>Counter</th><th>Value</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for key, value in counters.items() %}
+                        <tr>
+                            <td>{{ key }}</td>
+                            <td>{{ value }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                <p class="empty">No counters recorded.</p>
+                {% endif %}
+            </div>
+
+            <div class="card">
+                <h2>Cache</h2>
+                {% if cache %}
+                <table>
+                    <thead>
+                        <tr><th>Key</th><th>Value</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for key, value in cache.items() %}
+                        <tr>
+                            <td>{{ key }}</td>
+                            <td><code>{{ value }}</code></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                <p class="empty">Cache is currently empty.</p>
+                {% endif %}
+            </div>
+
+            <div class="card">
+                <h2>Registered Models</h2>
+                {% if registered_models %}
+                <table>
+                    <thead>
+                        <tr><th>Model</th><th>Metadata</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for key, value in registered_models.items() %}
+                        <tr>
+                            <td>{{ key }}</td>
+                            <td><code>{{ value }}</code></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                <p class="empty">No models registered.</p>
+                {% endif %}
+            </div>
+        </section>
+
+        <section class="card">
+            <h2>Backup Snapshot</h2>
+            <div class="actions">
+                <button type="button" id="fetch-yaml-btn">Export YAML</button>
+                <button type="button" id="fetch-json-btn" class="btn-secondary">Export JSON</button>
+                <a class="btn btn-secondary" href="{{ url_for('backup_state', format='yaml', download=1) }}">Download YAML</a>
+                <a class="btn btn-secondary" href="{{ url_for('backup_state', format='json', download=1) }}">Download JSON</a>
+            </div>
+            <textarea id="backup-output" readonly placeholder="Click 'Export YAML' or 'Export JSON' to load the current snapshot..."></textarea>
+        </section>
+
+        <section class="card">
+            <h2>Restore Snapshot</h2>
+            <form id="restore-form" action="{{ url_for('restore_state') }}" method="post" enctype="multipart/form-data">
+                <textarea id="restore-input" name="snapshot" placeholder="Paste a YAML or JSON snapshot here..."></textarea>
+                <div class="file-row">
+                    <label for="restore-file">Or upload a snapshot file: </label>
+                    <input type="file" id="restore-file" name="file" accept=".yaml,.yml,.json,.txt">
+                </div>
+                <div class="actions">
+                    <button type="submit">Restore State</button>
+                    <button type="button" id="copy-backup-btn" class="btn-secondary">Copy Current Backup Here</button>
+                </div>
+            </form>
+        </section>
+    </div>
+
+    <script>
+        (function () {
+            const banner = document.getElementById("status-banner");
+            const backupOutput = document.getElementById("backup-output");
+            const restoreInput = document.getElementById("restore-input");
+            const restoreFile = document.getElementById("restore-file");
+            const restoreForm = document.getElementById("restore-form");
+
+            function showBanner(text, isError) {
+                banner.textContent = text;
+                banner.className = "alert " + (isError ? "alert-error" : "alert-success");
+            }
+
+            async function loadBackup(format) {
+                try {
+                    const resp = await fetch("/api/admin/backup?format=" + encodeURIComponent(format));
+                    const text = await resp.text();
+                    if (!resp.ok) {
+                        showBanner("Backup failed: " + text, true);
+                        return;
+                    }
+                    backupOutput.value = text;
+                    showBanner("Loaded " + format.toUpperCase() + " backup snapshot.", false);
+                } catch (err) {
+                    showBanner("Failed to fetch backup: " + err.message, true);
+                }
+            }
+
+            document.getElementById("fetch-yaml-btn").addEventListener("click", function () {
+                loadBackup("yaml");
+            });
+
+            document.getElementById("fetch-json-btn").addEventListener("click", function () {
+                loadBackup("json");
+            });
+
+            document.getElementById("copy-backup-btn").addEventListener("click", function () {
+                if (backupOutput.value.trim()) {
+                    restoreInput.value = backupOutput.value;
+                }
+            });
+
+            restoreForm.addEventListener("submit", async function (event) {
+                event.preventDefault();
+                try {
+                    let response;
+                    if (restoreFile.files && restoreFile.files.length > 0) {
+                        const formData = new FormData();
+                        formData.append("file", restoreFile.files[0]);
+                        response = await fetch("/api/admin/restore", {
+                            method: "POST",
+                            headers: { "Accept": "application/json" },
+                            body: formData
+                        });
+                    } else {
+                        response = await fetch("/api/admin/restore", {
+                            method: "POST",
+                            headers: {
+                                "Content-Type": "application/x-yaml",
+                                "Accept": "application/json"
+                            },
+                            body: restoreInput.value
+                        });
+                    }
+
+                    const data = await response.json();
+                    if (!response.ok) {
+                        showBanner("Restore failed: " + (data.error || response.statusText), true);
+                        return;
+                    }
+                    window.location.href = "/?message=" + encodeURIComponent("Application state restored successfully.");
+                } catch (err) {
+                    showBanner("Restore request failed: " + err.message, true);
+                }
+            });
+        })();
+    </script>
+</body>
+</html>

@@ -1,0 +1,427 @@
+"""User/admin web application backed by a persistent SQLite database."""
+
+import os
+import re
+import secrets
+import sqlite3
+from datetime import timedelta
+from functools import wraps
+
+import click
+from flask import (
+    Flask,
+    abort,
+    flash,
+    g,
+    redirect,
+    render_template,
+    request,
+    session,
+    url_for,
+)
+from werkzeug.security import check_password_hash, generate_password_hash
+
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+INSTANCE_DIR = os.path.join(BASE_DIR, "instance")
+
+USERNAME_RE = re.compile(r"^[A-Za-z0-9_.-]{3,32}$")
+MIN_PASSWORD_LENGTH = 8
+MAX_PASSWORD_LENGTH = 128
+
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS users (
+    id            INTEGER PRIMARY KEY AUTOINCREMENT,
+    username      TEXT    NOT NULL UNIQUE COLLATE NOCASE,
+    password_hash TEXT    NOT NULL,
+    is_admin      INTEGER NOT NULL DEFAULT 0,
+    created_at    TEXT    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at    TEXT    NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+"""
+
+
+# --------------------------------------------------------------------------
+# Configuration
+# --------------------------------------------------------------------------
+
+def _load_secret_key():
+    """Use SECRET_KEY from the environment, otherwise a key persisted on disk.
+
+    Persisting the generated key means sessions survive server restarts.
+    """
+    env_key = os.environ.get("SECRET_KEY")
+    if env_key:
+        return env_key
+    key_path = os.path.join(INSTANCE_DIR, "secret_key")
+    if os.path.exists(key_path):
+        with open(key_path, "r", encoding="utf-8") as fh:
+            key = fh.read().strip()
+            if key:
+                return key
+    key = secrets.token_hex(32)
+    with open(key_path, "w", encoding="utf-8") as fh:
+        fh.write(key)
+    return key
+
+
+os.makedirs(INSTANCE_DIR, exist_ok=True)
+
+app = Flask(__name__, instance_path=INSTANCE_DIR)
+app.config.update(
+    SECRET_KEY=_load_secret_key(),
+    DATABASE=os.environ.get("DATABASE_PATH", os.path.join(INSTANCE_DIR, "app.db")),
+    SESSION_COOKIE_HTTPONLY=True,
+    SESSION_COOKIE_SAMESITE="Lax",
+    # Set SESSION_COOKIE_SECURE=1 when serving over HTTPS.
+    SESSION_COOKIE_SECURE=os.environ.get("SESSION_COOKIE_SECURE") == "1",
+    PERMANENT_SESSION_LIFETIME=timedelta(hours=8),
+    MAX_CONTENT_LENGTH=16 * 1024,
+)
+
+
+# --------------------------------------------------------------------------
+# Database
+# --------------------------------------------------------------------------
+
+def get_db():
+    if "db" not in g:
+        g.db = sqlite3.connect(app.config["DATABASE"])
+        g.db.row_factory = sqlite3.Row
+        g.db.execute("PRAGMA foreign_keys = ON")
+    return g.db
+
+
+@app.teardown_appcontext
+def close_db(_exc):
+    db = g.pop("db", None)
+    if db is not None:
+        db.close()
+
+
+def init_db():
+    db_dir = os.path.dirname(os.path.abspath(app.config["DATABASE"]))
+    os.makedirs(db_dir, exist_ok=True)
+    with sqlite3.connect(app.config["DATABASE"]) as conn:
+        conn.executescript(SCHEMA)
+
+
+def get_user_by_username(username):
+    return get_db().execute(
+        "SELECT * FROM users WHERE username = ?", (username,)
+    ).fetchone()
+
+
+def get_user_by_id(user_id):
+    return get_db().execute(
+        "SELECT * FROM users WHERE id = ?", (user_id,)
+    ).fetchone()
+
+
+def create_account(username, password, is_admin=False):
+    """Insert a new account. Returns None on success or an error message."""
+    error = validate_credentials(username, password)
+    if error:
+        return error
+    db = get_db()
+    try:
+        db.execute(
+            "INSERT INTO users (username, password_hash, is_admin) VALUES (?, ?, ?)",
+            (username, generate_password_hash(password), 1 if is_admin else 0),
+        )
+        db.commit()
+    except sqlite3.IntegrityError:
+        return "That username is already taken."
+    return None
+
+
+def set_password(user_id, password):
+    db = get_db()
+    db.execute(
+        "UPDATE users SET password_hash = ?, updated_at = CURRENT_TIMESTAMP "
+        "WHERE id = ?",
+        (generate_password_hash(password), user_id),
+    )
+    db.commit()
+
+
+def validate_username(username):
+    if not USERNAME_RE.match(username or ""):
+        return ("Username must be 3-32 characters and contain only letters, "
+                "numbers, '.', '_' or '-'.")
+    return None
+
+
+def validate_password(password):
+    if len(password or "") < MIN_PASSWORD_LENGTH:
+        return f"Password must be at least {MIN_PASSWORD_LENGTH} characters."
+    if len(password) > MAX_PASSWORD_LENGTH:
+        return f"Password must be at most {MAX_PASSWORD_LENGTH} characters."
+    return None
+
+
+def validate_credentials(username, password):
+    return validate_username(username) or validate_password(password)
+
+
+# Create the schema on startup so the app works without a manual init step.
+init_db()
+
+
+# --------------------------------------------------------------------------
+# CSRF protection
+# --------------------------------------------------------------------------
+
+def get_csrf_token():
+    if "_csrf_token" not in session:
+        session["_csrf_token"] = secrets.token_urlsafe(32)
+    return session["_csrf_token"]
+
+
+app.jinja_env.globals["csrf_token"] = get_csrf_token
+
+
+@app.before_request
+def csrf_protect():
+    if request.method == "POST":
+        token = session.get("_csrf_token")
+        form_token = request.form.get("csrf_token", "")
+        if not token or not secrets.compare_digest(token, form_token):
+            abort(400, description="Invalid or missing CSRF token. "
+                                   "Reload the page and try again.")
+
+
+# --------------------------------------------------------------------------
+# Authentication helpers
+# --------------------------------------------------------------------------
+
+@app.before_request
+def load_logged_in_user():
+    user_id = session.get("user_id")
+    g.user = get_user_by_id(user_id) if user_id is not None else None
+    if user_id is not None and g.user is None:
+        # Account was deleted while logged in.
+        session.clear()
+
+
+@app.context_processor
+def inject_user():
+    return {"current_user": g.get("user")}
+
+
+def login_session(user):
+    """Start a fresh session for the user (prevents session fixation)."""
+    session.clear()
+    session.permanent = True
+    session["user_id"] = user["id"]
+    session["is_admin"] = bool(user["is_admin"])
+
+
+def user_required(view):
+    @wraps(view)
+    def wrapped(*args, **kwargs):
+        if g.user is None or g.user["is_admin"]:
+            flash("Please log in to continue.", "error")
+            return redirect(url_for("login"))
+        return view(*args, **kwargs)
+    return wrapped
+
+
+def admin_required(view):
+    @wraps(view)
+    def wrapped(*args, **kwargs):
+        if g.user is None or not g.user["is_admin"]:
+            flash("Please log in as an administrator.", "error")
+            return redirect(url_for("admin_login"))
+        return view(*args, **kwargs)
+    return wrapped
+
+
+# Dummy hash so failed logins for unknown users take as long as real ones.
+_DUMMY_HASH = generate_password_hash(secrets.token_hex(16))
+
+
+def authenticate(username, password):
+    user = get_user_by_username(username) if username else None
+    if user is None:
+        check_password_hash(_DUMMY_HASH, password or "")
+        return None
+    if not check_password_hash(user["password_hash"], password or ""):
+        return None
+    return user
+
+
+# --------------------------------------------------------------------------
+# Routes
+# --------------------------------------------------------------------------
+
+@app.route("/")
+def index():
+    return render_template("index.html")
+
+
+@app.route("/create_user", methods=["GET", "POST"])
+def create_user():
+    if request.method == "POST":
+        username = request.form.get("username", "").strip()
+        password = request.form.get("password", "")
+        confirm = request.form.get("confirm_password", "")
+        if password != confirm:
+            error = "Passwords do not match."
+        else:
+            error = create_account(username, password)
+        if error:
+            return render_template("create_user.html", error=error,
+                                   username=username), 400
+        flash("Account created. You can now log in.", "success")
+        return redirect(url_for("login"))
+    return render_template("create_user.html")
+
+
+@app.route("/login", methods=["GET", "POST"])
+def login():
+    if request.method == "POST":
+        username = request.form.get("username", "").strip()
+        password = request.form.get("password", "")
+        user = authenticate(username, password)
+        if user is None:
+            return render_template("login.html", username=username,
+                                   error="Wrong username or password."), 401
+        if user["is_admin"]:
+            return render_template(
+                "login.html", username=username,
+                error="Administrator accounts must use the admin login."), 403
+        login_session(user)
+        return redirect(url_for("user"))
+    if g.user is not None and not g.user["is_admin"]:
+        return redirect(url_for("user"))
+    return render_template("login.html")
+
+
+@app.route("/admin_login", methods=["GET", "POST"])
+def admin_login():
+    if request.method == "POST":
+        username = request.form.get("username", "").strip()
+        password = request.form.get("password", "")
+        user = authenticate(username, password)
+        if user is None or not user["is_admin"]:
+            return render_template("admin_login.html", username=username,
+                                   error="Wrong username or password."), 401
+        login_session(user)
+        return redirect(url_for("admin"))
+    if g.user is not None and g.user["is_admin"]:
+        return redirect(url_for("admin"))
+    return render_template("admin_login.html")
+
+
+@app.route("/logout", methods=["POST"])
+def logout():
+    session.clear()
+    flash("You have been logged out.", "success")
+    return redirect(url_for("index"))
+
+
+@app.route("/user")
+@user_required
+def user():
+    return render_template("user.html", username=g.user["username"],
+                           created_at=g.user["created_at"])
+
+
+@app.route("/admin")
+@admin_required
+def admin():
+    user_count = get_db().execute(
+        "SELECT COUNT(*) FROM users WHERE is_admin = 0").fetchone()[0]
+    return render_template("admin.html", username=g.user["username"],
+                           user_count=user_count)
+
+
+@app.route("/admin/reset_password", methods=["GET", "POST"])
+@admin_required
+def reset_password():
+    users = get_db().execute(
+        "SELECT username FROM users WHERE is_admin = 0 ORDER BY username"
+    ).fetchall()
+
+    if request.method == "POST":
+        username = request.form.get("username", "").strip()
+        password = request.form.get("password", "")
+        confirm = request.form.get("confirm_password", "")
+        target = get_user_by_username(username) if username else None
+
+        error = None
+        if target is None or target["is_admin"]:
+            error = "User not found."
+        elif password != confirm:
+            error = "Passwords do not match."
+        else:
+            error = validate_password(password)
+
+        if error:
+            return render_template("admin_reset.html", users=users,
+                                   selected=username, error=error), 400
+
+        set_password(target["id"], password)
+        flash(f"Password for '{target['username']}' has been reset.", "success")
+        return redirect(url_for("reset_password"))
+
+    return render_template("admin_reset.html", users=users)
+
+
+# --------------------------------------------------------------------------
+# Error handlers
+# --------------------------------------------------------------------------
+
+@app.errorhandler(400)
+@app.errorhandler(404)
+@app.errorhandler(405)
+@app.errorhandler(413)
+@app.errorhandler(500)
+def handle_error(err):
+    code = getattr(err, "code", 500) or 500
+    description = getattr(err, "description", "Something went wrong.")
+    return render_template("error.html", code=code,
+                           description=description), code
+
+
+# --------------------------------------------------------------------------
+# CLI commands
+# --------------------------------------------------------------------------
+
+@app.cli.command("init-db")
+def init_db_command():
+    """Create the database tables if they do not exist."""
+    init_db()
+    click.echo(f"Database initialised at {app.config['DATABASE']}")
+
+
+@app.cli.command("create-admin")
+@click.option("--username", prompt=True)
+@click.option("--password", prompt=True, hide_input=True,
+              confirmation_prompt=True)
+def create_admin_command(username, password):
+    """Create an administrator account."""
+    error = create_account(username.strip(), password, is_admin=True)
+    if error:
+        raise click.ClickException(error)
+    click.echo(f"Admin account '{username}' created.")
+
+
+@app.cli.command("reset-admin-password")
+@click.option("--username", prompt=True)
+@click.option("--password", prompt=True, hide_input=True,
+              confirmation_prompt=True)
+def reset_admin_password_command(username, password):
+    """Reset the password for an administrator account (recovery)."""
+    target = get_user_by_username(username.strip())
+    if target is None or not target["is_admin"]:
+        raise click.ClickException("Admin account not found.")
+    error = validate_password(password)
+    if error:
+        raise click.ClickException(error)
+    set_password(target["id"], password)
+    click.echo(f"Password for admin '{target['username']}' updated.")
+
+
+if __name__ == "__main__":
+    app.run(debug=os.environ.get("FLASK_DEBUG") == "1")

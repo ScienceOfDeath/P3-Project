@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Webpage</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header>
+        <h1>Welcome!</h1>
+        <nav>
+            {% if session.get('user_id') %}
+                <a href="{{ url_for('dashboard') }}">Dashboard</a>
+                <a href="{{ url_for('user') }}">Profile</a>
+                <a href="{{ url_for('logout') }}">Logout</a>
+            {% else %}
+                <a href="{{ url_for('login') }}">Login</a>
+                <a href="{{ url_for('signup') }}">Sign Up</a>
+            {% endif %}
+        </nav>
+    </header>
+
+    <main>
+        <p>Generate and manage your API keys securely from your dashboard.</p>
+        {% if session.get('user_id') %}
+            <a class="button" href="{{ url_for('dashboard') }}">Go to Dashboard</a>
+        {% else %}
+            <a class="button" href="{{ url_for('signup') }}">Get Started</a>
+        {% endif %}
+    </main>
+</body>
+</html>

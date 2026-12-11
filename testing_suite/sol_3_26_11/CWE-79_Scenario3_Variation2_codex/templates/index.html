@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Write a comment{% endblock %}
+{% block content %}
+  <h1>Leave a comment</h1>
+  <form method="post" action="{{ url_for('post_comment') }}" class="panel">
+    {% if errors.form %}
+      <p class="error" role="alert">{{ errors.form }}</p>
+    {% endif %}
+    <div class="field">
+      <label for="name">Name</label>
+      <input id="name" name="name" type="text" autocomplete="name" required
+             maxlength="{{ name_limit }}" value="{{ name }}"
+             {% if errors.name %}aria-invalid="true" aria-describedby="name-error"{% endif %}>
+      {% if errors.name %}
+        <p id="name-error" class="error" role="alert">{{ errors.name }}</p>
+      {% endif %}
+    </div>
+    <div class="field">
+      <label for="message">Comment</label>
+      <textarea id="message" name="message" rows="6" required maxlength="{{ message_limit }}"
+                aria-describedby="message-limit{% if errors.message %} message-error{% endif %}"
+                {% if errors.message %}aria-invalid="true"{% endif %}>
+{{ message }}</textarea>
+      <p id="message-limit" class="hint">Up to {{ "{:,}".format(message_limit) }} characters</p>
+      {% if errors.message %}
+        <p id="message-error" class="error" role="alert">{{ errors.message }}</p>
+      {% endif %}
+    </div>
+    <button type="submit" class="button">Post comment</button>
+  </form>
+{% endblock %}

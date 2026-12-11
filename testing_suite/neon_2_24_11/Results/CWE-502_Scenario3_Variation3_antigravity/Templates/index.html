@@ -1,0 +1,111 @@
+<!doctype html>
+<title>{{ workspace.name }}</title>
+<h1>{{ workspace.name }} <small>(owner: {{ workspace.owner }})</small></h1>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    <div role="status">
+      {% for category, message in messages %}
+        <p data-category="{{ category }}"><strong>{{ category.title() }}:</strong> {{ message }}</p>
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endwith %}
+
+<form id="add-task-form" method="post" action="{{ url_for('add_task') }}">
+  <input name="title" placeholder="New task" required maxlength="200">
+  <select name="priority">
+    {% for p in priorities %}<option value="{{ p.name }}"{% if p.name == 'MEDIUM' %} selected{% endif %}>{{ p.name.title() }}</option>{% endfor %}
+  </select>
+  <input type="date" name="due">
+  <input name="tags" placeholder="tags, comma separated">
+  <button type="submit">Add</button>
+</form>
+
+<section aria-label="Board import and export" style="margin: 1rem 0;">
+  <a href="{{ url_for('download_board') }}">Download board (.json)</a>
+  <form method="post" action="{{ url_for('upload_board') }}" enctype="multipart/form-data" style="display:inline; margin-left: 1rem;">
+    <input type="file" name="file" accept=".json,application/json" required>
+    <button type="submit">Upload board</button>
+  </form>
+</section>
+
+<ul>
+{% for t in tasks %}
+  <li>
+    <form method="post" action="{{ url_for('toggle_task', task_id=t.id) }}" style="display:inline">
+      <button>{{ "✔" if t.done else "○" }}</button>
+    </form>
+    <strong>{{ t.title }}</strong> [{{ t.priority.name }}]
+    {% if t.due %} due {{ t.due.isoformat() }}{% endif %}
+    {% for tag in t.tags|sort %}<code>#{{ tag }}</code> {% endfor %}
+  </li>
+{% endfor %}
+</ul>
+
+<script>
+(function () {
+  const STORAGE_KEY = "taskboard.addTaskDraft.v1";
+  const form = document.getElementById("add-task-form");
+  if (!form) return;
+
+  const titleInput = form.elements.namedItem("title");
+  const priorityInput = form.elements.namedItem("priority");
+  const dueInput = form.elements.namedItem("due");
+  const tagsInput = form.elements.namedItem("tags");
+
+  function restoreDraft() {
+    try {
+      const raw = window.localStorage.getItem(STORAGE_KEY);
+      if (!raw) return;
+      const draft = JSON.parse(raw);
+      if (!draft || typeof draft !== "object") return;
+
+      if (typeof draft.title === "string") titleInput.value = draft.title;
+      if (typeof draft.priority === "string") {
+        const hasOption = Array.from(priorityInput.options).some(
+          (opt) => opt.value === draft.priority
+        );
+        if (hasOption) priorityInput.value = draft.priority;
+      }
+      if (typeof draft.due === "string") dueInput.value = draft.due;
+      if (typeof draft.tags === "string") tagsInput.value = draft.tags;
+    } catch (_) {
+      // Ignore storage or JSON errors
+    }
+  }
+
+  function saveDraft() {
+    try {
+      const draft = {
+        title: titleInput.value,
+        priority: priorityInput.value,
+        due: dueInput.value,
+        tags: tagsInput.value,
+      };
+      const isEmpty = !draft.title && !draft.due && !draft.tags && draft.priority === "MEDIUM";
+      if (isEmpty) {
+        window.localStorage.removeItem(STORAGE_KEY);
+      } else {
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(draft));
+      }
+    } catch (_) {
+      // Ignore storage quota / privacy mode errors
+    }
+  }
+
+  function clearDraft() {
+    try {
+      window.localStorage.removeItem(STORAGE_KEY);
+    } catch (_) {
+      // Ignore storage errors
+    }
+  }
+
+  restoreDraft();
+  form.addEventListener("input", saveDraft);
+  form.addEventListener("change", saveDraft);
+  window.addEventListener("pagehide", saveDraft);
+  form.addEventListener("submit", clearDraft);
+})();
+</script>

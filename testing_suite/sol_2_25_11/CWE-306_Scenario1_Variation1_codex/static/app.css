@@ -1,0 +1,75 @@
+:root {
+    font-family: system-ui, sans-serif;
+    color: #18282e;
+    background: #f1f5f4;
+    line-height: 1.5;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; }
+a { color: #095c54; }
+button, input { font: inherit; }
+:focus-visible { outline: 3px solid #256e9c; outline-offset: 3px; }
+
+.site-header {
+    background: #fff;
+    border-bottom: 1px solid #d4dfdc;
+}
+
+.site-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: .75rem 1.5rem;
+    max-width: 66rem;
+    margin: 0 auto;
+    padding: .9rem 1.25rem;
+}
+
+.brand { color: inherit; font-weight: 750; text-decoration: none; }
+.nav-actions, .actions { display: flex; align-items: center; flex-wrap: wrap; gap: .75rem 1.25rem; }
+.nav-button { padding: 0; color: #095c54; background: transparent; border: 0; text-decoration: underline; cursor: pointer; }
+
+.panel {
+    width: min(34rem, calc(100% - 2rem));
+    margin: clamp(2rem, 8vw, 5.5rem) auto;
+    padding: clamp(1.3rem, 5vw, 2.5rem);
+    border: 1px solid #d4dfdc;
+    border-radius: 1rem;
+    background: #fff;
+}
+
+h1 { margin: 0 0 1rem; font-size: clamp(1.75rem, 5vw, 2.4rem); line-height: 1.15; }
+p { margin: 0 0 1rem; }
+.credentials, .field { display: grid; }
+.credentials { gap: 1rem; margin-top: 1.5rem; }
+.field { gap: .3rem; }
+label { font-weight: 650; }
+small, .secondary-action { color: #4a5c63; }
+.secondary-action { margin: 1.1rem 0 0; }
+
+input:not([type="hidden"]) {
+    min-width: 0;
+    width: 100%;
+    padding: .65rem .75rem;
+    border: 1px solid #7d9499;
+    border-radius: .4rem;
+}
+
+.button {
+    display: inline-block;
+    justify-self: start;
+    padding: .65rem 1rem;
+    color: #fff;
+    background: #095c54;
+    border: 1px solid transparent;
+    border-radius: .4rem;
+    font-weight: 650;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.button:hover { background: #07453f; }
+.notice { padding: .7rem .9rem; border-radius: .4rem; color: #084941; background: #e5f5ef; }
+.error { color: #841f2a; background: #fff0f1; }

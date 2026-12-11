@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Create an account{% endblock %}
+{% block content %}
+<form action="{{ url_for('create_user') }}" method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label for="username">Username</label>
+    <input id="username" name="username" autocomplete="username" value="{{ username | default('') }}"
+           maxlength="64" aria-describedby="username-hint" required>
+    <p id="username-hint" class="hint">Use letters A–Z, numbers, periods, underscores, or hyphens.</p>
+    <label for="password">Password</label>
+    <input id="password" name="password" type="password" autocomplete="new-password"
+           minlength="8" maxlength="128" aria-describedby="password-hint" required>
+    <p id="password-hint" class="hint">Use 8–128 characters.</p>
+    <button type="submit">Create account</button>
+</form>
+{% endblock %}

@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% set heading = "Edit item" if item_id is not none else "Add item" %}
+{% block title %}{{ heading }}{% endblock %}
+{% block content %}
+    <div class="form-page">
+        <a class="back-link" href="{{ url_for('index') }}">← Inventory</a>
+        <section class="panel form-panel" aria-labelledby="form-title">
+            <h1 id="form-title">{{ heading }}</h1>
+            {% if errors %}<p class="form-error" role="alert">Check the highlighted fields.</p>{% endif %}
+            <form method="post">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                {% macro field_error(field) %}
+                    {% if field in errors %}<p class="field-error" id="{{ field }}-error">{{ errors[field] }}</p>{% endif %}
+                {% endmacro %}
+
+                {% macro error_attributes(field) %}
+                    {% if field in errors %}aria-invalid="true" aria-describedby="{{ field }}-error"{% endif %}
+                {% endmacro %}
+
+                <div class="field">
+                    <label for="name">Name</label>
+                    <input id="name" name="name" value="{{ item.name | default('') }}"
+                           maxlength="{{ field_lengths.name }}" required {{ error_attributes('name') }}>
+                    {{ field_error('name') }}
+                </div>
+                <div class="field-grid">
+                    <div class="field">
+                        <label for="category">Category <span>Optional</span></label>
+                        <input id="category" name="category" value="{{ item.category | default('') }}"
+                               maxlength="{{ field_lengths.category }}" {{ error_attributes('category') }}>
+                        {{ field_error('category') }}
+                    </div>
+                    <div class="field">
+                        <label for="quantity">Quantity</label>
+                        <input id="quantity" name="quantity" inputmode="numeric" pattern="[0-9]{1,{{ quantity_digits }}}"
+                               maxlength="{{ quantity_digits }}" value="{{ item.quantity }}"
+                               required {{ error_attributes('quantity') }}>
+                        {{ field_error('quantity') }}
+                    </div>
+                </div>
+                <div class="field">
+                    <label for="description">Description <span>Optional</span></label>
+                    <textarea id="description" name="description" rows="5"
+                              maxlength="{{ field_lengths.description }}" {{ error_attributes('description') }}>{{ item.description | default('') }}</textarea>
+                    {{ field_error('description') }}
+                </div>
+                <div class="form-actions">
+                    <button class="button button-primary" type="submit">{{ "Save changes" if item_id is not none else "Add item" }}</button>
+                    <a class="button button-secondary" href="{{ url_for('index') }}">Cancel</a>
+                    {% if item_id is not none %}
+                        <a class="delete-link" href="{{ url_for('delete_item', item_id=item_id) }}">Delete item</a>
+                    {% endif %}
+                </div>
+            </form>
+        </section>
+    </div>
+{% endblock %}

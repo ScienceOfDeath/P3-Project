@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Reset Password{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h1>Reset User Password</h1>
+    <h2>Reset Password for User</h2>
+
+    {% if errors %}
+        <div class="error">
+            <ul>
+                {% for error in errors %}
+                    <li>{{ error }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+    {% endif %}
+
+    <form action="{{ url_for('reset_password') }}" method="POST">
+        <label for="username">Username</label>
+        <select id="username" name="username" required>
+            <option value="">Select a user</option>
+            {% for user in users %}
+                <option value="{{ user['username'] }}" {% if user['username'] == selected_username %}selected{% endif %}>
+                    {{ user['username'] }}
+                </option>
+            {% endfor %}
+        </select>
+
+        <label for="password">Password</label>
+        <input type="password" id="password" name="password" required minlength="8">
+
+        <label for="confirm_password">Confirm Password</label>
+        <input type="password" id="confirm_password" name="confirm_password" required minlength="8">
+
+        <button type="submit">Change Password</button>
+    </form>
+
+    <p><a href="{{ url_for('admin') }}">Back to Admin Panel</a></p>
+</div>
+{% endblock %}

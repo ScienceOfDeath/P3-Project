@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+
+{% block title %}Page not found – Item Store{% endblock %}
+
+{% block content %}
+    <section class="results-header">
+        <h1>Page not found</h1>
+        <p class="muted">The page you were looking for doesn't exist. <a href="{{ url_for('index') }}">Back to all items</a></p>
+    </section>
+{% endblock %}

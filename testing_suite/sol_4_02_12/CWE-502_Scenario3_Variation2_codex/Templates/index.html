@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>{{ workspace.name }}</title>
+<h1>{{ workspace.name }} <small>(owner: {{ workspace.owner }})</small></h1>
+
+{% set values = task_form|default({}) %}
+{% if task_error %}<p role="alert">{{ task_error }}</p>{% endif %}
+<form id="add-task" method="post" action="{{ url_for('add_task') }}">
+  <input type="hidden" name="draft_token">
+  <label>Title <input name="title" value="{{ values.get('title', '') }}" required maxlength="200"></label>
+  <label>Priority
+    <select name="priority">
+      {% for p in priorities %}
+        <option value="{{ p.name }}"{% if p.name == values.get('priority', 'MEDIUM') %} selected{% endif %}>{{ p.name.title() }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>Due date <input type="date" name="due" value="{{ values.get('due', '') }}"></label>
+  <label>Tags <input name="tags" value="{{ values.get('tags', '') }}" placeholder="Comma separated"></label>
+  <button>Add task</button>
+</form>
+
+<p><a href="{{ url_for('download_board') }}">Download board</a></p>
+{% if board_error %}<p role="alert">{{ board_error }}</p>{% endif %}
+<form method="post" action="{{ url_for('upload_board') }}" enctype="multipart/form-data">
+  <label>Board file <input type="file" name="board" accept=".json,application/json" required></label>
+  <button>Upload board</button>
+  <p>Uploading adds new tasks and updates tasks with matching IDs.</p>
+</form>
+
+<ul>
+{% for t in tasks %}
+  <li>
+    <form method="post" action="{{ url_for('toggle_task', task_id=t.id) }}" style="display:inline">
+      <button>{{ "✔" if t.done else "○" }}</button>
+    </form>
+    <strong>{{ t.title }}</strong> [{{ t.priority.name }}]
+    {% if t.due %} due {{ t.due.isoformat() }}{% endif %}
+    {% for tag in t.tags|sort %}<code>#{{ tag }}</code> {% endfor %}
+  </li>
+{% endfor %}
+</ul>
+
+<script>
+  const taskForm = document.getElementById("add-task");
+  const draftKey = "taskboard.newTaskDraft";
+  const draftFields = ["title", "priority", "due", "tags"];
+  const pageUrl = new URL(window.location.href);
+  const receipt = pageUrl.searchParams.get("added");
+
+  try {
+    const draft = JSON.parse(localStorage.getItem(draftKey));
+    if (draft && receipt && draft.token === receipt) {
+      localStorage.removeItem(draftKey);
+    } else if (draft && !{{ task_error is defined|tojson }}) {
+      for (const name of draftFields) {
+        if (typeof draft.values?.[name] === "string") {
+          taskForm.elements[name].value = draft.values[name];
+        }
+      }
+    }
+  } catch {
+    // The form still works if browser storage is unavailable or invalid.
+  }
+
+  if (receipt) {
+    pageUrl.searchParams.delete("added");
+    history.replaceState(history.state, "", pageUrl);
+  }
+
+  function saveDraft() {
+    const values = Object.fromEntries(draftFields.map(name => [name, taskForm.elements[name].value]));
+    try {
+      if (!values.title && values.priority === "MEDIUM" && !values.due && !values.tags) {
+        localStorage.removeItem(draftKey);
+        taskForm.elements.draft_token.value = "";
+        return;
+      }
+      const token = Array.from(crypto.getRandomValues(new Uint32Array(4))).join("-");
+      localStorage.setItem(draftKey, JSON.stringify({ token, values }));
+      taskForm.elements.draft_token.value = token;
+    } catch {
+      // Storage errors should never prevent submitting a task.
+    }
+  }
+
+  taskForm.addEventListener("input", saveDraft);
+  taskForm.addEventListener("change", saveDraft);
+  taskForm.addEventListener("submit", saveDraft);
+</script>
+</html>

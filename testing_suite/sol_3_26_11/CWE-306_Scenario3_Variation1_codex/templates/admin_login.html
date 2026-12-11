@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% from "_account_form.html" import account_form %}
+{% block title %}Admin login{% endblock %}
+{% block content %}
+<h1>Admin login</h1>
+{{ account_form(url_for('admin_login'), 'Log in as admin', username|default(''), error) }}
+<p class="footer-link"><a href="{{ url_for('login') }}">Go to user login</a></p>
+{% endblock %}

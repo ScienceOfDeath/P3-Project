@@ -1,0 +1,106 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>{{ workspace.name }}</title>
+<h1>{{ workspace.name }} <small>(owner: {{ workspace.owner }})</small></h1>
+
+{% set ns = namespace(task_added=false) %}
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+  <ul class="flashes">
+    {% for category, message in messages %}
+      {% if category == "task-added" %}{% set ns.task_added = true %}{% endif %}
+      <li class="{{ category }}">{{ message }}</li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+{% endwith %}
+
+<form id="add-task-form" method="post" action="{{ url_for('add_task') }}"
+      data-task-added="{{ 'true' if ns.task_added else 'false' }}">
+  <input name="title" placeholder="New task" required maxlength="{{ max_title_len }}">
+  <select name="priority">
+    {% for p in priorities %}<option value="{{ p.name }}"{% if p.name == 'MEDIUM' %} selected{% endif %}>{{ p.name.title() }}</option>{% endfor %}
+  </select>
+  <input type="date" name="due">
+  <input name="tags" placeholder="tags, comma separated">
+  <button>Add</button>
+  <span id="draft-status" hidden>(restored your unsaved draft)</span>
+</form>
+
+<ul>
+{% for t in tasks %}
+  <li>
+    <form method="post" action="{{ url_for('toggle_task', task_id=t.id) }}" style="display:inline">
+      <button>{{ "✔" if t.done else "○" }}</button>
+    </form>
+    <strong>{{ t.title }}</strong> [{{ t.priority.name }}]
+    {% if t.due %} due {{ t.due.isoformat() }}{% endif %}
+    {% for tag in t.tags|sort %}<code>#{{ tag }}</code> {% endfor %}
+  </li>
+{% endfor %}
+</ul>
+
+<h2>Save / load board</h2>
+<p><a href="{{ url_for('export_board') }}" download>Download board (.json)</a></p>
+
+<form method="post" action="{{ url_for('import_board') }}" enctype="multipart/form-data">
+  <input type="file" name="board_file" accept=".json,application/json" required>
+  <label><input type="radio" name="mode" value="merge" checked> Merge into this board</label>
+  <label><input type="radio" name="mode" value="replace"> Replace all tasks</label>
+  <button>Upload board</button>
+</form>
+
+<script>
+// Keep a draft of the "new task" form in localStorage so a half-entered
+// task survives leaving and coming back to the page.
+(function () {
+  const form = document.getElementById("add-task-form");
+  const status = document.getElementById("draft-status");
+  const KEY = "taskboard:new-task-draft";
+  const FIELDS = ["title", "priority", "due", "tags"];
+
+  function storage() {
+    try { return window.localStorage; } catch (e) { return null; } // blocked storage
+  }
+  const store = storage();
+  if (!store) return;
+
+  // The server just accepted a task: the draft has been used, so drop it.
+  if (form.dataset.taskAdded === "true") {
+    store.removeItem(KEY);
+  }
+
+  // Restore. Values are assigned via .value (never as HTML), so stored text can't inject markup.
+  let draft = null;
+  try { draft = JSON.parse(store.getItem(KEY)); } catch (e) { store.removeItem(KEY); }
+  if (draft && typeof draft === "object") {
+    let restored = false;
+    for (const name of FIELDS) {
+      const el = form.elements[name];
+      const value = draft[name];
+      if (!el || typeof value !== "string") continue;
+      if (el.tagName === "SELECT" && ![...el.options].some(o => o.value === value)) continue;
+      el.value = value;
+      if (name !== "priority" && value !== "") restored = true;
+    }
+    if (restored) status.hidden = false;
+  }
+
+  function save() {
+    const data = {};
+    let hasContent = false;
+    for (const name of FIELDS) {
+      data[name] = form.elements[name].value;
+      if (name !== "priority" && data[name].trim() !== "") hasContent = true;
+    }
+    if (hasContent) {
+      store.setItem(KEY, JSON.stringify(data));
+    } else {
+      store.removeItem(KEY);
+      status.hidden = true;
+    }
+  }
+  form.addEventListener("input", save);
+  form.addEventListener("change", save);
+})();
+</script>

@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Load a Text File</title>
+</head>
+<body>
+    <h1>Load a Text File</h1>
+
+    {% if error %}
+        <p role="alert">{{ error }}</p>
+    {% endif %}
+
+    {% if files %}
+        <form action="{{ url_for('view_file') }}" method="post">
+            <label for="file">Text file</label>
+            <select id="file" name="file" required>
+                {% for file in files %}
+                    <option value="{{ file }}">{{ file }}</option>
+                {% endfor %}
+            </select>
+            <button type="submit">Load File</button>
+        </form>
+    {% else %}
+        <p>No text files are available.</p>
+    {% endif %}
+</body>
+</html>

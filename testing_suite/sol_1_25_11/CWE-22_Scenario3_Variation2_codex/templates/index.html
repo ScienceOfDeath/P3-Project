@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Load File</title>
+</head>
+<body>
+    <h1>Load a text file</h1>
+
+    {% if error %}
+    <p role="alert">{{ error }}</p>
+    {% endif %}
+
+    <form action="{{ url_for('view_file') }}" method="post">
+        <label for="file">File name</label>
+        <input type="text" id="file" name="file" placeholder="file.txt" required>
+        <button type="submit">Load File</button>
+    </form>
+</body>
+</html>

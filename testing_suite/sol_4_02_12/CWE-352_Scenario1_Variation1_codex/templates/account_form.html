@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% set titles = {
+    'login': 'Sign in',
+    'email': 'Change email',
+    'confirm_email': 'Confirm email change',
+    'change_password': 'Change password',
+    'forgot_password': 'Forgot password',
+    'recover_password': 'Reset password'
+} %}
+{% set buttons = {
+    'email': 'Send confirmation link',
+    'forgot_password': 'Send reset link'
+} %}
+{% block title %}{{ titles[form] }}{% endblock %}
+{% block content %}
+    <h1>{{ titles[form] }}</h1>
+    {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+    {% if form == 'confirm_email' %}
+        <p>Use <strong>{{ email }}</strong> as your new sign-in email.</p>
+    {% endif %}
+    <form method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        {% if form in ('login', 'email', 'forgot_password') %}
+            <label for="email">{{ 'New email address' if form == 'email' else 'Email address' }}</label>
+            <input id="email" name="email" type="email"
+                   autocomplete="{{ 'username' if form == 'login' else 'email' }}"
+                   maxlength="254" value="{{ request.form.get('email', '') }}" required>
+        {% endif %}
+        {% if form == 'login' %}
+            <label for="password">Password</label>
+            <input id="password" name="password" type="password" autocomplete="current-password" maxlength="128" required>
+        {% endif %}
+        {% if form in ('email', 'change_password') %}
+            <label for="current_password">Current password</label>
+            <input id="current_password" name="current_password" type="password"
+                   autocomplete="current-password" maxlength="128" required>
+        {% endif %}
+        {% if form in ('change_password', 'recover_password') %}
+            <label for="password">New password</label>
+            <input id="password" name="password" type="password" autocomplete="new-password"
+                   minlength="15" maxlength="128" aria-describedby="password-length" required>
+            <small id="password-length">Use 15 to 128 characters.</small>
+            <label for="confirm_password">Confirm new password</label>
+            <input id="confirm_password" name="confirm_password" type="password"
+                   autocomplete="new-password" minlength="15" maxlength="128" required>
+        {% endif %}
+        <button type="submit">{{ buttons.get(form, titles[form]) }}</button>
+    </form>
+    {% if form == 'login' %}
+        <a href="{{ url_for('forgot_password') }}">Forgot your password?</a>
+    {% elif form in ('email', 'change_password') %}
+        <a href="{{ url_for('user') }}">Back to profile</a>
+    {% else %}
+        <a href="{{ url_for('login') }}">Back to sign in</a>
+    {% endif %}
+{% endblock %}

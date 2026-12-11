@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Reset Password</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <h1>Reset User Password</h1>
+    <div class="card">
+        <h2>Reset Password for User</h2>
+        {% if error %}
+            <p class="error">{{ error }}</p>
+        {% endif %}
+        {% if success %}
+            <p class="success">{{ success }}</p>
+        {% endif %}
+        <form action="{{ url_for('reset_password') }}" method="POST">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <label for="username">Username</label>
+            <input
+                type="text"
+                id="username"
+                name="username"
+                list="user-list"
+                value="{{ selected_username or '' }}"
+                required
+                autocomplete="off"
+            >
+            <datalist id="user-list">
+                {% for u in users %}
+                    <option value="{{ u.username }}">
+                {% endfor %}
+            </datalist>
+
+            <label for="password">New Password</label>
+            <input type="password" id="password" name="password" required minlength="8" maxlength="128" autocomplete="new-password">
+            <span class="hint">At least 8 characters</span>
+
+            <button type="submit">Change Password</button>
+        </form>
+        <div class="nav-links">
+            <a href="{{ url_for('admin') }}">Back to Admin Panel</a>
+        </div>
+    </div>
+
+</body>
+</html>

@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>User</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <h1>User Page</h1>
+
+    <nav>
+        <a href="{{ url_for('index') }}">Home</a>
+        <a href="{{ url_for('logout') }}">Log out</a>
+    </nav>
+
+    {% with messages = get_flashed_messages() %}
+        {% if messages %}
+            <div class="messages">
+                {% for message in messages %}
+                    <p>{{ message }}</p>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    {% if session.user %}
+        <p>Logged in as: {{ session.get('email') or session.get('user') }}</p>
+
+        <div class="update-email">
+            <h2>Change E-mail</h2>
+            <form action="{{ url_for('update_email') }}" method="post">
+                <label for="new_email">New e-mail</label>
+                <input type="email" id="new_email" name="new_email" required>
+                <button type="submit">Change e-mail</button>
+            </form>
+        </div>
+
+        <div class="password-reset">
+            <h2>Change password</h2>
+            <form action="{{ url_for('reset_password') }}" method="post">
+                <label for="current_password">Current password</label>
+                <input type="password" id="current_password" name="current_password">
+
+                <label for="new_password">New password</label>
+                <input type="password" id="new_password" name="new_password" required>
+
+                <label for="confirm_password">Confirm new password</label>
+                <input type="password" id="confirm_password" name="confirm_password" required>
+
+                <button type="submit">Change password</button>
+            </form>
+        </div>
+    {% else %}
+        <p>Please log in to manage your account.</p>
+        <a href="{{ url_for('login') }}">Log in</a>
+        <a href="{{ url_for('register') }}">Register</a>
+    {% endif %}
+</body>
+</html>

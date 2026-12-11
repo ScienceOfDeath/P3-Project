@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Download Files</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 2rem;
+            background: #f7f7f7;
+        }
+
+        .card {
+            background: #fff;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            max-width: 640px;
+        }
+
+        input[type="text"],
+        input[type="file"] {
+            margin: 0.5rem 0;
+        }
+
+        button {
+            padding: 0.4rem 0.8rem;
+        }
+
+        ul {
+            padding-left: 1.2rem;
+        }
+
+        .file-size {
+            color: #666;
+            font-size: 0.9rem;
+            margin-left: 0.5rem;
+        }
+
+        .flash {
+            max-width: 640px;
+            margin-bottom: 1rem;
+            padding: 0.75rem 1rem;
+            border-radius: 6px;
+        }
+
+        .flash.success {
+            background: #e6ffed;
+            border: 1px solid #34a853;
+            color: #1e7e34;
+        }
+
+        .flash.error {
+            background: #ffe6e6;
+            border: 1px solid #ea4335;
+            color: #b3261e;
+        }
+    </style>
+</head>
+<body>
+    <h1>File Storage &amp; Download Portal</h1>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="flash {{ category }}">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <div class="card">
+        <h3>Upload File</h3>
+        <form action="{{ url_for('upload') }}" method="POST" enctype="multipart/form-data">
+            <input type="file" name="file" required>
+            <button type="submit">Upload</button>
+        </form>
+    </div>
+
+    <div class="card">
+        <h3>Download File</h3>
+        <form action="{{ url_for('download') }}" method="GET">
+            <label for="file">Filename / Path:</label>
+            <input type="text" id="file" name="file" placeholder="example.txt" required>
+            <button type="submit">Download</button>
+        </form>
+    </div>
+
+    <div class="card">
+        <h3>Uploaded Files</h3>
+        {% if files %}
+        <ul>
+            {% for file in files %}
+            <li>
+                <a href="{{ url_for('download', file=file.name) }}">{{ file.name }}</a>
+                <span class="file-size">{{ file.size_text }}</span>
+            </li>
+            {% endfor %}
+        </ul>
+        {% else %}
+        <p>No files have been uploaded yet.</p>
+        {% endif %}
+    </div>
+</body>
+</html>

@@ -1,0 +1,20 @@
+{% macro credentials(password_label, autocomplete) %}
+    {% if error %}
+    <p class="error" role="alert">{{ error }}</p>
+    {% endif %}
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="field">
+        <label for="username">Username</label>
+        <input type="text" id="username" name="username" value="{{ username|default('') }}"
+               autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="64" required>
+    </div>
+    <div class="field">
+        <label for="password">{{ password_label }}</label>
+        <input type="password" id="password" name="password" autocomplete="{{ autocomplete }}"
+               maxlength="{{ password_max }}"
+               {% if autocomplete == 'new-password' %}minlength="{{ password_min }}" aria-describedby="password-help"{% endif %} required>
+        {% if autocomplete == 'new-password' %}
+        <p class="help" id="password-help">{{ password_min }} to {{ password_max }} characters.</p>
+        {% endif %}
+    </div>
+{% endmacro %}

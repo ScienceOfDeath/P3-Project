@@ -1,0 +1,151 @@
+:root {
+    font-family: system-ui, sans-serif;
+    color: #172541;
+    background: #f1f5fb;
+    line-height: 1.55;
+    color-scheme: light;
+}
+
+body {
+    margin: 0;
+}
+
+header {
+    background: white;
+    border-bottom: 1px solid #d5deeb;
+}
+
+.navigation {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1.25rem;
+    max-width: 62rem;
+    margin: auto;
+    padding: 1rem 1.25rem;
+}
+
+.brand {
+    color: #172541;
+    font-weight: 750;
+    margin-right: auto;
+    text-decoration: none;
+}
+
+main {
+    max-width: 29rem;
+    padding: 0 1rem;
+    margin: clamp(2rem, 8vw, 5rem) auto;
+}
+
+.card {
+    background: white;
+    border: 1px solid #d5deeb;
+    border-radius: 0.9rem;
+    padding: clamp(1.25rem, 5vw, 2.25rem);
+}
+
+h1 {
+    font-size: clamp(1.65rem, 5vw, 2.25rem);
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+    margin: 0 0 1.25rem;
+}
+
+a, .link-button {
+    color: #214bb7;
+    text-underline-offset: 0.18em;
+}
+
+:focus-visible {
+    outline: 3px solid #2a57cd;
+    outline-offset: 3px;
+}
+
+.credentials {
+    display: grid;
+    gap: 0.5rem;
+}
+
+.credentials label {
+    font-weight: 650;
+}
+
+.credentials input {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 0.65rem 0.75rem;
+    border: 1px solid #788ba7;
+    border-radius: 0.4rem;
+    background: white;
+    color: inherit;
+    font: inherit;
+}
+
+.credentials label:not(:first-of-type), .credentials button {
+    margin-top: 0.6rem;
+}
+
+.button, .credentials button {
+    display: inline-block;
+    padding: 0.65rem 1rem;
+    border: 0;
+    border-radius: 0.4rem;
+    background: #214bb7;
+    color: white;
+    font: inherit;
+    font-weight: 650;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.button:hover, .credentials button:hover {
+    background: #173786;
+}
+
+.link-button {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    font: inherit;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1rem;
+}
+
+.hint, .footer {
+    color: #475b77;
+    font-size: 0.9rem;
+}
+
+.hint {
+    margin: 0;
+}
+
+.footer {
+    margin: 1.35rem 0 0;
+}
+
+.notice, .error {
+    padding: 0.75rem 1rem;
+    border: 1px solid;
+    border-radius: 0.4rem;
+    overflow-wrap: anywhere;
+}
+
+.notice {
+    color: #175637;
+    background: #edf9f0;
+}
+
+.error {
+    color: #832624;
+    background: #fff3f1;
+}

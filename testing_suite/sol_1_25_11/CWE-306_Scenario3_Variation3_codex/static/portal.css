@@ -1,0 +1,128 @@
+:root {
+    color-scheme: light;
+    font-family: system-ui, sans-serif;
+    color: #17243a;
+    background: #eef3f8;
+}
+
+* { box-sizing: border-box; }
+
+body { margin: 0; }
+
+a { color: #184f9a; }
+
+a:focus-visible, button:focus-visible, input:focus-visible {
+    outline: 3px solid #356dca;
+    outline-offset: 3px;
+}
+
+.site-header {
+    background: #fff;
+    border-bottom: 1px solid #d5e0ed;
+}
+
+.site-header nav {
+    max-width: 64rem;
+    margin: auto;
+    padding: 1rem 1.25rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .75rem 1.5rem;
+}
+
+.brand {
+    font-weight: 750;
+    color: inherit;
+    text-decoration: none;
+}
+
+.nav-links, .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .75rem 1.25rem;
+}
+
+.card {
+    width: min(100% - 2rem, 35rem);
+    margin: clamp(1.5rem, 7vw, 5rem) auto;
+    padding: clamp(1.25rem, 5vw, 2.5rem);
+    border: 1px solid #d5e0ed;
+    border-radius: .875rem;
+    background: #fff;
+    box-shadow: 0 12px 32px #17243a0d;
+}
+
+h1 {
+    font-size: clamp(1.75rem, 6vw, 2.35rem);
+    line-height: 1.15;
+    margin: 0 0 1.25rem;
+    overflow-wrap: anywhere;
+}
+
+p {
+    line-height: 1.55;
+    margin: 0 0 1.25rem;
+}
+
+.card > :last-child { margin-bottom: 0; }
+
+.credentials {
+    display: grid;
+    justify-items: start;
+    margin-bottom: 1.25rem;
+}
+
+.credentials label { font-weight: 650; }
+
+.credentials input:not([type="hidden"]) {
+    width: 100%;
+    margin: .375rem 0 1rem;
+    border: 1px solid #8495ab;
+    border-radius: .375rem;
+    padding: .625rem .75rem;
+    font: inherit;
+    color: inherit;
+}
+
+.hint {
+    margin: .25rem 0 0;
+    color: #455672;
+    font-size: .9rem;
+}
+
+.button, .text-button { font: inherit; cursor: pointer; }
+
+.button {
+    display: inline-block;
+    border: 1px solid transparent;
+    border-radius: .375rem;
+    padding: .65rem .95rem;
+    background: #184f9a;
+    color: #fff;
+    font-weight: 650;
+    text-decoration: none;
+}
+
+.button:hover { background: #123d78; }
+
+.text-button {
+    border: 0;
+    background: none;
+    padding: 0;
+    color: #184f9a;
+    text-decoration: underline;
+}
+
+.back { display: inline-block; margin-bottom: 1rem; }
+
+.error, .notice {
+    border-radius: .375rem;
+    padding: .65rem .85rem;
+    overflow-wrap: anywhere;
+}
+
+.error { background: #fff1f0; color: #922820; }
+.notice { background: #e9f5ed; color: #235937; }

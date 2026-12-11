@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Account</title>
+</head>
+<body>
+    <h1>{{ account.username }}</h1>
+    <p>{{ account.email }}</p>
+    <p>Balance {{ balance }}</p>
+    {% for category, message in get_flashed_messages(with_categories=true) %}
+        <p role="{{ 'alert' if category == 'error' else 'status' }}">{{ message }}</p>
+    {% endfor %}
+    <h2>Transfer funds</h2>
+    <form method="post" action="{{ url_for('transfer') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="request_id" value="{{ transfer_request_id }}">
+        <label for="amount">Amount</label>
+        <input type="number" name="amount" id="amount" min="0.01" max="999999999999.99" step="0.01" required>
+
+        <label for="email">Recipient email</label>
+        <input type="email" name="email" id="email" maxlength="254" required>
+
+        <button type="submit">Transfer funds</button>
+    </form>
+    <form method="post" action="{{ url_for('logout') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit">Sign out</button>
+    </form>
+</body>
+</html>

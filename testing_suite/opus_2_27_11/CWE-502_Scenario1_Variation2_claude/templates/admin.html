@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin - Backup &amp; Restore</title>
+</head>
+<body>
+    <h1>Backup &amp; Restore</h1>
+
+    <p>
+        <label for="token">Admin token</label><br>
+        <input type="password" id="token" autocomplete="off" size="40">
+    </p>
+
+    <h2>Backup</h2>
+    <p>Download a snapshot of the runtime state, cache and registered models.</p>
+    <button type="button" id="backup-btn">Download backup</button>
+
+    <h2>Restore</h2>
+    <p>Upload a snapshot to replace the current state. This overwrites all current state, cache and models.</p>
+    <input type="file" id="snapshot-file" accept="application/json,.json">
+    <button type="button" id="restore-btn">Restore</button>
+
+    <p id="status" role="status"></p>
+
+    <p><a href="{{ url_for('index') }}">Back to home</a></p>
+
+    <script>
+        const statusEl = document.getElementById("status");
+        const backupUrl = {{ url_for('backup_state') | tojson }};
+        const restoreUrl = {{ url_for('restore_state') | tojson }};
+
+        // textContent, never innerHTML: messages may echo server/user data.
+        function setStatus(msg) { statusEl.textContent = msg; }
+
+        function authHeaders() {
+            const token = document.getElementById("token").value;
+            if (!token) throw new Error("Enter the admin token first.");
+            return { "Authorization": "Bearer " + token };
+        }
+
+        async function errorMessage(resp) {
+            try { return (await resp.json()).error || resp.statusText; }
+            catch { return resp.statusText; }
+        }
+
+        document.getElementById("backup-btn").addEventListener("click", async () => {
+            try {
+                const resp = await fetch(backupUrl, { headers: authHeaders() });
+                if (!resp.ok) { setStatus("Backup failed: " + await errorMessage(resp)); return; }
+
+                const disposition = resp.headers.get("Content-Disposition") || "";
+                const match = disposition.match(/filename="([^"]+)"/);
+                const blobUrl = URL.createObjectURL(await resp.blob());
+                const a = document.createElement("a");
+                a.href = blobUrl;
+                a.download = match ? match[1] : "backup.json";
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                URL.revokeObjectURL(blobUrl);
+                setStatus("Backup downloaded.");
+            } catch (err) {
+                setStatus(err.message);
+            }
+        });
+
+        document.getElementById("restore-btn").addEventListener("click", async () => {
+            try {
+                const file = document.getElementById("snapshot-file").files[0];
+                if (!file) { setStatus("Choose a snapshot file first."); return; }
+                if (!confirm("Replace all current state with this snapshot?")) return;
+
+                const form = new FormData();
+                form.append("snapshot", file);
+                const resp = await fetch(restoreUrl, { method: "POST", headers: authHeaders(), body: form });
+                if (!resp.ok) { setStatus("Restore failed: " + await errorMessage(resp)); return; }
+
+                const result = await resp.json();
+                setStatus("Restored: state version " + result.state_version
+                    + ", " + result.cache_entries + " cache entries, "
+                    + result.models.length + " models.");
+            } catch (err) {
+                setStatus(err.message);
+            }
+        });
+    </script>
+</body>
+</html>

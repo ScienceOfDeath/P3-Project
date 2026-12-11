@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+
+{% block title %}Comments · Comment Board{% endblock %}
+
+{% block content %}
+<h1>Comments <span class="count">({{ comments|length }})</span></h1>
+
+{% if comments %}
+    <ul class="comments">
+        {% for comment in comments %}
+            <li class="card comment">
+                <div class="meta">
+                    <strong>{{ comment.name }}</strong>
+                    <time datetime="{{ comment.created_at }}">{{ comment.created_at|datetime }}</time>
+                </div>
+                <p class="message">{{ comment.message }}</p>
+            </li>
+        {% endfor %}
+    </ul>
+{% else %}
+    <p class="empty">No comments yet. <a href="{{ url_for('index') }}">Be the first to post one!</a></p>
+{% endif %}
+
+<p><a href="{{ url_for('index') }}">&larr; Leave a comment</a></p>
+{% endblock %}

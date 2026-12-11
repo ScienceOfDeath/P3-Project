@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Leave a comment{% endblock %}
+
+{% block content %}
+  <header>
+    <h1>Leave a comment</h1>
+    <a href="{{ url_for('board') }}">View comments</a>
+  </header>
+  <form method="post" action="{{ url_for('post_comment') }}">
+    {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+    <label for="name">Name</label>
+    <input id="name" name="name" autocomplete="name" required
+           maxlength="{{ config.MAX_NAME_LENGTH }}" value="{{ name | default('') }}">
+    <label for="message">Comment</label>
+    <textarea id="message" name="message" rows="6" required
+              maxlength="{{ config.MAX_MESSAGE_LENGTH }}">
+{{ message | default('') }}</textarea>
+    <button type="submit">Post comment</button>
+  </form>
+{% endblock %}

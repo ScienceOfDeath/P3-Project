@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+
+{% block title %}Error {{ code }} &mdash; ItemVault{% endblock %}
+
+{% block content %}
+<section class="empty-state error-state">
+    <p class="error-code">{{ code }}</p>
+    <h1>Something went wrong</h1>
+    <p>{{ message }}</p>
+    <a href="{{ url_for('index') }}" class="btn btn-primary">Return Home</a>
+</section>
+{% endblock %}

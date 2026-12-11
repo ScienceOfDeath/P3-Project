@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Panel{% endblock %}
+
+{% block content %}
+  <h1>Welcome, {{ username }}</h1>
+  <p>This is the admin home page.</p>
+  <div class="actions">
+    <a href="/admin/reset_password">Reset a user's password</a>
+    <a href="/logout">Logout</a>
+  </div>
+{% endblock %}

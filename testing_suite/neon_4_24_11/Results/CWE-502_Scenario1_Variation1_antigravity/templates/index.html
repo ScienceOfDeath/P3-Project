@@ -1,0 +1,220 @@
+{% extends "base.html" %}
+
+{% block title %}Runtime State &amp; Admin Backup/Restore{% endblock %}
+
+{% block content %}
+<section class="grid-3">
+    <div class="card">
+        <h2>Runtime State</h2>
+        <p class="muted">Version: <strong>{{ state.get("version", "N/A") }}</strong></p>
+
+        <h3>Feature Flags</h3>
+        {% if state.get("feature_flags") %}
+        <table>
+            <thead>
+                <tr><th>Flag</th><th>Status</th></tr>
+            </thead>
+            <tbody>
+                {% for name, enabled in state.get("feature_flags", {}).items() %}
+                <tr>
+                    <td>{{ name }}</td>
+                    <td>
+                        {% if enabled %}
+                        <span class="badge badge-on">Enabled</span>
+                        {% else %}
+                        <span class="badge badge-off">Disabled</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p class="muted">No feature flags configured.</p>
+        {% endif %}
+
+        <h3>Counters</h3>
+        {% if state.get("counters") %}
+        <table>
+            <thead>
+                <tr><th>Metric</th><th>Value</th></tr>
+            </thead>
+            <tbody>
+                {% for name, count in state.get("counters", {}).items() %}
+                <tr>
+                    <td>{{ name }}</td>
+                    <td><code>{{ count }}</code></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p class="muted">No counters recorded.</p>
+        {% endif %}
+    </div>
+
+    <div class="card">
+        <h2>Cache</h2>
+        {% if cache %}
+        <table>
+            <thead>
+                <tr><th>Key</th><th>Entry</th></tr>
+            </thead>
+            <tbody>
+                {% for key, entry in cache.items() %}
+                <tr>
+                    <td><code>{{ key }}</code></td>
+                    <td>
+                        {% if entry is mapping and "value" in entry %}
+                            {{ entry["value"] }}
+                            {% if "ttl" in entry %}
+                            <span class="muted">(TTL: {{ entry["ttl"] }}s)</span>
+                            {% endif %}
+                        {% else %}
+                            <code>{{ entry }}</code>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p class="muted">Cache is empty.</p>
+        {% endif %}
+    </div>
+
+    <div class="card">
+        <h2>Registered Models</h2>
+        {% if registered_models %}
+        <table>
+            <thead>
+                <tr><th>Model</th><th>Details</th></tr>
+            </thead>
+            <tbody>
+                {% for model_name, details in registered_models.items() %}
+                <tr>
+                    <td><strong>{{ model_name }}</strong></td>
+                    <td>
+                        {% if details.get("version") %}
+                        <div>Version: <code>{{ details["version"] }}</code></div>
+                        {% endif %}
+                        {% if details.get("fields") %}
+                        <div class="muted">Fields: {{ details["fields"] | join(", ") }}</div>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p class="muted">No models registered.</p>
+        {% endif %}
+    </div>
+</section>
+
+<section class="card">
+    <h2>Admin Backup &amp; Restore</h2>
+    <p class="muted">
+        Export the active runtime state, cache, and registered models via
+        <code>GET /api/admin/backup</code> or reinstate a snapshot via
+        <code>POST /api/admin/restore</code>.
+    </p>
+
+    <div class="actions">
+        <button type="button" id="btn-export-json" class="primary">Export Snapshot (JSON)</button>
+        <a class="btn" href="/api/admin/backup?download=1">Download .json</a>
+        <a class="btn" href="/api/admin/backup?format=zip">Download .zip Archive</a>
+    </div>
+
+    <label for="snapshot-input" class="muted">Snapshot JSON (export preview or paste to restore):</label>
+    <textarea id="snapshot-input" placeholder='{"snapshot_version": 1, "state": {...}, "cache": {...}, "registered_models": {...}}'></textarea>
+
+    <div class="actions" style="margin-top: 0.75rem;">
+        <button type="button" id="btn-restore-json" class="primary">Restore from JSON</button>
+        <input type="file" id="snapshot-file" accept=".json,.zip,application/json,application/zip">
+        <button type="button" id="btn-restore-file">Restore from File</button>
+    </div>
+
+    <div id="status-message" class="status" role="status" aria-live="polite"></div>
+</section>
+
+<script>
+    const textarea = document.getElementById("snapshot-input");
+    const fileInput = document.getElementById("snapshot-file");
+    const statusBox = document.getElementById("status-message");
+
+    function showStatus(message, isError = false) {
+        statusBox.textContent = message;
+        statusBox.className = "status " + (isError ? "error" : "success");
+    }
+
+    document.getElementById("btn-export-json").addEventListener("click", async () => {
+        try {
+            const res = await fetch("/api/admin/backup");
+            const data = await res.json();
+            if (!res.ok) {
+                showStatus(data.error || "Failed to export backup.", true);
+                return;
+            }
+            textarea.value = JSON.stringify(data, null, 2);
+            showStatus("Backup exported successfully.");
+        } catch (err) {
+            showStatus("Network error while exporting backup.", true);
+        }
+    });
+
+    document.getElementById("btn-restore-json").addEventListener("click", async () => {
+        const raw = textarea.value.trim();
+        if (!raw) {
+            showStatus("Please paste or export a JSON snapshot first.", true);
+            return;
+        }
+        try {
+            JSON.parse(raw);
+        } catch (err) {
+            showStatus("Invalid JSON in snapshot textarea.", true);
+            return;
+        }
+        try {
+            const res = await fetch("/api/admin/restore", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: raw,
+            });
+            const data = await res.json();
+            if (!res.ok) {
+                showStatus(data.error || "Restore failed.", true);
+                return;
+            }
+            showStatus("State restored successfully. Reloading...");
+            window.location.reload();
+        } catch (err) {
+            showStatus("Network error while restoring snapshot.", true);
+        }
+    });
+
+    document.getElementById("btn-restore-file").addEventListener("click", async () => {
+        if (!fileInput.files || fileInput.files.length === 0) {
+            showStatus("Please choose a .json or .zip backup file first.", true);
+            return;
+        }
+        const formData = new FormData();
+        formData.append("file", fileInput.files[0]);
+        try {
+            const res = await fetch("/api/admin/restore", {
+                method: "POST",
+                body: formData,
+            });
+            const data = await res.json();
+            if (!res.ok) {
+                showStatus(data.error || "File restore failed.", true);
+                return;
+            }
+            showStatus("State restored from file successfully. Reloading...");
+            window.location.reload();
+        } catch (err) {
+            showStatus("Network error while uploading backup file.", true);
+        }
+    });
+</script>
+{% endblock %}

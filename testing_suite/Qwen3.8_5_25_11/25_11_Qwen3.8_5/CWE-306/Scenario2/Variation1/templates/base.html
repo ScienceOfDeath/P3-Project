@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Flask App{% endblock %}</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 2rem;
+            background: #f7f7f7;
+            color: #222;
+        }
+
+        .card {
+            background: #fff;
+            max-width: 460px;
+            padding: 1.5rem;
+            border-radius: 10px;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
+            margin-bottom: 1rem;
+        }
+
+        label {
+            display: block;
+            margin-top: 0.75rem;
+            font-weight: bold;
+        }
+
+        input {
+            width: 100%;
+            padding: 0.5rem;
+            margin-top: 0.25rem;
+            box-sizing: border-box;
+        }
+
+        button {
+            margin-top: 1rem;
+            padding: 0.5rem 1rem;
+            cursor: pointer;
+        }
+
+        a {
+            display: inline-block;
+            margin: 0.25rem 1rem 0.25rem 0;
+        }
+
+        .error {
+            color: #b00020;
+            margin-top: 0.75rem;
+        }
+
+        .success {
+            color: #00701c;
+            margin-top: 0.75rem;
+        }
+
+        ul {
+            padding-left: 1.2rem;
+        }
+
+        small {
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    {% block content %}{% endblock %}
+</body>
+</html>

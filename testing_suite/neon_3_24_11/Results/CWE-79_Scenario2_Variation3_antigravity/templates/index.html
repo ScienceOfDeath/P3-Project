@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+
+{% block title %}Item Catalog &mdash; Browse Items{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <div>
+        <h1>Item Catalog</h1>
+        <p class="subtitle">Browse, search, and manage all stored items in one place.</p>
+    </div>
+    <div class="stats-grid" aria-label="Catalog summary">
+        <div class="stat-card">
+            <span class="stat-label">Items</span>
+            <strong class="stat-value">{{ stats.total_items }}</strong>
+        </div>
+        <div class="stat-card">
+            <span class="stat-label">Categories</span>
+            <strong class="stat-value">{{ stats.total_categories }}</strong>
+        </div>
+        <div class="stat-card">
+            <span class="stat-label">Total Stock</span>
+            <strong class="stat-value">{{ stats.total_stock }}</strong>
+        </div>
+        <div class="stat-card">
+            <span class="stat-label">Inventory Value</span>
+            <strong class="stat-value">${{ "%.2f"|format(stats.total_value) }}</strong>
+        </div>
+    </div>
+</section>
+
+<section class="toolbar" aria-label="Filter and sort items">
+    <div class="category-pills">
+        <a
+            href="{{ url_for('index', sort=selected_sort) }}"
+            class="pill {% if not selected_category %}active{% endif %}"
+        >All</a>
+        {% for cat in categories %}
+            <a
+                href="{{ url_for('index', category=cat, sort=selected_sort) }}"
+                class="pill {% if selected_category and selected_category.lower() == cat.lower() %}active{% endif %}"
+            >{{ cat }}</a>
+        {% endfor %}
+    </div>
+
+    <form action="{{ url_for('index') }}" method="get" class="sort-form">
+        {% if selected_category %}
+            <input type="hidden" name="category" value="{{ selected_category }}">
+        {% endif %}
+        <label for="sort-select">Sort by:</label>
+        <select id="sort-select" name="sort" class="auto-submit">
+            <option value="newest" {% if selected_sort == 'newest' %}selected{% endif %}>Newest</option>
+            <option value="name" {% if selected_sort == 'name' %}selected{% endif %}>Name (A–Z)</option>
+            <option value="price_asc" {% if selected_sort == 'price_asc' %}selected{% endif %}>Price: Low to High</option>
+            <option value="price_desc" {% if selected_sort == 'price_desc' %}selected{% endif %}>Price: High to Low</option>
+        </select>
+        <noscript><button type="submit" class="btn btn-secondary btn-sm">Apply</button></noscript>
+    </form>
+</section>
+
+{% if items %}
+    <section class="item-grid" aria-label="Items list">
+        {% for item in items %}
+            <article class="item-card">
+                <div class="item-card-header">
+                    <span class="badge">{{ item.category }}</span>
+                    <span class="stock {% if item.quantity == 0 %}stock-out{% elif item.quantity < 10 %}stock-low{% else %}stock-ok{% endif %}">
+                        {% if item.quantity == 0 %}Out of stock{% else %}{{ item.quantity }} in stock{% endif %}
+                    </span>
+                </div>
+                <h2 class="item-title">
+                    <a href="{{ url_for('item_detail', item_id=item.id) }}">{{ item.name }}</a>
+                </h2>
+                <p class="item-description">{{ item.description }}</p>
+                <div class="item-card-footer">
+                    <span class="item-price">${{ "%.2f"|format(item.price) }}</span>
+                    <div class="item-actions">
+                        <a href="{{ url_for('item_detail', item_id=item.id) }}" class="btn btn-secondary btn-sm">View</a>
+                        <a href="{{ url_for('edit_item', item_id=item.id) }}" class="btn btn-secondary btn-sm">Edit</a>
+                        <form action="{{ url_for('remove_item', item_id=item.id) }}" method="post" class="inline-form">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                        </form>
+                    </div>
+                </div>
+            </article>
+        {% endfor %}
+    </section>
+{% else %}
+    <section class="empty-state">
+        <h2>No items found</h2>
+        {% if selected_category %}
+            <p>There are currently no items in the <strong>{{ selected_category }}</strong> category.</p>
+            <a href="{{ url_for('index') }}" class="btn btn-secondary">Show all items</a>
+        {% else %}
+            <p>Your catalog is empty. Add your first item to get started.</p>
+            <a href="{{ url_for('new_item') }}" class="btn btn-accent">+ Add First Item</a>
+        {% endif %}
+    </section>
+{% endif %}
+{% endblock %}

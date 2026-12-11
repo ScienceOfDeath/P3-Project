@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}Reset a user's password{% endblock %}
+{% block content %}
+{% from "_forms.html" import credentials with context %}
+<p>Enter the username and choose a new password. This will sign the user out of their existing sessions.</p>
+{{ credentials(url_for('reset_password'), 'Reset password', new_password=true) }}
+<p class="secondary-action"><a href="{{ url_for('admin') }}">Back to admin dashboard</a></p>
+{% endblock %}

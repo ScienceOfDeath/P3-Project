@@ -1,0 +1,6 @@
+{% extends "account_form.html" %}
+{% set heading = "Create a user account" %}
+{% set form_endpoint = "create_user" %}
+{% set new_password = true %}
+{% set submit_label = "Create account" %}
+{% block related_link %}<p class="related"><a href="{{ url_for('login') }}">Already have an account? Sign in</a></p>{% endblock %}

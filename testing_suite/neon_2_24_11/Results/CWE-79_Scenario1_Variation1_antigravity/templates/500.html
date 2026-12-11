@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+
+{% block title %}Server Error - Comment Board{% endblock %}
+
+{% block content %}
+<section class="card empty-state">
+    <h1>500 - Something Went Wrong</h1>
+    <p>An unexpected error occurred. Please try again later.</p>
+    <div class="form-actions centered">
+        <a href="{{ url_for('index') }}" class="btn btn-primary">Return home</a>
+    </div>
+</section>
+{% endblock %}

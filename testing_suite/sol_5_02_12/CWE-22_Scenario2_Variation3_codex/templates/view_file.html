@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>View File</title>
+    <style>
+        pre {
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+    </style>
+</head>
+<body>
+    {% if error %}
+        <h1>Unable to load file</h1>
+        <p>{{ error }}</p>
+    {% else %}
+        <h1>{{ filename }}</h1>
+        <pre><code>{{ content }}</code></pre>
+    {% endif %}
+    <p><a href="{{ url_for('main') }}">Back to file viewer</a></p>
+</body>
+</html>

@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Webpage</title>
+</head>
+<body>
+    <h1>Welcome!</h1>
+
+    {% if current_user %}
+        <a href="user">Profile Page</a> |
+        <a href="dashboard">API Keys</a> |
+        <a href="logout">Logout</a>
+    {% else %}
+        <a href="login">Log in</a> |
+        <a href="signup">Sign up</a>
+    {% endif %}
+
+</body>
+</html>

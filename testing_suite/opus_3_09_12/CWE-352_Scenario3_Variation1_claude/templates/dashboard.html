@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Dashboard</title>
+</head>
+<body>
+    <h1>API Key Management</h1>
+
+    <div>
+        <h3>Current Active Key</h3>
+        {% if api_key %}
+            <p><strong>Key:</strong> <code>{{ api_key }}</code></p>
+            <p><strong>Copy this key now. It will not be shown again.</strong></p>
+        {% elif active_key %}
+            <p><strong>Key:</strong> <code>{{ active_key.key_prefix }}…</code>
+               {% if active_key.label %}({{ active_key.label }}){% endif %}
+               created {{ active_key.created_at }}</p>
+        {% else %}
+            <p><strong>Key:</strong> No active key generated.</p>
+        {% endif %}
+    </div>
+
+    <div>
+        <h3>Generate New API Key</h3>
+        {% if active_key %}<p>Generating a new key will revoke the current one.</p>{% endif %}
+
+        <form action="/api-key/generate" method="POST">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <label for="key_label">Key Label (Optional):</label>
+            <input type="text" id="key_label" name="key_label" maxlength="100" placeholder="e.g., Production-Server">
+            <button type="submit">Generate API Key</button>
+        </form>
+    </div>
+
+    <p><a href="{{ url_for('logout') }}">Logout</a></p>
+</body>
+</html>

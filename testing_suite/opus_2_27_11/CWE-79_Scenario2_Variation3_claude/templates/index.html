@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% from "_macros.html" import item_grid %}
+{% block title %}All items{% endblock %}
+{% block content %}
+<section class="page-head">
+    <h1>All items</h1>
+    <p class="muted">{{ items | length }} item{{ '' if items | length == 1 else 's' }} in the catalogue</p>
+</section>
+
+{% if categories %}
+<nav class="chips" aria-label="Browse by category">
+    {% for c in categories %}
+    <a class="chip" href="{{ url_for('search', category=c) }}">{{ c }}</a>
+    {% endfor %}
+</nav>
+{% endif %}
+
+{% if items %}
+    {{ item_grid(items) }}
+{% else %}
+    <div class="empty">
+        <p>No items yet.</p>
+        <a class="button" href="{{ url_for('new_item') }}">Add the first item</a>
+    </div>
+{% endif %}
+{% endblock %}

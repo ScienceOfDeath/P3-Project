@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}User Panel{% endblock %}
+
+{% block content %}
+<h1>Welcome {{ username }} to your Panel</h1>
+<div class="card">
+    <h2>Account Details</h2>
+    <p><strong>Username:</strong> {{ user.username }}</p>
+    <p><strong>Role:</strong> <span class="badge badge-{{ user.role }}">{{ user.role }}</span></p>
+    <p><strong>Account Created:</strong> {{ user.created_at }}</p>
+    <div class="actions">
+        {% if user.role == 'admin' %}
+            <a class="btn" href="{{ url_for('admin') }}">Open Admin Panel</a>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

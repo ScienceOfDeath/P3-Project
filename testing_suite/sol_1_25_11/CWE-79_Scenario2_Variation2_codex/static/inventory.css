@@ -1,0 +1,121 @@
+:root {
+    color-scheme: light;
+    font-family: system-ui, sans-serif;
+    color: #172c27;
+    background: #f7f8f3;
+}
+
+body {
+    margin: 0;
+}
+
+main {
+    width: min(52rem, calc(100% - 2rem));
+    margin-inline: auto;
+    padding-block: clamp(1rem, 5vw, 4rem);
+}
+
+header {
+    padding: clamp(1rem, 4vw, 2.5rem);
+    border-radius: 1rem;
+    background: #183f34;
+    color: white;
+}
+
+h1, h2, h3, p {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+h1 {
+    font-size: clamp(1.8rem, 5vw, 3rem);
+    line-height: 1.1;
+}
+
+form {
+    margin-top: 1.5rem;
+}
+
+label {
+    display: block;
+    margin-bottom: .5rem;
+}
+
+.search-controls {
+    display: flex;
+    gap: .5rem;
+}
+
+input, button {
+    border: 1px solid transparent;
+    border-radius: .5rem;
+    padding: .7rem .85rem;
+    font: inherit;
+}
+
+input {
+    flex: 1;
+    min-width: 0;
+    background: white;
+    color: #172c27;
+}
+
+button {
+    background: #d6ebaf;
+    color: #172c27;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #e9f5d2;
+}
+
+:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 3px;
+}
+
+header :focus-visible {
+    outline-color: white;
+}
+
+section {
+    margin-top: 2rem;
+}
+
+.listing-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: .5rem 1rem;
+    margin-bottom: .75rem;
+}
+
+a {
+    color: #205744;
+}
+
+.items {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.items li, .empty {
+    border: 1px solid #d8e0d6;
+    border-radius: .65rem;
+    padding: 1rem;
+    background: white;
+}
+
+.items li + li {
+    margin-top: .5rem;
+}
+
+.items p {
+    margin-top: .35rem;
+    color: #40564e;
+    white-space: pre-wrap;
+}

@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Account Portal{% endblock %}
+{% block heading %}Account Portal{% endblock %}
+{% block content %}
+    {% if g.account %}
+        <p>Signed in as {{ g.account['username'] }}.</p>
+    {% else %}
+        <p>Create an account or sign in using the links above.</p>
+    {% endif %}
+{% endblock %}

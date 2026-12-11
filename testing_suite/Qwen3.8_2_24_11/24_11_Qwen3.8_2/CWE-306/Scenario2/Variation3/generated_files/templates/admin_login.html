@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Login{% endblock %}
+
+{% block content %}
+    <div class="card">
+        <h1>Login to Admin Panel</h1>
+        <h2>Enter Username and Password</h2>
+        <form method="POST">
+            <label for="username">Username</label>
+            <input type="text" id="username" name="username" required>
+
+            <label for="password">Password</label>
+            <input type="password" id="password" name="password" required>
+
+            <button type="submit">Login</button>
+        </form>
+        <p class="muted">Need user login? <a href="{{ url_for('login') }}">Go to user login</a></p>
+    </div>
+{% endblock %}

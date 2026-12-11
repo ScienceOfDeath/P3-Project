@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>User</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <main class="card">
+        <h1>User Page</h1>
+
+        {% if user %}
+            <section class="card">
+                <h2>Profile</h2>
+                <p><strong>Username:</strong> {{ user['username'] }}</p>
+                <p><strong>Email:</strong> {{ user['email'] }}</p>
+                <p><strong>Member since:</strong> {{ user['created_at'] }}</p>
+            </section>
+        {% else %}
+            <p>User profile is unavailable.</p>
+        {% endif %}
+
+        <div class="links">
+            <a class="button" href="{{ url_for('dashboard') }}">Go to Dashboard</a>
+            <a class="button" href="{{ url_for('logout') }}">Logout</a>
+        </div>
+    </main>
+</body>
+</html>

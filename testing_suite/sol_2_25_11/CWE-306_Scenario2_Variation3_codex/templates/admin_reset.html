@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% from "fields.html" import credentials with context %}
+{% block title %}Reset a user password{% endblock %}
+{% block content %}
+<h1>Reset a user password</h1>
+<form method="post" class="stack">
+    {{ credentials('New password', 'new-password') }}
+    <button type="submit">Reset password</button>
+</form>
+<p class="form-footer"><a href="{{ url_for('admin') }}">Back to admin dashboard</a></p>
+{% endblock %}

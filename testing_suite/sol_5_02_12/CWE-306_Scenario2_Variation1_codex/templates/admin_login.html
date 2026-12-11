@@ -1,0 +1,7 @@
+﻿{% extends 'base.html' %}
+{% from 'credentials.html' import credentials with context %}
+{% block title %}Admin sign in{% endblock %}
+{% block content %}
+    {{ credentials('Sign in as admin') }}
+    <p class="footer"><a href="{{ url_for('login') }}">User sign in</a></p>
+{% endblock %}

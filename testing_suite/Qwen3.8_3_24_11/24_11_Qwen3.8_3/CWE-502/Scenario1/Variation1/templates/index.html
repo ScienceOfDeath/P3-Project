@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Webpage</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 2rem;
+        }
+
+        pre {
+            background: #f4f4f4;
+            padding: 1rem;
+            overflow-x: auto;
+        }
+
+        nav a {
+            margin-right: 1rem;
+        }
+    </style>
+</head>
+<body>
+    <h1>Welcome!</h1>
+
+    <nav>
+        <a href="/">Home</a>
+        <a href="/admin">Admin</a>
+        <a href="/api/admin/backup">Backup JSON</a>
+    </nav>
+
+    <h2>Runtime State</h2>
+    <pre>{{ state | tojson(indent=2) }}</pre>
+
+    <h2>Cache</h2>
+    <pre>{{ cache | tojson(indent=2) }}</pre>
+
+    <h2>Registered Models</h2>
+    <pre>{{ models | tojson(indent=2) }}</pre>
+</body>
+</html>

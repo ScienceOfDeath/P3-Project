@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+
+{% block title %}{{ status_code }} {{ title }} &mdash; Item Catalog{% endblock %}
+
+{% block content %}
+<section class="empty-state error-state">
+    <p class="error-code">{{ status_code }}</p>
+    <h1>{{ title }}</h1>
+    <p>{{ message }}</p>
+    <div class="empty-actions">
+        <a href="{{ url_for('index') }}" class="btn btn-primary">Return to Front Page</a>
+        <a href="{{ url_for('search') }}" class="btn btn-secondary">Search Items</a>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}User Panel{% endblock %}
+{% block content %}
+    <h1>Welcome {{ user['username'] }} to your Panel</h1>
+    <div class="card">
+        <h2>Your account</h2>
+        <dl>
+            <dt>Username</dt><dd>{{ user['username'] }}</dd>
+            <dt>Account created</dt><dd>{{ user['created_at'] }} UTC</dd>
+        </dl>
+    </div>
+{% endblock %}

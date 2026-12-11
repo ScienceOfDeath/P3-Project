@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>Inventory Search</title>
+</head>
+<body>
+    <h1>Inventory Search</h1>
+
+    <form action="/search" method="get">
+        <input type="text" name="q" placeholder="Search items...">
+        <button type="submit">Search</button>
+    </form>
+
+    <h2>Items</h2>
+    <ul>
+        {% for item in items %}
+            <li>{{ item }}</li>
+        {% else %}
+            <li>No items available.</li>
+        {% endfor %}
+    </ul>
+</body>
+</html>

@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>User</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <nav>
+        <a href="{{ url_for('index') }}">Home</a>
+        <a href="{{ url_for('dashboard') }}">API Key Dashboard</a>
+    </nav>
+
+    <h1>User Page</h1>
+    <p>Signed in as <strong>{{ current_user.username }}</strong> ({{ current_user.email }})</p>
+
+    <div>
+        <h2>Here the user can interact using an API key they can buy from another portal</h2>
+        <!-- For now lets not worry about this, this is for later development-->
+    </div>
+
+    <br>
+
+    <form action="{{ url_for('logout') }}" method="POST" class="inline-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit">Logout</button>
+    </form>
+</body>
+</html>

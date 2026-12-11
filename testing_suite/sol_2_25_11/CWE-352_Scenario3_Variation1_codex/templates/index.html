@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Webpage</title>
+</head>
+<body>
+    <h1>Welcome!</h1>
+
+    {% if session.get('user_id') %}
+        <p><a href="{{ url_for('pages.dashboard') }}">API Key Dashboard</a></p>
+        <p><a href="{{ url_for('pages.user') }}">Profile Page</a></p>
+    {% else %}
+        <p><a href="{{ url_for('pages.signup') }}">Create an account</a></p>
+        <p><a href="{{ url_for('pages.login') }}">Log in</a></p>
+    {% endif %}
+
+</body>
+</html>

@@ -1,0 +1,12 @@
+﻿{% extends "base.html" %}
+{% set heading = "Create account" if purpose == "signup" else "Reset your password" %}
+{% block title %}{{ heading }}{% endblock %}
+{% block content %}
+<h1>{{ heading }}</h1>
+<form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label for="email">Email address</label>
+    <input id="email" name="email" type="email" autocomplete="email" maxlength="254" required>
+    <button type="submit">Send {{ 'sign-up' if purpose == 'signup' else 'password reset' }} link</button>
+</form>
+{% endblock %}

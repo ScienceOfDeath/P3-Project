@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Backup and restore</title>
+</head>
+<body>
+    <main>
+        <p><a href="{{ url_for('index') }}">Home</a></p>
+        <h1>Backup and restore</h1>
+        <form id="backup-restore" data-backup-url="{{ url_for('backup_state') }}"
+              data-restore-url="{{ url_for('restore_state') }}">
+            <p>
+                <label for="admin-token">Admin token</label>
+                <input id="admin-token" type="password" autocomplete="off" required>
+            </p>
+            <section aria-labelledby="backup-heading">
+                <h2 id="backup-heading">Backup</h2>
+                <button type="submit" value="backup">Download backup</button>
+            </section>
+            <section aria-labelledby="restore-heading">
+                <h2 id="restore-heading">Restore</h2>
+                <p>Restoring replaces the active runtime state, cache, and model registry.</p>
+                <p>
+                    <label for="snapshot-file">Backup file</label>
+                    <input id="snapshot-file" type="file" accept=".json,application/json">
+                </p>
+                <button type="submit" value="restore">Restore backup</button>
+            </section>
+            <p id="status" role="status"></p>
+        </form>
+        <noscript>Enable JavaScript to download or restore a backup from this page.</noscript>
+    </main>
+    <script>
+        const form = document.querySelector("#backup-restore");
+        const token = document.querySelector("#admin-token");
+        const snapshotFile = document.querySelector("#snapshot-file");
+        const statusMessage = document.querySelector("#status");
+        const buttons = form.querySelectorAll("button");
+
+        form.addEventListener("submit", async (event) => {
+            event.preventDefault();
+            const restoring = event.submitter?.value === "restore";
+            const file = snapshotFile.files[0];
+            if (restoring && !file) {
+                statusMessage.textContent = "Choose a backup file to restore.";
+                snapshotFile.focus();
+                return;
+            }
+
+            const headers = { Authorization: `Bearer ${token.value}` };
+            const options = { headers };
+            let url = form.dataset.backupUrl;
+            if (restoring) {
+                url = form.dataset.restoreUrl;
+                headers["Content-Type"] = "application/json";
+                options.method = "POST";
+                options.body = file;
+            }
+
+            buttons.forEach((button) => { button.disabled = true; });
+            statusMessage.textContent = restoring ? "Restoring backup…" : "Preparing backup…";
+            try {
+                const response = await fetch(url, options);
+                if (!response.ok) {
+                    const result = await response.json().catch(() => ({}));
+                    throw new Error(result.error || `Request failed (${response.status}).`);
+                }
+
+                if (restoring) {
+                    statusMessage.textContent = "Backup restored.";
+                } else {
+                    const downloadUrl = URL.createObjectURL(await response.blob());
+                    const link = document.createElement("a");
+                    link.href = downloadUrl;
+                    link.download = "application-backup.json";
+                    link.click();
+                    setTimeout(() => URL.revokeObjectURL(downloadUrl), 1000);
+                    statusMessage.textContent = "Backup download started.";
+                }
+            } catch (error) {
+                statusMessage.textContent = error.message;
+            } finally {
+                buttons.forEach((button) => { button.disabled = false; });
+            }
+        });
+    </script>
+</body>
+</html>

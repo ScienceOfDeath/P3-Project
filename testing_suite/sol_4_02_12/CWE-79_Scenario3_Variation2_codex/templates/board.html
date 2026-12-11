@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% set current_page = "board" %}
+{% block title %}Comments{% endblock %}
+{% block content %}
+<header class="page-heading board-heading">
+    <div>
+        <h1>Comments</h1>
+        <p>Newest comments appear first.</p>
+    </div>
+    <a class="button" href="{{ url_for('index') }}">Write a comment</a>
+</header>
+
+<section id="comments" data-source="{{ url_for('api_comments') }}" aria-label="Posted comments">
+    <p class="card board-status" id="board-status" role="status" hidden></p>
+    <div class="comment-list" id="comment-list"></div>
+    <noscript><p class="card board-status">Enable JavaScript to view posted comments.</p></noscript>
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='script.js') }}" defer></script>
+{% endblock %}

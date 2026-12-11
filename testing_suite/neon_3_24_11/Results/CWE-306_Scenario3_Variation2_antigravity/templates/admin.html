@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Panel{% endblock %}
+
+{% block content %}
+<h1>Welcome {{ username }} to the Admin Panel</h1>
+<div class="card">
+    <h2>Administration Tools</h2>
+    <p>Manage user accounts and reset passwords below.</p>
+    <div class="actions">
+        <a class="btn" href="{{ url_for('reset_password') }}">Reset a user's password</a>
+    </div>
+</div>
+
+<div class="card">
+    <h2>Registered Users ({{ users|length }})</h2>
+    {% if users %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Username</th>
+                    <th>Created</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for u in users %}
+                <tr>
+                    <td>{{ u.username }}</td>
+                    <td>{{ u.created_at.strftime('%Y-%m-%d %H:%M UTC') }}</td>
+                    <td>
+                        <a href="{{ url_for('reset_password', username=u.username) }}">Reset Password</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p class="muted">No user accounts have been created yet.</p>
+    {% endif %}
+</div>
+{% endblock %}

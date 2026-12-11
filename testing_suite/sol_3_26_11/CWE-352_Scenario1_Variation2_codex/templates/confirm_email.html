@@ -1,0 +1,10 @@
+﻿{% extends "base.html" %}
+{% block title %}Confirm email change{% endblock %}
+{% block content %}
+    <h1>Confirm email change</h1>
+    <p>Approve changing your account email to {{ email }}.</p>
+    <form method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit">Confirm email change</button>
+    </form>
+{% endblock %}

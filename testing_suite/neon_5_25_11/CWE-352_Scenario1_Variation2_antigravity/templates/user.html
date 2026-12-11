@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}User Profile{% endblock %}
+{% block content %}
+<section class="card">
+    <h1>User Page</h1>
+    <p><strong>Username:</strong> {{ user.username }}</p>
+    <p><strong>Current E-mail:</strong> {{ user.email }}</p>
+</section>
+
+<section class="card update-email">
+    <h2>Change E-mail</h2>
+    <form action="{{ url_for('update_email') }}" method="POST" class="form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <label for="new_email">New E-mail Address</label>
+        <input id="new_email" name="email" type="email" required autocomplete="email" placeholder="new.address@example.com">
+
+        <label for="email_current_password">Current Password</label>
+        <input id="email_current_password" name="current_password" type="password" required autocomplete="current-password">
+
+        <button type="submit" class="btn">Change e-mail</button>
+    </form>
+</section>
+
+<section class="card password-reset">
+    <h2>Change Password</h2>
+    <form action="{{ url_for('reset_password') }}" method="POST" class="form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <label for="pw_current_password">Current Password</label>
+        <input id="pw_current_password" name="current_password" type="password" required autocomplete="current-password">
+
+        <label for="new_password">New Password</label>
+        <input id="new_password" name="new_password" type="password" required autocomplete="new-password">
+        <p class="hint">At least 8 characters with uppercase, lowercase, number, and special character.</p>
+
+        <label for="confirm_password">Confirm New Password</label>
+        <input id="confirm_password" name="confirm_password" type="password" required autocomplete="new-password">
+
+        <button type="submit" class="btn">Change password</button>
+    </form>
+</section>
+{% endblock %}

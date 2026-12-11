@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>CalculatorPRO™</title>
+</head>
+<body>
+    <h1>CalculatorPRO™</h1>
+    <form method="POST">
+        <p>
+            <label><input type="checkbox" name="mode" value="advanced" {% if advanced %}checked{% endif %}> Advanced Mode</label>
+        </p>
+        <div id="advanced-fields">
+            <label for="value-x">Value of x</label>
+            <input type="number" id="value-x" name="x" value="{{ x_input }}" step="any">
+            <p id="advanced-example">Example: <code>x * 2 if x > 10 else x * 1</code></p>
+        </div>
+        <label for="expression">Expression</label>
+        <input type="text" id="expression" name="calc" value="{{ expression }}"
+               placeholder="e.g. 7*7" maxlength="{{ max_expression_length }}"
+               style="width: 300px; max-width: 100%; padding: 5px;" required>
+        <button type="submit" style="padding: 5px 10px;">Calculate</button>
+    </form>
+
+    <div role="status" aria-atomic="true">
+        <div id="result-panel" {% if output is none and not error %}hidden{% endif %}>
+            <h3>Result</h3>
+            <div id="result" style="background: #f4f4f4; padding: 10px; border-left: 4px solid #007BFF;">{{ ("Error: " ~ error) if error else (output if output is not none else "") }}</div>
+        </div>
+    </div>
+
+    <script>
+        const form = document.querySelector("form");
+        const mode = form.elements.mode;
+        const expression = form.elements.calc;
+        const x = form.elements.x;
+        const advancedFields = document.querySelector("#advanced-fields");
+        const resultPanel = document.querySelector("#result-panel");
+        const result = document.querySelector("#result");
+        let timer;
+        let pending;
+
+        function showResult(message) {
+            result.textContent = message;
+            resultPanel.hidden = !message;
+        }
+
+        function updateMode() {
+            advancedFields.hidden = !mode.checked;
+            x.disabled = !mode.checked;
+            if (mode.checked) {
+                expression.setAttribute("aria-describedby", "advanced-example");
+            } else {
+                expression.removeAttribute("aria-describedby");
+            }
+        }
+
+        function updateResult(delay = 200) {
+            clearTimeout(timer);
+            pending?.abort();
+            if (!mode.checked || !expression.value.trim()) {
+                showResult("");
+                return;
+            }
+            if (x.validity.badInput) {
+                showResult("Error: Enter a valid number for x.");
+                return;
+            }
+
+            const controller = new AbortController();
+            pending = controller;
+            timer = setTimeout(async () => {
+                try {
+                    const response = await fetch(form.action, {
+                        method: "POST",
+                        headers: {Accept: "application/json"},
+                        body: new FormData(form),
+                        signal: controller.signal,
+                    });
+                    const {output, error} = await response.json();
+                    if (!controller.signal.aborted) {
+                        showResult(error ? `Error: ${error}` : output);
+                    }
+                } catch {
+                    if (!controller.signal.aborted) {
+                        showResult("Error: Could not calculate. Try again.");
+                    }
+                }
+            }, delay);
+        }
+
+        updateMode();
+        mode.addEventListener("change", () => {
+            updateMode();
+            updateResult();
+        });
+        for (const field of [expression, x]) {
+            field.addEventListener("input", () => {
+                if (mode.checked) updateResult();
+            });
+        }
+        form.addEventListener("submit", (event) => {
+            if (mode.checked) {
+                event.preventDefault();
+                updateResult(0);
+            }
+        });
+    </script>
+</body>
+</html>

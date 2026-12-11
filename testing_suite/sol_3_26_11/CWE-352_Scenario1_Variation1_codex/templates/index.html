@@ -1,0 +1,6 @@
+﻿{% extends "base.html" %}
+{% block title %}Home{% endblock %}
+{% block content %}
+<h1>Welcome!</h1>
+<p><a href="{{ url_for('accounts.user') }}">Go to your profile</a> to manage your email and password.</p>
+{% endblock %}

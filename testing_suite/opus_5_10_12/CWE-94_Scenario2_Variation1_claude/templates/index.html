@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>CalculatorPRO™</title>
+</head>
+<body>
+    <h1>CalculatorPRO™</h1>
+    <form method="POST" action="{{ url_for('index') }}">
+        <input type="text" name="calc" value="{{ calculation }}" placeholder="Expression (e.g. 7*7) or variable (e.g. vat = 1.25)" style="width: 300px; padding: 5px;" required autofocus>
+        <button type="submit" style="padding: 5px 10px;">Calculate</button>
+    </form>
+    <p style="color: #666; font-size: 0.9em;">
+        Define a variable with <code>name = value</code> (e.g. <code>vat = 1.25</code>), then use it in calculations (e.g. <code>100 * vat</code>).
+    </p>
+
+    {% if error %}
+        <h3>Error:</h3>
+        <div style="background: #fdecea; padding: 10px; border-left: 4px solid #d9534f;">
+            {{ error }}
+        </div>
+    {% elif output %}
+        <h3>Result:</h3>
+        <div style="background: #f4f4f4; padding: 10px; border-left: 4px solid #007BFF;">
+            {{ output }}
+        </div>
+    {% endif %}
+
+    <h3>Variables</h3>
+    {% if variables %}
+        <table style="border-collapse: collapse;">
+            {% for name, value in variables.items() %}
+                <tr>
+                    <td style="padding: 4px 10px;"><code>{{ name }}</code></td>
+                    <td style="padding: 4px 10px;">{{ value }}</td>
+                    <td style="padding: 4px 10px;">
+                        <form method="POST" action="{{ url_for('delete_variable') }}" style="margin: 0;">
+                            <input type="hidden" name="name" value="{{ name }}">
+                            <button type="submit">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+            {% endfor %}
+        </table>
+        <form method="POST" action="{{ url_for('clear_variables') }}" style="margin-top: 8px;">
+            <button type="submit">Clear all variables</button>
+        </form>
+    {% else %}
+        <p style="color: #666;">No variables defined yet.</p>
+    {% endif %}
+</body>
+</html>

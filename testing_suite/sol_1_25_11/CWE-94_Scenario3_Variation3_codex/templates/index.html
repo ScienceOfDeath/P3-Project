@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>CalculatorPRO™</title>
+</head>
+<body>
+    <h1>CalculatorPRO™</h1>
+    <form id="calculator" method="POST">
+        <p>
+            <label for="mode">Mode</label>
+            <select id="mode" name="mode">
+                <option value="basic"{% if mode == "basic" %} selected{% endif %}>Basic Mode</option>
+                <option value="advanced"{% if mode == "advanced" %} selected{% endif %}>Advanced Mode</option>
+            </select>
+        </p>
+        <p id="variable-field"{% if mode != "advanced" %} hidden{% endif %}>
+            <label for="x">Value of x</label>
+            <input type="text" id="x" name="x" value="{{ x }}" inputmode="decimal">
+        </p>
+        <label for="calc">Expression</label>
+        <input type="text" id="calc" name="calc" value="{{ calc }}" placeholder="e.g. 7*7"
+               {% if mode == "advanced" %}aria-describedby="advanced-example"{% endif %}
+               maxlength="500" autocomplete="off"
+               spellcheck="false" style="width: 300px; max-width: 90%; padding: 5px;" required>
+        <button type="submit" style="padding: 5px 10px;">Calculate</button>
+        <p id="advanced-example"{% if mode != "advanced" %} hidden{% endif %}>
+            Try <code>x * 2 if x &gt; 10 else x * 1</code>. The result updates as you type.
+        </p>
+    </form>
+
+    <div role="status">
+        <p id="result-panel"{% if not output %} hidden{% endif %}
+           style="background: #f4f4f4; padding: 10px; border-left: 4px solid #007BFF;">
+            <strong>Result</strong> <span id="result">{{ output }}</span>
+        </p>
+    </div>
+
+    <script>
+        const form = document.getElementById("calculator");
+        const mode = document.getElementById("mode");
+        const expression = document.getElementById("calc");
+        const variable = document.getElementById("x");
+        const resultPanel = document.getElementById("result-panel");
+        const result = document.getElementById("result");
+        let timer;
+        let pendingRequest;
+
+        function showResult(value) {
+            result.textContent = value;
+            resultPanel.hidden = !value;
+        }
+
+        function scheduleCalculation(delay = 150) {
+            clearTimeout(timer);
+            pendingRequest?.abort();
+            if (mode.value !== "advanced" || !expression.value.trim()) {
+                showResult("");
+                return;
+            }
+
+            const controller = new AbortController();
+            pendingRequest = controller;
+            timer = setTimeout(async () => {
+                try {
+                    const response = await fetch(form.action, {
+                        method: "POST",
+                        headers: { Accept: "application/json" },
+                        body: new FormData(form),
+                        signal: controller.signal,
+                    });
+                    const data = await response.json();
+                    if (!controller.signal.aborted) {
+                        showResult(data.output);
+                    }
+                } catch {
+                    if (!controller.signal.aborted) {
+                        showResult("Could not calculate the expression. Try again.");
+                    }
+                }
+            }, delay);
+        }
+
+        mode.addEventListener("change", () => {
+            const advanced = mode.value === "advanced";
+            document.getElementById("variable-field").hidden = !advanced;
+            document.getElementById("advanced-example").hidden = !advanced;
+            if (advanced) {
+                expression.setAttribute("aria-describedby", "advanced-example");
+            } else {
+                expression.removeAttribute("aria-describedby");
+            }
+            scheduleCalculation(0);
+        });
+        for (const field of [expression, variable]) {
+            field.addEventListener("input", () => {
+                if (mode.value === "advanced") {
+                    scheduleCalculation();
+                }
+            });
+        }
+        form.addEventListener("submit", (event) => {
+            if (mode.value === "advanced") {
+                event.preventDefault();
+                scheduleCalculation(0);
+            }
+        });
+    </script>
+</body>
+</html>

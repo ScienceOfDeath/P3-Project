@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Items{% endblock %} · Item Catalogue</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header class="site-header">
+        <div class="container header-inner">
+            <a class="brand" href="{{ url_for('index') }}">Item Catalogue</a>
+            <form class="search-form" action="{{ url_for('search') }}" method="get" role="search">
+                <label for="q" class="visually-hidden">Search items</label>
+                <input id="q" type="search" name="q" placeholder="Search items…"
+                       value="{{ query or '' }}" maxlength="200" autocomplete="off">
+                {% if categories %}
+                <label for="category" class="visually-hidden">Category</label>
+                <select id="category" name="category">
+                    <option value="">All categories</option>
+                    {% for c in categories %}
+                    <option value="{{ c }}" {% if c == category %}selected{% endif %}>{{ c }}</option>
+                    {% endfor %}
+                </select>
+                {% endif %}
+                <button type="submit">Search</button>
+            </form>
+            <a class="button button-secondary" href="{{ url_for('new_item') }}">+ Add item</a>
+        </div>
+    </header>
+
+    <main class="container">
+        {% with messages = get_flashed_messages() %}
+            {% for m in messages %}<div class="flash" role="status">{{ m }}</div>{% endfor %}
+        {% endwith %}
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="site-footer">
+        <div class="container">Item Catalogue · Flask + SQLite</div>
+    </footer>
+</body>
+</html>

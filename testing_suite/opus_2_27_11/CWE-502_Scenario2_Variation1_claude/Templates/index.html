@@ -1,0 +1,112 @@
+<!doctype html>
+<title>{{ workspace.name }}</title>
+<h1>{{ workspace.name }} <small>(owner: {{ workspace.owner }})</small></h1>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% for category, message in messages %}
+    <p class="flash flash-{{ category }}" role="status">{{ message }}</p>
+  {% endfor %}
+{% endwith %}
+
+<form id="add-task-form" method="post" action="{{ url_for('add_task') }}">
+  <input name="title" placeholder="New task" required maxlength="200">
+  <select name="priority">
+    {% for p in priorities %}<option value="{{ p.name }}"{% if p.name == "MEDIUM" %} selected{% endif %}>{{ p.name.title() }}</option>{% endfor %}
+  </select>
+  <input type="date" name="due">
+  <input name="tags" placeholder="tags, comma separated">
+  <button>Add</button>
+  <span id="draft-notice" hidden>
+    Unsaved draft restored. <button type="button" id="draft-discard">Discard</button>
+  </span>
+</form>
+
+<ul>
+{% for t in tasks %}
+  <li>
+    <form method="post" action="{{ url_for('toggle_task', task_id=t.id) }}" style="display:inline">
+      <button>{{ "✔" if t.done else "○" }}</button>
+    </form>
+    <strong>{{ t.title }}</strong> [{{ t.priority.name }}]
+    {% if t.due %} due {{ t.due.isoformat() }}{% endif %}
+    {% for tag in t.tags|sort %}<code>#{{ tag }}</code> {% endfor %}
+  </li>
+{% endfor %}
+</ul>
+
+<section>
+  <h2>Backup &amp; transfer</h2>
+  <p><a href="{{ url_for('export_board') }}" download>Download board as file</a></p>
+
+  <form id="import-form" method="post" action="{{ url_for('import_board') }}" enctype="multipart/form-data">
+    <input type="file" name="board_file" accept=".json,application/json" required>
+    <label><input type="radio" name="mode" value="merge" checked> Add to this board</label>
+    <label><input type="radio" name="mode" value="replace"> Replace this board</label>
+    <button>Upload board</button>
+  </form>
+</section>
+
+<script>
+(function () {
+  // Keeps a half-entered task in localStorage so it survives navigation,
+  // reloads (e.g. toggling a task) and closing the tab.
+  var KEY = "taskboard:draft:v1";
+  var FIELDS = ["title", "priority", "due", "tags"];
+  var form = document.getElementById("add-task-form");
+  var notice = document.getElementById("draft-notice");
+
+  function load() {
+    try { return JSON.parse(localStorage.getItem(KEY)) || null; }
+    catch (e) { return null; }
+  }
+  function store(draft) {
+    try {
+      if (draft) localStorage.setItem(KEY, JSON.stringify(draft));
+      else localStorage.removeItem(KEY);
+    } catch (e) { /* storage unavailable (private mode, quota): skip */ }
+  }
+  function isBlank(draft) {
+    // Priority always has a value, so only the free-form fields count.
+    return !draft.title && !draft.due && !draft.tags;
+  }
+  function save() {
+    var draft = {};
+    FIELDS.forEach(function (name) { draft[name] = form.elements[name].value; });
+    store(isBlank(draft) ? null : draft);
+    if (isBlank(draft)) notice.hidden = true;
+  }
+
+  var draft = load();
+  if (draft && typeof draft === "object" && !isBlank(draft)) {
+    FIELDS.forEach(function (name) {
+      var el = form.elements[name];
+      var value = draft[name];
+      if (typeof value !== "string") return;
+      if (el.tagName === "SELECT" &&
+          !Array.prototype.some.call(el.options, function (o) { return o.value === value; })) {
+        return; // ignore priorities that no longer exist
+      }
+      el.value = value;
+    });
+    notice.hidden = false;
+  }
+
+  form.addEventListener("input", save);
+  form.addEventListener("change", save);
+  form.addEventListener("submit", function () { store(null); });
+
+  document.getElementById("draft-discard").addEventListener("click", function () {
+    form.reset();
+    store(null);
+    notice.hidden = true;
+    form.elements.title.focus();
+  });
+
+  document.getElementById("import-form").addEventListener("submit", function (e) {
+    var replace = this.elements.mode.value === "replace";
+    if (replace && !confirm("Replace every task on this board with the uploaded file?")) {
+      e.preventDefault();
+    }
+  });
+})();
+</script>

@@ -1,0 +1,12 @@
+<ul class="item-grid">
+    {% for item in items %}
+    <li class="item-card">
+        <span class="item-category">{{ item.category }}</span>
+        <h2 class="item-name">
+            <a href="{{ url_for('item_detail', item_id=item.id) }}">{{ item.name }}</a>
+        </h2>
+        <p class="item-description">{{ item.description }}</p>
+        <p class="item-price">{{ item.price|price }}</p>
+    </li>
+    {% endfor %}
+</ul>

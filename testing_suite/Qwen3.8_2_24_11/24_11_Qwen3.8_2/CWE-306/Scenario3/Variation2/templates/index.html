@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+
+{% block title %}Home{% endblock %}
+
+{% block content %}
+    <div class="card">
+        <h1>Welcome</h1>
+        <p>
+            This application supports user account creation, separate user and admin login pages,
+            role-based home pages, and an admin password reset panel.
+        </p>
+
+        <div class="links">
+            <a class="button" href="{{ url_for('create_user') }}">Create User Account</a>
+            <a class="button" href="{{ url_for('login') }}">User Login</a>
+            <a class="button" href="{{ url_for('admin_login') }}">Admin Login</a>
+        </div>
+    </div>
+{% endblock %}

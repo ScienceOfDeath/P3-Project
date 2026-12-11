@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Panel</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <h1>Welcome {{ username }} to your Panel</h1>
+    <div class="card">
+        <p>You are logged in as <strong>{{ username }}</strong>.</p>
+        <div class="actions-row">
+            <a class="btn btn-secondary" href="{{ url_for('index') }}">Home</a>
+            <a class="btn btn-danger" href="{{ url_for('logout') }}">Logout</a>
+        </div>
+    </div>
+
+</body>
+</html>

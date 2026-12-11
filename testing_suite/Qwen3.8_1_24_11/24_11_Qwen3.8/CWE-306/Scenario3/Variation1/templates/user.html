@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Panel</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 0; background: #f4f4f4; }
+        header { background: #222; color: #fff; padding: 1rem; }
+        .container { max-width: 900px; margin: 2rem auto; padding: 0 1rem; }
+        .card { background: #fff; padding: 1.5rem; border-radius: 8px; box-shadow: 0 2px 6px rgba(0,0,0,0.1); }
+        .button { display: inline-block; margin-top: 1rem; padding: 0.6rem 1rem; background: #dc2626; color: #fff; text-decoration: none; border-radius: 4px; }
+        .button:hover { background: #b91c1c; }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>User Panel</h1>
+    </header>
+    <div class="container">
+        <div class="card">
+            <h2>Welcome, {{ username }}</h2>
+            <p>You are logged in as a regular user.</p>
+            <a class="button" href="{{ url_for('logout') }}">Logout</a>
+        </div>
+    </div>
+</body>
+</html>

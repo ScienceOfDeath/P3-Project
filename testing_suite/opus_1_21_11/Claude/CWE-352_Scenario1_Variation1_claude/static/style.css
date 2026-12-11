@@ -1,0 +1,68 @@
+body {
+    font-family: system-ui, sans-serif;
+    margin: 0;
+    color: #222;
+}
+
+nav {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+    padding: 0.75rem 1.5rem;
+    background: #f2f2f2;
+}
+
+main {
+    max-width: 32rem;
+    padding: 1rem 1.5rem;
+}
+
+form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    margin-bottom: 1.5rem;
+}
+
+form.inline {
+    display: inline;
+    margin: 0;
+}
+
+input {
+    padding: 0.4rem;
+    font-size: 1rem;
+}
+
+button {
+    margin-top: 0.5rem;
+    padding: 0.5rem;
+    font-size: 1rem;
+    cursor: pointer;
+}
+
+button.link {
+    margin: 0;
+    padding: 0;
+    border: none;
+    background: none;
+    color: #0645ad;
+    text-decoration: underline;
+    font-size: inherit;
+}
+
+.flash {
+    padding: 0.6rem 0.8rem;
+    margin-bottom: 1rem;
+    border-radius: 4px;
+}
+
+.flash-success {
+    background: #e3f6e5;
+    border: 1px solid #7bc47f;
+}
+
+.flash-error {
+    background: #fbe4e4;
+    border: 1px solid #e08585;
+}

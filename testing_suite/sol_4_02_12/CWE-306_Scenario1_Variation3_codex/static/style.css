@@ -1,0 +1,111 @@
+﻿:root {
+    color-scheme: light;
+    font: 100%/1.5 system-ui, sans-serif;
+    color: #172433;
+    background: #edf2f6;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; }
+a { color: #174872; }
+a:hover { text-decoration-thickness: 2px; }
+
+.site-header {
+    background: #fff;
+    border-bottom: 1px solid #c9d5df;
+}
+
+.nav {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: .75rem 1.25rem;
+    max-width: 64rem;
+    margin: auto;
+    padding: 1rem 1.25rem;
+}
+
+.brand {
+    margin-inline-end: auto;
+    color: #172433;
+    font-weight: 750;
+    text-decoration: none;
+}
+
+.nav-link {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: #174872;
+    font: inherit;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+.panel {
+    max-width: 35rem;
+    margin: clamp(2rem, 8vw, 5rem) auto;
+    width: calc(100% - 2rem);
+    padding: clamp(1.25rem, 5vw, 2.5rem);
+    border: 1px solid #c9d5df;
+    border-radius: .75rem;
+    background: #fff;
+}
+
+h1 {
+    margin: 0 0 1rem;
+    line-height: 1.15;
+    font-size: clamp(1.75rem, 5vw, 2.25rem);
+    letter-spacing: -.025em;
+}
+
+p { margin: 0 0 1rem; }
+
+.credentials {
+    display: grid;
+    gap: 1rem;
+}
+
+.field { display: grid; gap: .35rem; }
+label { font-weight: 650; }
+
+.field input {
+    width: 100%;
+    padding: .65rem .75rem;
+    border: 1px solid #77899a;
+    border-radius: .4rem;
+    font: inherit;
+}
+
+.hint { margin: 0; font-size: .9rem; color: #46596c; }
+
+.button {
+    display: inline-block;
+    justify-self: start;
+    padding: .65rem 1rem;
+    border: 1px solid transparent;
+    border-radius: .4rem;
+    background: #194f65;
+    color: #fff;
+    font: inherit;
+    font-weight: 650;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.button:hover { background: #103c50; }
+
+:focus-visible {
+    outline: 3px solid #176794;
+    outline-offset: 3px;
+}
+
+.notice,
+.error {
+    padding: .7rem .85rem;
+    border-radius: .35rem;
+}
+
+.notice { background: #e4f4ec; color: #195137; overflow-wrap: anywhere; }
+.error { background: #fff0ef; color: #842626; }
+.form-footer { margin: 1.25rem 0 0; }

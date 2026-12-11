@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>File Viewer</title>
+</head>
+<body>
+    <h1>File Viewer</h1>
+
+    {% if error %}
+    <p role="alert">{{ error }}</p>
+    {% endif %}
+
+    <form action="{{ url_for('view_file') }}" method="get">
+        <label for="filename">File name</label>
+        <input id="filename" name="filename" type="text" placeholder="file.txt" required>
+        <button type="submit">View file</button>
+    </form>
+    <p>Try <a href="{{ url_for('view_file', filename='file.txt') }}">file.txt</a>.</p>
+</body>
+</html>

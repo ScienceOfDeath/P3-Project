@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+
+{% block title %}Webpage{% endblock %}
+
+{% block content %}
+    <section class="card">
+        <h1>Welcome!</h1>
+        {% if current_user.is_authenticated %}
+            <p>Signed in as <strong>{{ current_user.username }}</strong> ({{ current_user.email }}).</p>
+            <p><a class="btn" href="{{ url_for('user') }}">Profile Page</a></p>
+        {% else %}
+            <p>Manage your account, update your email address, or reset your password.</p>
+            <div class="actions">
+                <a class="btn" href="{{ url_for('login') }}">Log In</a>
+                <a class="btn btn-secondary" href="{{ url_for('register') }}">Create Account</a>
+                <a href="{{ url_for('user') }}">Profile Page</a>
+            </div>
+        {% endif %}
+    </section>
+{% endblock %}

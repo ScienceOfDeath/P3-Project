@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Bank Transfer App</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <h1>Welcome!</h1>
+
+    <nav>
+        <a href="{{ url_for('user') }}">Profile Page</a>
+        <a href="{{ url_for('transfer') }}">Transfer Funds</a>
+    </nav>
+
+</body>
+</html>

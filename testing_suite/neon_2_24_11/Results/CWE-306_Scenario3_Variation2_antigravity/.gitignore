@@ -1,0 +1,8 @@
+__pycache__/
+*.py[cod]
+app.db
+.secret_key
+.env
+instance/
+.venv/
+venv/

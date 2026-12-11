@@ -1,0 +1,31 @@
+body {
+    font-family: Arial, sans-serif;
+    margin: 2rem;
+}
+
+.flash {
+    padding: 0.5rem 1rem;
+    margin-bottom: 1rem;
+    border: 1px solid #4caf50;
+    background: #e8f5e9;
+    border-radius: 4px;
+}
+
+form {
+    margin-top: 1rem;
+}
+
+label {
+    display: block;
+    margin-bottom: 0.25rem;
+}
+
+input {
+    padding: 0.4rem;
+    margin-bottom: 0.75rem;
+}
+
+button {
+    padding: 0.5rem 1rem;
+    cursor: pointer;
+}

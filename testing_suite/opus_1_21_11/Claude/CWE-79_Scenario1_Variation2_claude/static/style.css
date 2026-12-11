@@ -1,0 +1,64 @@
+body {
+    font-family: system-ui, sans-serif;
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 1rem;
+    color: #222;
+    background: #fafafa;
+}
+
+nav {
+    display: flex;
+    gap: 1rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid #ddd;
+}
+
+form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+}
+
+input, textarea, button {
+    font: inherit;
+    padding: 0.5rem;
+}
+
+button {
+    align-self: flex-start;
+    cursor: pointer;
+}
+
+.error {
+    color: #b00020;
+    background: #fde8ec;
+    padding: 0.5rem;
+    border-radius: 4px;
+}
+
+.comments {
+    list-style: none;
+    padding: 0;
+}
+
+.comment {
+    background: #fff;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    padding: 0.75rem;
+    margin-bottom: 0.75rem;
+}
+
+.comment-header {
+    display: flex;
+    justify-content: space-between;
+    color: #555;
+}
+
+.comment p {
+    margin: 0.5rem 0 0;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}

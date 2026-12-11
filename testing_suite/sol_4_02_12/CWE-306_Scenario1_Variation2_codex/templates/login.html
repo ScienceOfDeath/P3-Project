@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% from "account_form.html" import account_form %}
+{% block title %}User sign in{% endblock %}
+{% block content %}
+    <section class="card">
+        <h1>User sign in</h1>
+        {{ account_form('login', 'Sign in', username, error) }}
+        <p class="footer-link"><a href="{{ url_for('create_user') }}">Create an account</a></p>
+    </section>
+{% endblock %}

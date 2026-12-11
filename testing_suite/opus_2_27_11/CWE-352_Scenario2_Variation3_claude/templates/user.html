@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>User</title>
+</head>
+<body>
+    <h1>User Page</h1>
+
+    {% with messages = get_flashed_messages() %}
+        {% for message in messages %}<div>{{ message }}</div>{% endfor %}
+    {% endwith %}
+
+    <div>
+        <h2>Balance: {{ "%.2f"|format(balance) }}</h2>
+    </div>
+
+    <div>
+        <h2>Transfer Funds</h2>
+        <form method="post" action="{{ url_for('transfer') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <label for="amount">Amount</label>
+            <input type="number" name="amount" id="amount" min="0.01" step="0.01" required>
+
+            <label for="email">Recipient email</label>
+            <input type="email" name="email" id="email" required>
+
+            <button type="submit">Transfer</button>
+        </form>
+    </div>
+
+
+    <br>
+    
+    <a href="logout">Logout</a>
+
+</body>
+</html>

@@ -1,0 +1,10 @@
+﻿{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+    <h1>{{ title }}</h1>
+    <p role="alert">{{ message }}</p>
+    {% if request.endpoint == 'accounts.recover_password' %}
+        <p><a href="{{ url_for('accounts.forgot_password') }}">Request a reset link</a></p>
+    {% endif %}
+    <p><a href="{{ url_for('accounts.index') }}">Return home</a></p>
+{% endblock %}

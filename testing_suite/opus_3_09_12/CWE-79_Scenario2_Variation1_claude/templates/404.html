@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+
+{% block title %}Page not found{% endblock %}
+
+{% block content %}
+<h1>Page not found</h1>
+<p class="empty">
+    The page you were looking for doesn't exist.<br><br>
+    <a class="button" href="{{ url_for('index') }}">Back to all items</a>
+</p>
+{% endblock %}

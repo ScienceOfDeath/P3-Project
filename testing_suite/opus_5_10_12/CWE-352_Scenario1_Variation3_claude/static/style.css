@@ -1,0 +1,4 @@
+.flash { padding: 8px 12px; margin: 8px 0; border-radius: 4px; }
+.flash.error { background: #fde2e2; color: #8a1f1f; }
+.flash.success { background: #e2f7e2; color: #1f5f1f; }
+form label { display: block; margin-top: 8px; }

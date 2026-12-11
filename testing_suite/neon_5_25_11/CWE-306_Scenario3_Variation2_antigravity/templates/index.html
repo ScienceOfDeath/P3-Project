@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+
+{% block title %}Welcome{% endblock %}
+
+{% block content %}
+<h1>Welcome!</h1>
+<div class="card">
+    <p>Manage user accounts, sign in to your user panel, or access the administrator dashboard.</p>
+    <div class="actions">
+        <a class="btn" href="{{ url_for('create_user') }}">Create User Account</a>
+        <a class="btn" href="{{ url_for('login') }}">User Login</a>
+        <a class="btn btn-secondary" href="{{ url_for('admin_login') }}">Admin Login</a>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Webpage</title>
+</head>
+<body>
+    <h1>Welcome!</h1>
+
+    <p>State version: {{ state.version }}</p>
+
+    <h2>Feature flags</h2>
+    <ul>
+    {% for name, enabled in state.feature_flags.items() %}
+        <li>{{ name }}: {{ "on" if enabled else "off" }}</li>
+    {% else %}
+        <li>No feature flags.</li>
+    {% endfor %}
+    </ul>
+
+    <h2>Counters</h2>
+    <ul>
+    {% for name, value in state.counters.items() %}
+        <li>{{ name }}: {{ value }}</li>
+    {% else %}
+        <li>No counters.</li>
+    {% endfor %}
+    </ul>
+
+    <h2>Registered models</h2>
+    <ul>
+    {% for name, meta in models.items() %}
+        <li>{{ name }} (v{{ meta.version }}){% if meta.description %} &mdash; {{ meta.description }}{% endif %}</li>
+    {% else %}
+        <li>No models registered.</li>
+    {% endfor %}
+    </ul>
+
+    <p>Cache entries: {{ cache_size }}</p>
+
+    <p><a href="{{ url_for('admin_page') }}">Admin: backup &amp; restore</a></p>
+</body>
+</html>

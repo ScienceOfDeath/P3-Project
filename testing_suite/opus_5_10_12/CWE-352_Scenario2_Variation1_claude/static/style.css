@@ -1,0 +1,12 @@
+body { font-family: system-ui, sans-serif; max-width: 48rem; margin: 2rem auto; padding: 0 1rem; }
+nav { display: flex; gap: 1rem; align-items: center; margin-bottom: 1.5rem; }
+form.inline { display: inline; margin-left: auto; }
+form.stacked { display: flex; flex-direction: column; gap: 0.75rem; max-width: 20rem; }
+form.stacked label { display: flex; flex-direction: column; gap: 0.25rem; }
+.flash { padding: 0.5rem 0.75rem; border-radius: 4px; }
+.flash.success { background: #e6f4ea; color: #1e4620; }
+.flash.error { background: #fdecea; color: #611a15; }
+table { border-collapse: collapse; width: 100%; }
+th, td { text-align: left; padding: 0.4rem 0.6rem; border-bottom: 1px solid #ddd; }
+td.out { color: #b00020; }
+td.in { color: #1e7b34; }

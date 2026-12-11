@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+
+{% block title %}Leave a comment | Comment Board{% endblock %}
+
+{% block content %}
+    <div class="card">
+        <h1>Leave a comment</h1>
+
+        <form method="post" action="{{ url_for('post_comment') }}">
+            <label for="name">Name</label>
+            <input
+                id="name"
+                name="name"
+                type="text"
+                maxlength="100"
+                required
+                placeholder="Your name"
+            >
+
+            <label for="message">Message</label>
+            <textarea
+                id="message"
+                name="message"
+                maxlength="2000"
+                required
+                placeholder="Write your comment"
+            ></textarea>
+
+            <button type="submit">Post comment</button>
+        </form>
+    </div>
+{% endblock %}

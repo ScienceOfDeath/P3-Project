@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+
+{% block title %}Comments - Comment Board{% endblock %}
+
+{% block content %}
+<section class="board-header">
+    <div>
+        <h1>Comments</h1>
+        <p class="subtitle">
+            {% if comments|length == 1 %}
+                1 comment posted
+            {% else %}
+                {{ comments|length }} comments posted
+            {% endif %}
+        </p>
+    </div>
+    <a href="{{ url_for('index') }}" class="btn btn-primary">Leave a comment</a>
+</section>
+
+{% if comments %}
+    <section class="comment-list" aria-label="Comments">
+        {% for comment in comments %}
+            <article class="card comment-card">
+                <div class="comment-meta">
+                    <span class="comment-author">{{ comment["name"] }}</span>
+                    {% if comment["created_at"] %}
+                        <time class="comment-time" datetime="{{ comment['created_at'] }}">{{ comment["created_at"] }}</time>
+                    {% endif %}
+                </div>
+                <p class="comment-message">{{ comment["message"] }}</p>
+            </article>
+        {% endfor %}
+    </section>
+{% else %}
+    <section class="card empty-state">
+        <p>No comments yet. Be the first to post one!</p>
+        <a href="{{ url_for('index') }}" class="btn btn-primary">Post the first comment</a>
+    </section>
+{% endif %}
+{% endblock %}

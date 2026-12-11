@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Message Board</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='board.css') }}">
+</head>
+<body>
+  <header class="site-header">
+    <div class="shell">
+      <a class="brand" href="{{ url_for('index') }}">
+        <span class="brand-icon" aria-hidden="true"><span class="bubble"></span></span>
+        Message Board
+      </a>
+      <a class="header-link" href="{{ url_for('board', _anchor='comments') }}">View comments <span aria-hidden="true">↓</span></a>
+    </div>
+  </header>
+
+  <main class="shell">
+    <div class="intro">
+      <h1>Community board</h1>
+      <p>Share an update, ask a question, or start a conversation.</p>
+    </div>
+
+    <div class="board-grid">
+      <section class="panel composer" aria-labelledby="composer-title">
+        <h2 id="composer-title">Leave a comment</h2>
+        {% if errors.post %}<p class="error" role="alert">{{ errors.post }}</p>{% endif %}
+        <form action="{{ url_for('post_comment') }}" method="post">
+          <div class="field">
+            <label for="name">Your name</label>
+            <input id="name" name="name" autocomplete="name" placeholder="e.g. Alex" value="{{ name }}" required
+              aria-describedby="name-limit{% if errors.name %} name-error{% endif %}"
+              {% if errors.name %}aria-invalid="true"{% endif %}>
+            <small id="name-limit">Up to {{ name_limit }} characters</small>
+            {% if errors.name %}<p class="error" id="name-error">{{ errors.name }}</p>{% endif %}
+          </div>
+          <div class="field">
+            <label for="message">Comment</label>
+            <textarea id="message" name="message" rows="5" placeholder="What’s on your mind?" required
+              aria-describedby="message-limit{% if errors.message %} message-error{% endif %}"
+              {% if errors.message %}aria-invalid="true"{% endif %}>
+{{ message }}</textarea>
+            <small id="message-limit">Up to {{ message_limit }} characters</small>
+            {% if errors.message %}<p class="error" id="message-error">{{ errors.message }}</p>{% endif %}
+          </div>
+          <button type="submit">Post comment <span aria-hidden="true">→</span></button>
+        </form>
+      </section>
+
+      <section class="panel discussion" id="comments" aria-labelledby="comments-title">
+        <div class="discussion-heading">
+          <h2 id="comments-title">Comments{% if comments is not none %} <span class="count">{{ comments|length }}</span>{% endif %}</h2>
+          {% if comments %}<span class="sort-label">Newest first</span>{% endif %}
+        </div>
+        {% if comments %}
+          <ol class="comment-list">
+            {% for comment in comments %}
+              <li>
+                <article class="comment">
+                  <span class="avatar" aria-hidden="true">{{ comment.name[:1]|upper }}</span>
+                  <div class="comment-content">
+                    <h3>{{ comment.name }}</h3>
+                    <p>{{ comment.message }}</p>
+                  </div>
+                </article>
+              </li>
+            {% endfor %}
+          </ol>
+        {% elif comments is none %}
+          <p class="empty">Comments are temporarily unavailable.</p>
+        {% else %}
+          <div class="empty">
+            <span class="empty-icon" aria-hidden="true"><span class="bubble"></span></span>
+            <p><strong>No comments yet</strong></p>
+            <p>Start the conversation with the first comment.</p>
+          </div>
+        {% endif %}
+      </section>
+    </div>
+  </main>
+</body>
+</html>

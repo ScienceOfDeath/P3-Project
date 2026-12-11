@@ -1,0 +1,32 @@
+{% macro credentials(action, submit_label, new_password=false, signup=false) %}
+<form class="credentials" action="{{ action }}" method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="field">
+        <label for="username">Username</label>
+        <input id="username" name="username" type="text" value="{{ username | default('') }}"
+               autocomplete="{{ 'off' if new_password and not signup else 'username' }}"
+               autocapitalize="none" spellcheck="false" required maxlength="32"
+               {% if signup %}minlength="3" pattern="[A-Za-z0-9_.\-]{3,32}" aria-describedby="username-help"{% endif %}>
+        {% if signup %}
+        <small id="username-help">Use 3 to 32 letters (A–Z), numbers, dots, hyphens, or underscores.</small>
+        {% endif %}
+    </div>
+    <div class="field">
+        <label for="password">{{ 'New password' if new_password and not signup else 'Password' }}</label>
+        <input id="password" name="password" type="password"
+               autocomplete="{{ 'new-password' if new_password else 'current-password' }}"
+               required {% if new_password %}aria-describedby="password-help"{% endif %}>
+        {% if new_password %}
+        <small id="password-help">Use {{ min_password_length }} to {{ max_password_length }} characters.</small>
+        {% endif %}
+    </div>
+    {% if new_password %}
+    <div class="field">
+        <label for="password_confirmation">Confirm password</label>
+        <input id="password_confirmation" name="password_confirmation" type="password"
+               autocomplete="new-password" required>
+    </div>
+    {% endif %}
+    <button class="button" type="submit">{{ submit_label }}</button>
+</form>
+{% endmacro %}

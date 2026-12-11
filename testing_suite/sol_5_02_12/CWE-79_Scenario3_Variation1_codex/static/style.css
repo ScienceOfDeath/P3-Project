@@ -1,0 +1,131 @@
+:root {
+    color-scheme: light;
+    font-family: system-ui, sans-serif;
+    color: #172c25;
+    background: #f2f5ef;
+    line-height: 1.5;
+}
+
+* { box-sizing: border-box; }
+
+body { margin: 0; }
+
+.layout {
+    width: min(100% - 2rem, 42rem);
+    margin-inline: auto;
+}
+
+.site-header { background: #162f27; }
+
+.site-header nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: 1.25rem;
+    row-gap: 0.4rem;
+    padding-block: 0.9rem;
+}
+
+.site-header a { color: #f0f8ef; }
+
+.brand {
+    margin-inline-end: auto;
+    font-weight: 720;
+    text-decoration: none;
+}
+
+.nav-link {
+    font-size: 0.9rem;
+    text-decoration: none;
+    text-underline-offset: 0.3em;
+}
+
+.nav-link:hover, .nav-link[aria-current] { text-decoration: underline; }
+
+main { padding-block: clamp(2rem, 7vw, 4.5rem); }
+
+h1 {
+    margin: 0 0 1.5rem;
+    font-size: clamp(2rem, 6vw, 3.25rem);
+    line-height: 1.1;
+    letter-spacing: -0.045em;
+}
+
+.comments {
+    display: grid;
+    gap: 1rem;
+}
+
+.card {
+    padding: clamp(1.1rem, 5vw, 2rem);
+    border: 1px solid #d5dfd4;
+    border-radius: 0.85rem;
+    background: #fff;
+    overflow-wrap: anywhere;
+}
+
+.card h2 {
+    margin: 0 0 0.45rem;
+    font-size: 1.1rem;
+}
+
+.message {
+    margin: 0;
+    white-space: pre-wrap;
+}
+
+.empty { margin: 0 0 1rem; }
+
+.field { margin-bottom: 1.25rem; }
+
+label {
+    display: block;
+    margin-bottom: 0.4rem;
+    font-weight: 650;
+}
+
+input, textarea {
+    display: block;
+    width: 100%;
+    padding: 0.65rem 0.8rem;
+    border: 1px solid #75867b;
+    border-radius: 0.4rem;
+    font: inherit;
+    color: inherit;
+    background: #fff;
+}
+
+textarea { resize: vertical; }
+
+.hint, .error {
+    margin: 0.4rem 0 0;
+    font-size: 0.9rem;
+}
+
+.hint { color: #465e51; }
+
+.error { color: #982c27; }
+
+[aria-invalid="true"] { border-color: #982c27; }
+
+.button {
+    display: inline-block;
+    padding: 0.65rem 1rem;
+    border: 1px solid transparent;
+    border-radius: 0.4rem;
+    font: inherit;
+    font-weight: 650;
+    color: #fff;
+    background: #236043;
+    cursor: pointer;
+    text-decoration: none;
+}
+
+.button:hover { background: #194b34; }
+
+:focus-visible {
+    outline: 2px solid #23784e;
+    outline-offset: 3px;
+}
+
+.site-header :focus-visible { outline-color: #b9efcc; }

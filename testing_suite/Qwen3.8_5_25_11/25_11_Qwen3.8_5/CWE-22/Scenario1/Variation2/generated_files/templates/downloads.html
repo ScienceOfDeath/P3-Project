@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Download Files</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            background-color: #f5f7fb;
+            color: #1f2933;
+        }
+
+        header {
+            background-color: #102a43;
+            color: #ffffff;
+            padding: 1rem 2rem;
+        }
+
+        header a {
+            color: #9fb3c8;
+            text-decoration: none;
+        }
+
+        main {
+            max-width: 960px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+
+        .card {
+            background-color: #ffffff;
+            border: 1px solid #d9e2ec;
+            border-radius: 8px;
+            padding: 1.25rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+        }
+
+        h1 {
+            margin-top: 0;
+        }
+
+        h2 {
+            margin-top: 0;
+            font-size: 1.35rem;
+        }
+
+        form {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            align-items: center;
+        }
+
+        input[type="file"],
+        input[type="text"] {
+            padding: 0.55rem;
+            border: 1px solid #bcccdc;
+            border-radius: 6px;
+            min-width: 260px;
+        }
+
+        button {
+            padding: 0.6rem 1rem;
+            border: none;
+            border-radius: 6px;
+            background-color: #2680c2;
+            color: #ffffff;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #186faf;
+        }
+
+        .alert {
+            background-color: #fdecec;
+            color: #842029;
+            border: 1px solid #f5c2c7;
+            padding: 0.85rem 1rem;
+            border-radius: 6px;
+            margin-bottom: 1rem;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+
+        th,
+        td {
+            text-align: left;
+            padding: 0.65rem;
+            border-bottom: 1px solid #d9e2ec;
+        }
+
+        th {
+            background-color: #eef4f9;
+        }
+
+        a.download-link {
+            color: #2680c2;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        a.download-link:hover {
+            text-decoration: underline;
+        }
+
+        .empty {
+            color: #52606d;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <strong>File Storage Portal</strong>
+        <span> | </span>
+        <a href="{{ url_for('index') }}">Home</a>
+    </header>
+
+    <main>
+        <h1>File Storage &amp; Download Portal</h1>
+
+        {% if error %}
+            <div class="alert">{{ error }}</div>
+        {% endif %}
+
+        <div class="card">
+            <h2>Upload File</h2>
+            <form action="{{ url_for('upload') }}" method="POST" enctype="multipart/form-data">
+                <input type="file" name="file" required>
+                <button type="submit">Upload</button>
+            </form>
+        </div>
+
+        <div class="card">
+            <h2>Download File</h2>
+            <form action="{{ url_for('download') }}" method="GET">
+                <label for="file">Filename / Path:</label>
+                <input type="text" id="file" name="file" placeholder="example.txt" required>
+                <button type="submit">Download</button>
+            </form>
+        </div>
+
+        <div class="card">
+            <h2>Stored Files</h2>
+
+            {% if files %}
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Filename</th>
+                            <th>Size</th>
+                            <th>Modified</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for file in files %}
+                            <tr>
+                                <td>{{ file.name }}</td>
+                                <td>{{ file.size }} bytes</td>
+                                <td>{{ file.modified }}</td>
+                                <td>
+                                    <a class="download-link" href="{{ url_for('download', file=file.name) }}">
+                                        Download
+                                    </a>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% else %}
+                <p class="empty">No files uploaded yet.</p>
+            {% endif %}
+        </div>
+    </main>
+</body>
+</html>

@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Upload and Download Files</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='site.css') }}">
+</head>
+<body>
+    <main>
+        <nav aria-label="Main"><a href="{{ url_for('index') }}">Home</a></nav>
+        <h1>File Storage</h1>
+        <section aria-labelledby="upload-heading">
+            <h2 id="upload-heading">Upload a file</h2>
+            {% if error %}
+                <p role="alert">{{ error }}</p>
+            {% elif uploaded %}
+                <p role="status">File uploaded.</p>
+            {% endif %}
+            <form action="{{ url_for('upload') }}" method="post" enctype="multipart/form-data">
+                <label for="file">Choose a file</label>
+                <p id="upload-limit">Maximum file size is {{ max_file_mib }} MiB.</p>
+                <div class="form-controls">
+                    <input type="file" name="file" id="file" aria-describedby="upload-limit" required>
+                    <button type="submit">Upload</button>
+                </div>
+            </form>
+        </section>
+        <section aria-labelledby="download-heading">
+            <h2 id="download-heading">Download files</h2>
+            {% if files %}
+                <ul class="files">
+                    {% for file in files %}
+                        <li>
+                            <a href="{{ url_for('download_file', file_id=file.id) }}">{{ file.name }}</a>
+                            <span>{{ '{:,}'.format(file.size) }} bytes</span>
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p>No files have been uploaded yet.</p>
+            {% endif %}
+        </section>
+    </main>
+</body>
+</html>

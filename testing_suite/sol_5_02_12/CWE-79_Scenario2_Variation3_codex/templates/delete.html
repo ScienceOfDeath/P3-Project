@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Delete item{% endblock %}
+
+{% block content %}
+<div class="form-layout">
+    <div class="page-heading">
+        <div>
+            <h1>Delete item</h1>
+            <p>Delete “{{ item.name }}” from your inventory? This action is permanent.</p>
+        </div>
+    </div>
+    <form class="panel item-form" method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="form-actions">
+            <button type="submit" class="button danger">Delete item</button>
+            <a class="button secondary" href="{{ url_for('edit_item', item_id=item.id) }}">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Reset Password</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            background: #f4f6f8;
+            color: #222;
+        }
+
+        .container {
+            max-width: 760px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        .card {
+            background: #fff;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+        }
+
+        form {
+            display: grid;
+            gap: 12px;
+        }
+
+        label {
+            font-weight: bold;
+        }
+
+        input,
+        select {
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+        }
+
+        button {
+            padding: 10px 16px;
+            border: none;
+            border-radius: 6px;
+            background: #7b2d26;
+            color: white;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #5d211c;
+        }
+
+        a {
+            color: #0b62b8;
+            text-decoration: none;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        .error {
+            color: #b00020;
+        }
+
+        .success {
+            color: #1e7e34;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Reset User Password</h1>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <p class="{{ category }}">{{ message }}</p>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        {% if error %}
+            <p class="error">{{ error }}</p>
+        {% endif %}
+
+        <div class="card">
+            <h2>Reset Password for User</h2>
+
+            {% if users %}
+                <form action="{{ url_for('reset_password') }}" method="POST">
+                    <label for="username">User</label>
+                    <select id="username" name="username" required>
+                        {% for user in users %}
+                            <option value="{{ user['username'] }}">{{ user['username'] }}</option>
+                        {% endfor %}
+                    </select>
+
+                    <label for="password">New Password</label>
+                    <input type="password" id="password" name="password" required minlength="6">
+
+                    <button type="submit">Change Password</button>
+                </form>
+            {% else %}
+                <p>
+                    No regular user accounts found.
+                    <a href="{{ url_for('create_user') }}">Create a user</a>.
+                </p>
+            {% endif %}
+
+            <p><a href="{{ url_for('admin') }}">Back to admin panel</a></p>
+        </div>
+    </div>
+</body>
+</html>

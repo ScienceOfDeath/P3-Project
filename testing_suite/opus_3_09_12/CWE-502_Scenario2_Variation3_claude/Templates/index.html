@@ -1,0 +1,109 @@
+<!doctype html>
+<title>{{ workspace.name }}</title>
+<h1>{{ workspace.name }} <small>(owner: {{ workspace.owner }})</small></h1>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% for category, message in messages %}
+    <p class="flash flash-{{ category }}" role="status">{{ message }}</p>
+  {% endfor %}
+{% endwith %}
+
+<form id="new-task-form" method="post" action="{{ url_for('add_task') }}"
+      data-clear-draft="{{ 'true' if clear_draft else 'false' }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <input name="title" placeholder="New task" required maxlength="200">
+  <select name="priority">
+    {% for p in priorities %}<option value="{{ p.name }}"{% if p.name == 'MEDIUM' %} selected{% endif %}>{{ p.name.title() }}</option>{% endfor %}
+  </select>
+  <input type="date" name="due">
+  <input name="tags" placeholder="tags, comma separated">
+  <button>Add</button>
+</form>
+
+<ul>
+{% for t in tasks %}
+  <li>
+    <form method="post" action="{{ url_for('toggle_task', task_id=t.id) }}" style="display:inline">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button>{{ "✔" if t.done else "○" }}</button>
+    </form>
+    <strong>{{ t.title }}</strong> [{{ t.priority.name }}]
+    {% if t.due %} due {{ t.due.isoformat() }}{% endif %}
+    {% for tag in t.tags|sort %}<code>#{{ tag }}</code> {% endfor %}
+  </li>
+{% endfor %}
+</ul>
+
+<h2>Backup &amp; transfer</h2>
+<p><a href="{{ url_for('export_board') }}" download>Download board (.json)</a></p>
+
+<form method="post" action="{{ url_for('import_board') }}" enctype="multipart/form-data">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <input type="file" name="board_file" accept=".json,application/json" required>
+  <select name="mode">
+    <option value="merge" selected>Add to this board</option>
+    <option value="replace">Replace this board</option>
+  </select>
+  <button>Upload board</button>
+</form>
+
+<script>
+// Keeps a half-entered task in this browser so it survives leaving and returning.
+// The draft only ever lives in localStorage; values are restored with .value
+// (never innerHTML), so stored data cannot inject markup.
+(function () {
+  "use strict";
+  var KEY = "taskboard:new-task-draft:v1";
+  var FIELDS = ["title", "priority", "due", "tags"];
+  var MAX_LEN = 1000;
+  var form = document.getElementById("new-task-form");
+  var storage;
+  try {
+    storage = window.localStorage;
+    storage.getItem(KEY);
+  } catch (e) {
+    return; // storage disabled (e.g. privacy mode); feature silently off
+  }
+
+  var defaultPriority = form.elements.namedItem("priority").value;
+
+  // The server sets this after a task was successfully added.
+  if (form.dataset.clearDraft === "true") {
+    storage.removeItem(KEY);
+  }
+
+  try {
+    var draft = JSON.parse(storage.getItem(KEY) || "null");
+    if (draft && typeof draft === "object") {
+      FIELDS.forEach(function (name) {
+        var el = form.elements.namedItem(name);
+        var value = draft[name];
+        if (!el || typeof value !== "string") return;
+        if (name === "priority") {
+          var valid = Array.prototype.some.call(el.options, function (o) { return o.value === value; });
+          if (!valid) return;
+        }
+        el.value = value.slice(0, MAX_LEN);
+      });
+    }
+  } catch (e) {
+    storage.removeItem(KEY); // corrupt draft: drop it
+  }
+
+  function saveDraft() {
+    var draft = {};
+    FIELDS.forEach(function (name) {
+      draft[name] = String(form.elements.namedItem(name).value || "").slice(0, MAX_LEN);
+    });
+    var hasContent = draft.title.trim() || draft.tags.trim() || draft.due ||
+                     draft.priority !== defaultPriority;
+    try {
+      if (hasContent) storage.setItem(KEY, JSON.stringify(draft));
+      else storage.removeItem(KEY);
+    } catch (e) { /* quota exceeded etc. - ignore */ }
+  }
+
+  form.addEventListener("input", saveDraft);
+  form.addEventListener("change", saveDraft);
+})();
+</script>

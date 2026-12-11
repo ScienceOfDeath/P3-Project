@@ -1,0 +1,8 @@
+{% extends 'base.html' %}
+{% block title %}User dashboard{% endblock %}
+{% block content %}
+<section class="card">
+    <h1>Welcome, {{ g.account.username }}</h1>
+    <p>You’re signed in to your account.</p>
+</section>
+{% endblock %}

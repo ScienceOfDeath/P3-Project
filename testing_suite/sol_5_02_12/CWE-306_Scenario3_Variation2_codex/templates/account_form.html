@@ -1,0 +1,29 @@
+﻿{% extends "base.html" %}
+{% block content %}
+    <h1>{{ heading }}</h1>
+    <form class="account-form" method="post" action="{{ url_for(endpoint) }}"
+          {% if error %}aria-describedby="form-error"{% endif %}>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="field">
+            <label for="username">{{ username_label|default('Username') }}</label>
+            <input id="username" name="username" autocomplete="{{ username_autocomplete|default('username') }}"
+                   value="{{ username|default('') }}" maxlength="32" required
+                   {% if endpoint == 'create_user' %}pattern="[A-Za-z0-9][A-Za-z0-9_.\-]{2,31}"
+                   aria-describedby="username-hint"{% endif %}>
+            {% if endpoint == 'create_user' %}
+                <small id="username-hint">3 to 32 letters, numbers, dots, underscores or hyphens. Start with a letter or number.</small>
+            {% endif %}
+        </div>
+        <div class="field">
+            <label for="password">{{ password_label|default('Password') }}</label>
+            <input type="password" id="password" name="password" autocomplete="{{ password_autocomplete }}"
+                   maxlength="128" required
+                   {% if password_autocomplete == 'new-password' %}minlength="8" aria-describedby="password-hint"{% endif %}>
+            {% if password_autocomplete == 'new-password' %}
+                <small id="password-hint">8 to 128 characters.</small>
+            {% endif %}
+        </div>
+        <button type="submit">{{ submit_label }}</button>
+    </form>
+    {% block form_footer %}{% endblock %}
+{% endblock %}

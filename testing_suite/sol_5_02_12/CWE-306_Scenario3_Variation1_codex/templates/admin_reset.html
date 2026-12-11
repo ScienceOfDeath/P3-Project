@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Reset user password{% endblock %}
+{% block heading %}Reset user password{% endblock %}
+{% block content %}
+<form class="fields" action="{{ url_for('reset_password') }}" method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label for="username">User's username</label>
+    <input type="text" id="username" name="username" maxlength="64" value="{{ username|default('') }}" required>
+    <label for="password">New password</label>
+    <input type="password" id="password" name="password" autocomplete="new-password" minlength="12" maxlength="256" aria-describedby="password-hint" required>
+    <p class="hint" id="password-hint">Use at least 12 characters.</p>
+    <button class="button" type="submit">Reset password</button>
+</form>
+<p class="footer-link"><a href="{{ url_for('admin') }}">Back to admin home</a></p>
+{% endblock %}

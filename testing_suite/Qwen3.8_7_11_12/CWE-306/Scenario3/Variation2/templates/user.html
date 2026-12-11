@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Panel</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: #f4f6f8; margin: 0; }
+        .container { max-width: 720px; margin: 40px auto; padding: 0 16px; }
+        .card { background: #fff; border-radius: 8px; padding: 24px; box-shadow: 0 1px 4px rgba(0,0,0,0.1); margin-bottom: 16px; }
+        a.button, button { display: inline-block; padding: 10px 14px; border: 0; border-radius: 6px; background: #2563eb; color: white; text-decoration: none; cursor: pointer; margin-right: 8px; }
+        .error { color: #b91c1c; }
+        .success { color: #15803d; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            <h1>Welcome {{ username }} to your Panel</h1>
+            <p>This is the user home page at <code>/user</code>.</p>
+            <a class="button" href="{{ url_for('logout') }}">Logout</a>
+            <a class="button" href="{{ url_for('index') }}">Home</a>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,99 @@
+:root {
+    color-scheme: light;
+    font-family: system-ui, sans-serif;
+    color: #182421;
+    background: #f3f6f4;
+    line-height: 1.5;
+}
+
+* { box-sizing: border-box; }
+
+main {
+    width: min(67rem, calc(100% - 2rem));
+    margin: 3rem auto;
+}
+
+header {
+    padding: clamp(1.25rem, 4vw, 2.5rem);
+    border-radius: 1rem;
+    background: #164439;
+    color: white;
+}
+
+h1, h2, h3, p { margin: 0; }
+h1 { font-size: clamp(2rem, 5vw, 3rem); }
+h2 { font-size: 1.25rem; margin-bottom: 1rem; }
+h3 { font-size: 1rem; }
+
+.search { max-width: 34rem; margin-top: 1rem; }
+.search-controls { display: flex; gap: .5rem; }
+
+label { display: block; margin-bottom: .35rem; font-weight: 600; }
+label span { color: #4e615b; font-weight: 400; }
+
+input, textarea, button { font: inherit; border-radius: .4rem; }
+input, textarea {
+    width: 100%;
+    min-width: 0;
+    border: 1px solid #8b9c95;
+    background: white;
+    color: #182421;
+    padding: .6rem .75rem;
+}
+
+textarea { display: block; resize: vertical; }
+
+button {
+    border: 1px solid transparent;
+    background: #164439;
+    color: white;
+    padding: .6rem 1rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+button:hover { background: #23594b; }
+.search button { background: #d4f2df; color: #12372e; }
+.search button:hover { background: #e7f8ec; }
+:focus-visible { outline: 3px solid #21856c; outline-offset: 2px; }
+header :focus-visible { outline-color: #9aebc4; }
+
+.layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+    align-items: start;
+    gap: 1.5rem;
+    margin-top: 1.5rem;
+}
+
+.section-heading {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0 .75rem;
+}
+
+.section-heading a { color: #164439; margin-bottom: 1rem; }
+
+.items, .empty, .add-panel {
+    border: 1px solid #d8e1dd;
+    border-radius: .75rem;
+    background: white;
+}
+
+.items { margin: 0; padding: 0; list-style: none; }
+.items li, .empty, .add-panel { padding: 1rem 1.25rem; }
+.items li + li { border-top: 1px solid #d8e1dd; }
+.items li, .empty { overflow-wrap: anywhere; }
+.items p { margin-top: .25rem; white-space: pre-wrap; color: #4e615b; }
+
+.add-form { display: grid; gap: 1rem; justify-items: start; }
+.add-form > div { width: 100%; }
+.error { margin-top: .25rem; color: #9c2e24; }
+[aria-invalid="true"] { border-color: #9c2e24; }
+
+@media (max-width: 44rem) {
+    main { margin-block: 1rem; }
+    .layout { grid-template-columns: 1fr; }
+}

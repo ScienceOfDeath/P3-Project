@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}{{ heading }} · Account Portal{% endblock %}
+{% block content %}
+    <section class="card" aria-labelledby="heading">
+        <h1 id="heading">{{ heading }}</h1>
+        {% if instructions %}<p class="description">{{ instructions }}</p>{% endif %}
+        {% if error %}<p class="notice error" role="alert">{{ error }}</p>{% endif %}
+        <form class="account-form" method="post" action="{{ url_for(request.endpoint) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="field">
+                <label for="username">{{ username_label | default("Username") }}</label>
+                <input id="username" name="username" type="text" value="{{ username | default('') }}"
+                    autocomplete="{{ username_autocomplete | default('username') }}"
+                    autocapitalize="none" spellcheck="false" maxlength="32" required
+                    {% if username_hint %}aria-describedby="username-hint"{% endif %}>
+                {% if username_hint %}<small id="username-hint">{{ username_hint }}</small>{% endif %}
+            </div>
+            <div class="field">
+                <label for="password">{{ password_label | default("Password") }}</label>
+                <input id="password" name="password" type="password" autocomplete="{{ password_autocomplete }}"
+                    maxlength="128" required
+                    {% if password_hint %}minlength="12" aria-describedby="password-hint"{% endif %}>
+                {% if password_hint %}<small id="password-hint">{{ password_hint }}</small>{% endif %}
+            </div>
+            <button class="button" type="submit">{{ submit_label }}</button>
+        </form>
+        {% block form_footer %}{% endblock %}
+    </section>
+{% endblock %}

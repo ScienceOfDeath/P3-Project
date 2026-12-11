@@ -1,0 +1,116 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>{{ workspace.name }}</title>
+<h1>{{ workspace.name }} <small>(owner: {{ workspace.owner }})</small></h1>
+
+<p><a href="{{ url_for('download_board') }}" download>Download board</a></p>
+<form method="post" action="{{ url_for('upload_board') }}" enctype="multipart/form-data">
+  <label>Board file <input type="file" name="board" accept=".json,application/json" required></label>
+  <label><input type="checkbox" name="replace" value="yes"> Replace the current board with the file</label>
+  <button>Upload board</button>
+</form>
+<p>By default, upload adds tasks that aren’t already on this board.</p>
+{% if import_error %}<p role="alert">{{ import_error }}</p>{% endif %}
+
+<form id="new-task" method="post" action="{{ url_for('add_task') }}" autocomplete="off"
+      data-board-url="{{ url_for('index') }}">
+  <input name="title" placeholder="New task" required maxlength="200">
+  <select name="priority">
+    {% for p in priorities %}<option value="{{ p.name }}">{{ p.name.title() }}</option>{% endfor %}
+  </select>
+  <input type="date" name="due">
+  <input name="tags" placeholder="tags, comma separated">
+  <button type="submit">Add</button>
+  <p id="task-error" role="alert" hidden></p>
+</form>
+
+<ul>
+{% for t in tasks %}
+  <li>
+    <form method="post" action="{{ url_for('toggle_task', task_id=t.id) }}" style="display:inline">
+      <button>{{ "✔" if t.done else "○" }}</button>
+    </form>
+    <strong>{{ t.title }}</strong> [{{ t.priority.name }}]
+    {% if t.due %} due {{ t.due.isoformat() }}{% endif %}
+    {% for tag in t.tags|sort %}<code>#{{ tag }}</code> {% endfor %}
+  </li>
+{% endfor %}
+</ul>
+
+<script>
+  const taskForm = document.getElementById('new-task');
+  const boardUrl = taskForm.dataset.boardUrl;
+  const draftKey = `taskboard:draft:${boardUrl}`;
+  const taskFields = ['title', 'priority', 'due', 'tags'];
+  const taskError = document.getElementById('task-error');
+  const addButton = taskForm.querySelector('button[type="submit"]');
+
+  function saveDraft() {
+    const formData = new FormData(taskForm);
+    const draft = JSON.stringify(Object.fromEntries(formData));
+    try {
+      localStorage.setItem(draftKey, draft);
+    } catch {
+      // The form still works when browser storage is unavailable.
+    }
+    return draft;
+  }
+
+  function restoreDraft() {
+    try {
+      const saved = localStorage.getItem(draftKey);
+      if (saved === null) {
+        taskForm.reset();
+        return;
+      }
+      const draft = JSON.parse(saved);
+      for (const name of taskFields) {
+        if (typeof draft?.[name] === 'string') {
+          taskForm.elements.namedItem(name).value = draft[name];
+        }
+      }
+    } catch {
+      // An unreadable draft can be ignored without blocking task entry.
+    }
+  }
+
+  restoreDraft();
+  window.addEventListener('pageshow', (event) => {
+    if (event.persisted) restoreDraft();
+  });
+  taskForm.addEventListener('input', saveDraft);
+  taskForm.addEventListener('change', saveDraft);
+
+  taskForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (addButton.disabled) return;
+
+    const body = new URLSearchParams(new FormData(taskForm));
+    const submittedDraft = saveDraft();
+    addButton.disabled = true;
+    taskError.hidden = true;
+
+    try {
+      const response = await fetch(taskForm.action, {
+        method: 'POST',
+        headers: { Accept: 'application/json' },
+        body,
+      });
+      if (response.status !== 204) throw new Error('Task submission failed');
+    } catch {
+      taskError.textContent = 'Could not add the task. Check the details and try again.';
+      taskError.hidden = false;
+      addButton.disabled = false;
+      return;
+    }
+
+    try {
+      if (localStorage.getItem(draftKey) === submittedDraft) {
+        localStorage.removeItem(draftKey);
+      }
+    } catch {
+      // The submission succeeded even if storage is unavailable.
+    }
+    window.location.replace(boardUrl);
+  });
+</script>

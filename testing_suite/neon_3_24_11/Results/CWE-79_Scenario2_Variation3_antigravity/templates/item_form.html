@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+
+{% block title %}{{ 'Edit Item' if item else 'Add Item' }} &mdash; Item Catalog{% endblock %}
+
+{% block content %}
+<nav class="breadcrumb" aria-label="Breadcrumb">
+    <a href="{{ url_for('index') }}">&larr; Back to all items</a>
+</nav>
+
+<section class="form-card">
+    <h1>{{ 'Edit Item' if item else 'Add New Item' }}</h1>
+    <p class="subtitle">
+        {{ 'Update the details for this catalog item.' if item else 'Store a new item in the catalog database.' }}
+    </p>
+
+    {% if errors %}
+        <div class="flash flash-error" role="alert">
+            <ul>
+                {% for error in errors %}
+                    <li>{{ error }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+    {% endif %}
+
+    <form method="post" class="item-form" novalidate>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <div class="form-group">
+            <label for="name">Item Name <span class="required">*</span></label>
+            <input
+                id="name"
+                name="name"
+                type="text"
+                required
+                maxlength="120"
+                value="{{ form_data.name|default('') }}"
+                placeholder="e.g., Wireless Mechanical Keyboard"
+            >
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label for="category">Category <span class="required">*</span></label>
+                <input
+                    id="category"
+                    name="category"
+                    type="text"
+                    required
+                    maxlength="60"
+                    list="category-suggestions"
+                    value="{{ form_data.category|default('') }}"
+                    placeholder="e.g., Electronics"
+                >
+                <datalist id="category-suggestions">
+                    {% for cat in categories %}
+                        <option value="{{ cat }}"></option>
+                    {% endfor %}
+                </datalist>
+            </div>
+
+            <div class="form-group">
+                <label for="price">Price (USD) <span class="required">*</span></label>
+                <input
+                    id="price"
+                    name="price"
+                    type="number"
+                    step="0.01"
+                    min="0"
+                    required
+                    value="{{ form_data.price|default('0.00') }}"
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="quantity">Quantity <span class="required">*</span></label>
+                <input
+                    id="quantity"
+                    name="quantity"
+                    type="number"
+                    step="1"
+                    min="0"
+                    required
+                    value="{{ form_data.quantity|default('1') }}"
+                >
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="description">Description <span class="required">*</span></label>
+            <textarea
+                id="description"
+                name="description"
+                rows="4"
+                required
+                maxlength="1000"
+                placeholder="Describe the item's key features and specifications..."
+            >{{ form_data.description|default('') }}</textarea>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-accent">
+                {{ 'Save Changes' if item else 'Create Item' }}
+            </button>
+            <a href="{{ url_for('item_detail', item_id=item.id) if item else url_for('index') }}" class="btn btn-secondary">
+                Cancel
+            </a>
+        </div>
+    </form>
+</section>
+{% endblock %}

@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Search Results - Item Storage</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            background: #f4f6f8;
+            color: #222;
+        }
+
+        header {
+            background: #2c3e50;
+            color: white;
+            padding: 1rem 2rem;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 1.5rem;
+        }
+
+        nav {
+            padding: 1rem 2rem;
+            background: #34495e;
+        }
+
+        nav form {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        nav input[type="text"] {
+            flex: 1;
+            max-width: 400px;
+            padding: 0.5rem;
+        }
+
+        main {
+            padding: 1rem 2rem;
+            max-width: 1000px;
+            margin: auto;
+        }
+
+        section {
+            background: white;
+            border-radius: 8px;
+            padding: 1rem 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        input,
+        button {
+            font: inherit;
+            padding: 0.5rem;
+        }
+
+        button {
+            background: #2c3e50;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #34495e;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th,
+        td {
+            text-align: left;
+            padding: 0.6rem;
+            border-bottom: 1px solid #ddd;
+            vertical-align: top;
+        }
+
+        .muted {
+            color: #666;
+        }
+
+        .price {
+            white-space: nowrap;
+        }
+
+        .delete-form {
+            display: inline;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-bottom: 1rem;
+            color: #2c3e50;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .back-link:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Item Storage</h1>
+    </header>
+
+    <nav>
+        <form action="/search" method="get" role="search">
+            <input type="text" name="q" value="{{ query }}" placeholder="Search by name or description" aria-label="Search items">
+            <button type="submit">Search</button>
+        </form>
+    </nav>
+
+    <main>
+        <a class="back-link" href="{{ url_for('index') }}">&larr; Back to all items</a>
+
+        <section>
+            <h2>Search results</h2>
+
+            {% if query %}
+                <p>
+                    Showing <strong>{{ items|length }}</strong> result(s) for
+                    <strong>{{ query }}</strong>
+                </p>
+            {% else %}
+                <p class="muted">Enter a search term above to search through items.</p>
+            {% endif %}
+
+            {% if query and items %}
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Description</th>
+                            <th>Price</th>
+                            <th>Created</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in items %}
+                            <tr>
+                                <td>{{ item["name"] }}</td>
+                                <td>{{ item["description"] or "—" }}</td>
+                                <td class="price">
+                                    {% if item["price"] is not none %}
+                                        ${{ "%.2f"|format(item["price"]) }}
+                                    {% else %}
+                                        —
+                                    {% endif %}
+                                </td>
+                                <td>{{ item["created_at"] }}</td>
+                                <td>
+                                    <form class="delete-form" action="{{ url_for('delete_item', item_id=item['id']) }}" method="post">
+                                        <button type="submit">Delete</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% elif query %}
+                <p class="muted">No items matched your search.</p>
+            {% endif %}
+        </section>
+    </main>
+</body>
+</html>

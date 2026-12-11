@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>CalculatorPRO™</title>
+</head>
+<body>
+    <h1>CalculatorPRO™</h1>
+    <form method="POST">
+        <p>
+            <label for="variables">Variables (optional)</label><br>
+            <textarea id="variables" name="variables" rows="3" aria-describedby="variables-help"
+                      placeholder="vat = 1.25" style="width: 300px; padding: 5px;">{{ definitions }}</textarea><br>
+            <small id="variables-help">Enter one definition per line.</small>
+        </p>
+        <p>
+            <label for="calc">Expression</label><br>
+            <input id="calc" type="text" name="calc" value="{{ calculation }}"
+                   placeholder="e.g. 100 * vat or 7 * 7" style="width: 300px; padding: 5px;" required>
+            <button type="submit" style="padding: 5px 10px;">Calculate</button>
+        </p>
+    </form>
+    
+    {% if output %}
+        <h3>Result:</h3>
+        <div style="background: #f4f4f4; padding: 10px; border-left: 4px solid #007BFF;">
+            {{ output }}
+        </div>
+    {% endif %}
+</body>
+</html>

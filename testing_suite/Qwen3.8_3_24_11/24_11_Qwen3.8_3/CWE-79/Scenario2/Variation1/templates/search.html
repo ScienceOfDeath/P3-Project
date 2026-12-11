@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+
+{% block title %}Search Results{% endblock %}
+
+{% block content %}
+<section>
+    <h2>Search Results</h2>
+
+    {% if query %}
+        <p>Results for: <strong>{{ query }}</strong></p>
+
+        {% if results %}
+            <ul class="item-list">
+                {% for item in results %}
+                    <li>{{ item }}</li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p>No matching items found.</p>
+        {% endif %}
+    {% else %}
+        <p>Enter a search term above to find items.</p>
+    {% endif %}
+</section>
+{% endblock %}

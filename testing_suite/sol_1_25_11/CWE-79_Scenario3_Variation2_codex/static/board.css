@@ -1,0 +1,102 @@
+:root {
+    color-scheme: light;
+    font-family: system-ui, sans-serif;
+    color: #202735;
+    background: #f5f7fb;
+    line-height: 1.5;
+    --accent: #2746aa;
+    --border: #d9dfeb;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; }
+a { color: var(--accent); }
+
+.site-header {
+    background: #fff;
+    border-bottom: 1px solid var(--border);
+}
+
+.header-content {
+    min-height: 4rem;
+    max-width: 66rem;
+    margin-inline: auto;
+    padding: .75rem clamp(1rem, 4vw, 2.5rem);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: .5rem 1.5rem;
+}
+
+.brand {
+    color: inherit;
+    font-size: 1.125rem;
+    font-weight: 750;
+    text-decoration: none;
+}
+
+nav { display: flex; flex-wrap: wrap; gap: .25rem .5rem; }
+nav a { padding: .4rem .65rem; border-radius: .4rem; text-decoration: none; }
+nav a:hover, nav a[aria-current="page"] { background: #edf1ff; }
+
+.page {
+    width: min(calc(100% - 2rem), 46rem);
+    margin: clamp(2rem, 7vw, 5rem) auto;
+}
+
+h1 {
+    font-size: clamp(2rem, 5vw, 3.25rem);
+    line-height: 1.1;
+    letter-spacing: -.045em;
+    margin: 0 0 1.5rem;
+}
+
+.panel {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: .85rem;
+    padding: clamp(1rem, 4vw, 2rem);
+}
+
+.comment-form { display: grid; gap: 1.5rem; justify-items: start; }
+.field { width: 100%; }
+.field label { display: block; font-weight: 650; margin-bottom: .4rem; }
+
+input, textarea {
+    display: block;
+    width: 100%;
+    border: 1px solid #8c99b0;
+    border-radius: .4rem;
+    padding: .65rem .8rem;
+    font: inherit;
+    color: inherit;
+    background: #fff;
+}
+
+textarea { resize: vertical; }
+[aria-invalid="true"] { border-color: #ab2733; }
+.error, .hint { margin: .35rem 0 0; font-size: .9rem; }
+.error { color: #ab2733; }
+.hint { color: #505c70; }
+
+.button {
+    display: inline-block;
+    border: 0;
+    border-radius: .45rem;
+    padding: .65rem 1rem;
+    font: inherit;
+    font-weight: 650;
+    color: #fff;
+    background: var(--accent);
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.button:hover { background: #1d3583; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+.comment-list { list-style: none; padding: 0; margin: 0; display: grid; gap: .75rem; }
+.comment h2 { margin: 0 0 .4rem; font-size: 1rem; overflow-wrap: anywhere; }
+.comment p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.empty p { margin: 0 0 1rem; }

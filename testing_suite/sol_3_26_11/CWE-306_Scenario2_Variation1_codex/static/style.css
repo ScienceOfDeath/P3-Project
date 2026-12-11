@@ -1,0 +1,97 @@
+:root {
+    color-scheme: light;
+    font: 16px/1.5 system-ui, sans-serif;
+    color: #162b3b;
+    background: #eef4f4;
+    --accent: #005f59;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; }
+a { color: var(--accent); text-underline-offset: .2em; }
+
+.site-header {
+    background: #fff;
+    border-bottom: 1px solid #d8e4e4;
+}
+
+nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5rem 1.25rem;
+    max-width: 64rem;
+    margin: auto;
+    padding: 1rem;
+}
+
+.brand {
+    margin-right: auto;
+    color: inherit;
+    font-weight: 750;
+    text-decoration: none;
+}
+
+.card {
+    width: min(35rem, calc(100% - 2rem));
+    margin: clamp(2rem, 8vw, 6rem) auto;
+    padding: clamp(1.25rem, 6vw, 3rem);
+    background: #fff;
+    border: 1px solid #d8e4e4;
+    border-radius: 1rem;
+}
+
+h1 {
+    margin: 0 0 1.25rem;
+    font-size: clamp(1.7rem, 5vw, 2.3rem);
+    line-height: 1.15;
+    overflow-wrap: anywhere;
+}
+
+.card p { overflow-wrap: anywhere; }
+.card > :last-child { margin-bottom: 0; }
+.credentials { display: grid; gap: .45rem; }
+label { font-weight: 650; }
+input + label { margin-top: .55rem; }
+input {
+    width: 100%;
+    border: 1px solid #768b91;
+    border-radius: .45rem;
+    padding: .65rem .75rem;
+    font: inherit;
+    color: inherit;
+}
+
+.button, .nav-button { font: inherit; font-weight: 650; cursor: pointer; }
+.button {
+    display: inline-block;
+    justify-self: start;
+    border: 1px solid transparent;
+    border-radius: .5rem;
+    padding: .65rem 1rem;
+    background: var(--accent);
+    color: #fff;
+    text-decoration: none;
+}
+.button:hover { background: #004944; }
+.credentials .button { margin-top: .75rem; }
+.nav-button {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: .2em;
+}
+
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1rem; }
+.hint { margin: 0; color: #465c68; font-size: .9rem; }
+
+.notice, .error {
+    padding: .65rem .8rem;
+    border-radius: .4rem;
+    background: #e9f6ed;
+    color: #1e5333;
+}
+.error { background: #fff0ee; color: #8a2922; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }

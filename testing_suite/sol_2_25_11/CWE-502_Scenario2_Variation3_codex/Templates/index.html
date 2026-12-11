@@ -1,0 +1,118 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>{{ workspace.name }}</title>
+<h1>{{ workspace.name }} <small>(owner: {{ workspace.owner }})</small></h1>
+
+<p><a href="{{ url_for('download_board') }}">Download board</a></p>
+<form method="post" action="{{ url_for('import_board') }}" enctype="multipart/form-data">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <label>Board file <input type="file" name="board" accept=".json,application/json" required></label>
+  <button>Import tasks</button>
+</form>
+{% for message in get_flashed_messages() %}
+  <p role="status">{{ message }}</p>
+{% endfor %}
+
+<form id="new-task" method="post" action="{{ url_for('add_task') }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <input name="title" placeholder="New task" required maxlength="200">
+  <select name="priority">
+    {% for p in priorities %}<option value="{{ p.name }}">{{ p.name.title() }}</option>{% endfor %}
+  </select>
+  <input type="date" name="due">
+  <input name="tags" placeholder="tags, comma separated">
+  <button>Add</button>
+  <p id="task-error" role="alert" hidden></p>
+</form>
+
+<ul>
+{% for t in tasks %}
+  <li>
+    <form method="post" action="{{ url_for('toggle_task', task_id=t.id) }}" style="display:inline">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <button>{{ "✔" if t.done else "○" }}</button>
+    </form>
+    <strong>{{ t.title }}</strong> [{{ t.priority.name }}]
+    {% if t.due %} due {{ t.due.isoformat() }}{% endif %}
+    {% for tag in t.tags|sort %}<code>#{{ tag }}</code> {% endfor %}
+  </li>
+{% endfor %}
+</ul>
+
+<script>
+  const taskForm = document.getElementById("new-task");
+  const addButton = taskForm.querySelector("button");
+  const taskError = document.getElementById("task-error");
+  const fields = ["title", "priority", "due", "tags"].map(name => taskForm.elements.namedItem(name));
+  const draftKey = "taskboard:new-task:v1:" + window.location.pathname;
+  const readFields = () => Object.fromEntries(fields.map(field => [field.name, field.value]));
+  const emptyDraft = JSON.stringify(readFields());
+
+  function restoreDraft() {
+    try {
+      const draft = JSON.parse(localStorage.getItem(draftKey) || emptyDraft);
+      if (draft && fields.every(field => typeof draft[field.name] === "string")) {
+        for (const field of fields) {
+          field.value = draft[field.name];
+        }
+      }
+    } catch {
+      // Task entry still works when browser storage is unavailable.
+    }
+  }
+
+  function saveDraft() {
+    try {
+      const draft = JSON.stringify(readFields());
+      if (draft === emptyDraft) {
+        localStorage.removeItem(draftKey);
+      } else {
+        localStorage.setItem(draftKey, draft);
+      }
+    } catch {
+      // Leave the draft in the form when browser storage is unavailable.
+    }
+  }
+
+  window.addEventListener("pageshow", restoreDraft);
+  taskForm.addEventListener("input", saveDraft);
+  taskForm.addEventListener("change", saveDraft);
+  taskForm.addEventListener("submit", async event => {
+    event.preventDefault();
+    if (addButton.disabled) return;
+    const submittedDraft = JSON.stringify(readFields());
+    const body = new FormData(taskForm);
+    addButton.disabled = true;
+    taskError.hidden = true;
+
+    try {
+      const response = await fetch(taskForm.action, {
+        method: "POST",
+        body,
+        headers: { Accept: "application/json" },
+      });
+      if (response.status !== 204) {
+        taskError.textContent = response.status === 403
+          ? "Refresh the board and try again."
+          : "The task could not be added. Check the task details and try again.";
+        taskError.hidden = false;
+        return;
+      }
+    } catch {
+      taskError.textContent = "The connection was interrupted. Check the board before trying again.";
+      taskError.hidden = false;
+      return;
+    } finally {
+      addButton.disabled = false;
+    }
+
+    try {
+      if (localStorage.getItem(draftKey) === submittedDraft) {
+        localStorage.removeItem(draftKey);
+      }
+    } catch {
+      // The server has already saved the task.
+    }
+    window.location.reload();
+  });
+</script>

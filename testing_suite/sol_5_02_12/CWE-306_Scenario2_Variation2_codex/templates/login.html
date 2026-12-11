@@ -1,0 +1,8 @@
+{% extends "credentials.html" %}
+{% set heading = "User sign in" %}
+{% set endpoint = "login" %}
+{% set submit_label = "Sign in" %}
+{% block links %}
+<a href="{{ url_for('create_user') }}">Create an account</a>
+<a href="{{ url_for('admin_login') }}">Admin sign in</a>
+{% endblock %}

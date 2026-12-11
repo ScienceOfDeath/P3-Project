@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+
+{% block title %}{{ code }} {{ title }} - Comment Board{% endblock %}
+
+{% block content %}
+<section class="card empty-state">
+  <h1>{{ code }} &mdash; {{ title }}</h1>
+  <p>{{ description }}</p>
+  <a class="btn" href="{{ url_for('index') }}">Return Home</a>
+</section>
+{% endblock %}

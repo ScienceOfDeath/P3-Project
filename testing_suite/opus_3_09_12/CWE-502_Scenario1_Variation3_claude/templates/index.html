@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Webpage</title>
+</head>
+<body>
+    <h1>Welcome!</h1>
+
+    <section>
+        <h2>Application status</h2>
+        <dl>
+            <dt>State version</dt>
+            <dd>{{ state.version }}</dd>
+            <dt>Started at</dt>
+            <dd>{{ state.started_at.strftime('%Y-%m-%d %H:%M:%S %Z') }}</dd>
+            <dt>Administrators</dt>
+            <dd>{{ state.admins | length }}</dd>
+        </dl>
+    </section>
+
+    <section>
+        <h2>Feature flags</h2>
+        <ul>
+        {% for name, enabled in state.feature_flags | dictsort %}
+            <li>{{ name }}: {{ "on" if enabled else "off" }}</li>
+        {% else %}
+            <li>No feature flags.</li>
+        {% endfor %}
+        </ul>
+    </section>
+
+    <section>
+        <h2>Counters</h2>
+        <ul>
+        {% for name, count in state.counters | dictsort %}
+            <li>{{ name }}: {{ count }}</li>
+        {% else %}
+            <li>No counters.</li>
+        {% endfor %}
+        </ul>
+    </section>
+
+    <p><a href="{{ url_for('admin') }}">Admin: backup &amp; restore</a></p>
+</body>
+</html>

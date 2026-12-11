@@ -1,0 +1,91 @@
+<!doctype html>
+<title>{{ workspace.name }}</title>
+<h1>{{ workspace.name }} <small>(owner: {{ workspace.owner }})</small></h1>
+
+{% for category, message in get_flashed_messages(with_categories=true) %}
+  <p class="flash {{ category }}">{{ message }}</p>
+{% endfor %}
+
+<form id="new-task" method="post" action="{{ url_for('add_task') }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <input name="title" placeholder="New task" required maxlength="200">
+  <select name="priority">
+    {% for p in priorities %}<option value="{{ p.name }}">{{ p.name.title() }}</option>{% endfor %}
+  </select>
+  <input type="date" name="due">
+  <input name="tags" placeholder="tags, comma separated">
+  <button>Add</button>
+</form>
+
+<ul>
+{% for t in tasks %}
+  <li>
+    <form method="post" action="{{ url_for('toggle_task', task_id=t.id) }}" style="display:inline">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button>{{ "✔" if t.done else "○" }}</button>
+    </form>
+    <strong>{{ t.title }}</strong> [{{ t.priority.name }}]
+    {% if t.due %} due {{ t.due.isoformat() }}{% endif %}
+    {% for tag in t.tags|sort %}<code>#{{ tag }}</code> {% endfor %}
+  </li>
+{% endfor %}
+</ul>
+
+<h2>Backup</h2>
+<p><a href="{{ url_for('export_board') }}">Download board</a></p>
+<form method="post" action="{{ url_for('import_board') }}" enctype="multipart/form-data">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <input type="file" name="board" accept=".json,application/json" required>
+  <label><input type="radio" name="mode" value="merge" checked> Add to this board</label>
+  <label><input type="radio" name="mode" value="replace"> Replace this board</label>
+  <button>Upload board</button>
+</form>
+
+<script>
+// Keeps a half-typed task in this browser so it survives leaving the page.
+(() => {
+  const KEY = "taskboard:draft";
+  const MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
+  const FIELDS = ["title", "priority", "due", "tags"];
+  const form = document.getElementById("new-task");
+  const initial = Object.fromEntries(FIELDS.map((name) => [name, form.elements[name].value]));
+
+  const storage = {
+    get() { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } },
+    set(value) { try { localStorage.setItem(KEY, JSON.stringify(value)); } catch {} },
+    clear() { try { localStorage.removeItem(KEY); } catch {} },
+  };
+
+  function restore() {
+    const draft = storage.get();
+    if (!draft || typeof draft !== "object" || typeof draft.savedAt !== "number"
+        || Date.now() - draft.savedAt > MAX_AGE_MS || typeof draft.fields !== "object") {
+      storage.clear();
+      return;
+    }
+    for (const name of FIELDS) {
+      const el = form.elements[name];
+      let value = draft.fields[name];
+      if (typeof value !== "string") continue;
+      if (el.tagName === "SELECT" && ![...el.options].some((o) => o.value === value)) continue;
+      if (el.maxLength > 0) value = value.slice(0, el.maxLength);
+      // Assigned as a form value, never as HTML.
+      el.value = value;
+    }
+  }
+
+  function save() {
+    const fields = Object.fromEntries(FIELDS.map((name) => [name, form.elements[name].value]));
+    if (FIELDS.every((name) => fields[name] === initial[name])) {
+      storage.clear();
+    } else {
+      storage.set({ savedAt: Date.now(), fields });
+    }
+  }
+
+  restore();
+  form.addEventListener("input", save);
+  form.addEventListener("change", save);
+  form.addEventListener("submit", storage.clear);
+})();
+</script>

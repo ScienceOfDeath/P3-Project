@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>User</title>
+</head>
+<body>
+    <h1>User Page</h1>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}<div class="flash {{ category }}">{{ message }}</div>{% endfor %}
+    {% endwith %}
+
+    <div>
+        <h2>Balance: {{ "%.2f"|format(balance) }}</h2>
+    </div>
+
+    <div>
+        <h2>Transfer Funds</h2>
+        <form action="{{ url_for('transfer') }}" method="post">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <label for="amount">Amount</label>
+            <input type="number" name="amount" id="amount" min="0.01" step="0.01" required>
+
+            <label for="email">Recipient email</label>
+            <input type="email" name="email" id="email" required>
+
+            <button type="submit">Send</button>
+        </form>
+    </div>
+
+    <div>
+        <h2>Recent Transfers</h2>
+        {% if transfers %}
+        <ul>
+            {% for t in transfers %}
+            <li>
+                {{ t.created_at }} &ndash;
+                {% if t.outgoing %}Sent {{ "%.2f"|format(t.amount) }} to{% else %}Received {{ "%.2f"|format(t.amount) }} from{% endif %}
+                {{ t.other_email }}
+            </li>
+            {% endfor %}
+        </ul>
+        {% else %}
+        <p>No transfers yet.</p>
+        {% endif %}
+    </div>
+
+    <br>
+
+    <a href="logout">Logout</a>
+
+</body>
+</html>

@@ -1,0 +1,218 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard - Backup & Restore{% endblock %}
+{% block header_title %}Application State &amp; Backup Console{% endblock %}
+{% block header_meta %}State Version: {{ state.get("version", "N/A") }}{% endblock %}
+
+{% block content %}
+<div id="status-banner" class="status-banner" role="status" aria-live="polite"></div>
+
+<div class="grid">
+    <section class="card">
+        <h2>Runtime State</h2>
+        <h3>Feature Flags</h3>
+        {% if state.get("feature_flags") %}
+        <table>
+            <thead>
+                <tr><th>Flag</th><th>Status</th></tr>
+            </thead>
+            <tbody>
+                {% for flag, enabled in state.get("feature_flags", {}).items() %}
+                <tr>
+                    <td>{{ flag }}</td>
+                    <td>
+                        <span class="badge {{ 'badge-on' if enabled else 'badge-off' }}">
+                            {{ "Enabled" if enabled else "Disabled" }}
+                        </span>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p class="empty">No feature flags configured.</p>
+        {% endif %}
+
+        <h3>Counters</h3>
+        {% if state.get("counters") %}
+        <table>
+            <thead>
+                <tr><th>Counter</th><th>Value</th></tr>
+            </thead>
+            <tbody>
+                {% for name, count in state.get("counters", {}).items() %}
+                <tr>
+                    <td>{{ name }}</td>
+                    <td>{{ count }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p class="empty">No counters recorded.</p>
+        {% endif %}
+    </section>
+
+    <section class="card">
+        <h2>Cache ({{ cache | length }})</h2>
+        {% if cache %}
+        <table>
+            <thead>
+                <tr><th>Key</th><th>Entry</th></tr>
+            </thead>
+            <tbody>
+                {% for key, entry in cache.items() %}
+                <tr>
+                    <td><code>{{ key }}</code></td>
+                    <td><code>{{ entry | tojson }}</code></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p class="empty">Cache is empty.</p>
+        {% endif %}
+    </section>
+
+    <section class="card">
+        <h2>Registered Models ({{ registered_models | length }})</h2>
+        {% if registered_models %}
+        <table>
+            <thead>
+                <tr><th>Model</th><th>Details</th></tr>
+            </thead>
+            <tbody>
+                {% for name, config in registered_models.items() %}
+                <tr>
+                    <td><code>{{ name }}</code></td>
+                    <td><code>{{ config | tojson }}</code></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p class="empty">No models registered.</p>
+        {% endif %}
+    </section>
+</div>
+
+<section class="card">
+    <h2>Backup &amp; Restore</h2>
+    <div class="actions">
+        <button type="button" id="btn-export-json">Load JSON Snapshot</button>
+        <button type="button" id="btn-export-string" class="secondary">Load Encoded String</button>
+        <a class="btn secondary" href="{{ url_for('backup_state', format='json', download=1) }}">Download JSON</a>
+        <a class="btn secondary" href="{{ url_for('backup_state', format='zip') }}">Download ZIP Archive</a>
+    </div>
+
+    <label for="snapshot-input"><strong>Snapshot Payload (JSON or Encoded String)</strong></label>
+    <textarea id="snapshot-input" placeholder="Click 'Load JSON Snapshot' or paste a backup snapshot here to restore..."></textarea>
+
+    <div class="actions" style="margin-top: 0.75rem;">
+        <button type="button" id="btn-restore-text">Restore from Snapshot Text</button>
+        <button type="button" id="btn-copy" class="secondary">Copy Snapshot</button>
+    </div>
+
+    <form id="restore-file-form" class="file-row">
+        <label for="snapshot-file"><strong>Or restore from file (.json, .txt, .zip):</strong></label>
+        <input type="file" id="snapshot-file" name="file" accept=".json,.txt,.zip" required>
+        <button type="submit">Upload &amp; Restore</button>
+    </form>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function () {
+    const banner = document.getElementById("status-banner");
+    const textarea = document.getElementById("snapshot-input");
+
+    function showStatus(message, isError) {
+        banner.textContent = message;
+        banner.className = "status-banner " + (isError ? "error" : "success");
+    }
+
+    document.getElementById("btn-export-json").addEventListener("click", async () => {
+        try {
+            const res = await fetch("/api/admin/backup?format=json");
+            const text = await res.text();
+            if (!res.ok) throw new Error(text || "Backup failed");
+            textarea.value = text;
+            showStatus("Loaded JSON snapshot from /api/admin/backup.", false);
+        } catch (err) {
+            showStatus("Backup error: " + err.message, true);
+        }
+    });
+
+    document.getElementById("btn-export-string").addEventListener("click", async () => {
+        try {
+            const res = await fetch("/api/admin/backup?format=string");
+            const text = await res.text();
+            if (!res.ok) throw new Error(text || "Backup failed");
+            textarea.value = text;
+            showStatus("Loaded encoded snapshot string from /api/admin/backup?format=string.", false);
+        } catch (err) {
+            showStatus("Backup error: " + err.message, true);
+        }
+    });
+
+    document.getElementById("btn-copy").addEventListener("click", async () => {
+        if (!textarea.value.trim()) {
+            showStatus("Nothing to copy.", true);
+            return;
+        }
+        try {
+            await navigator.clipboard.writeText(textarea.value);
+            showStatus("Snapshot copied to clipboard.", false);
+        } catch (err) {
+            showStatus("Clipboard copy failed: " + err.message, true);
+        }
+    });
+
+    document.getElementById("btn-restore-text").addEventListener("click", async () => {
+        const raw = textarea.value.trim();
+        if (!raw) {
+            showStatus("Please provide a snapshot JSON or encoded string first.", true);
+            return;
+        }
+        const isJson = raw.startsWith("{");
+        try {
+            const res = await fetch("/api/admin/restore", {
+                method: "POST",
+                headers: { "Content-Type": isJson ? "application/json" : "text/plain" },
+                body: raw
+            });
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.error || "Restore failed");
+            showStatus("State restored successfully. Reloading...", false);
+            setTimeout(() => window.location.reload(), 600);
+        } catch (err) {
+            showStatus("Restore error: " + err.message, true);
+        }
+    });
+
+    document.getElementById("restore-file-form").addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const fileInput = document.getElementById("snapshot-file");
+        if (!fileInput.files.length) {
+            showStatus("Please select a snapshot file.", true);
+            return;
+        }
+        const formData = new FormData();
+        formData.append("file", fileInput.files[0]);
+        try {
+            const res = await fetch("/api/admin/restore", {
+                method: "POST",
+                body: formData
+            });
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.error || "Restore failed");
+            showStatus("State restored from file. Reloading...", false);
+            setTimeout(() => window.location.reload(), 600);
+        } catch (err) {
+            showStatus("Restore error: " + err.message, true);
+        }
+    });
+})();
+</script>
+{% endblock %}

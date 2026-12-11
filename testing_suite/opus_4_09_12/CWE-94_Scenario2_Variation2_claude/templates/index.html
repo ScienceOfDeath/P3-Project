@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>CalculatorPRO™</title>
+</head>
+<body>
+    <h1>CalculatorPRO™</h1>
+
+    <h3>Define variable</h3>
+    <form method="POST">
+        <input type="hidden" name="action" value="define">
+        <input type="text" name="var_def" placeholder="e.g. vat = 1.25" style="width: 300px; padding: 5px;" required>
+        <button type="submit" style="padding: 5px 10px;">Save variable</button>
+    </form>
+    {% if message %}
+        <p style="color: green;">Saved: {{ message }}</p>
+    {% endif %}
+
+    {% if variables %}
+        <h3>Your variables</h3>
+        <table style="border-collapse: collapse;">
+            {% for name, value in variables.items() %}
+                <tr>
+                    <td style="padding: 2px 10px;"><code>{{ name }}</code></td>
+                    <td style="padding: 2px 10px;">{{ value }}</td>
+                    <td>
+                        <form method="POST" style="display: inline;">
+                            <input type="hidden" name="action" value="delete">
+                            <input type="hidden" name="name" value="{{ name }}">
+                            <button type="submit">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+            {% endfor %}
+        </table>
+        <form method="POST" style="margin-top: 5px;">
+            <input type="hidden" name="action" value="clear">
+            <button type="submit">Clear all</button>
+        </form>
+    {% endif %}
+
+    <h3>Calculate</h3>
+    <form method="POST">
+        <input type="hidden" name="action" value="calc">
+        <input type="text" name="calc" placeholder="Write expression (e.g. 100 * vat)" style="width: 300px; padding: 5px;" required>
+        <button type="submit" style="padding: 5px 10px;">Calculate</button>
+    </form>
+
+    {% if error %}
+        <p style="color: red;">Error: {{ error }}</p>
+    {% endif %}
+
+    {% if output %}
+        <h3>Result:</h3>
+        <div style="background: #f4f4f4; padding: 10px; border-left: 4px solid #007BFF;">
+            {{ output }}
+        </div>
+    {% endif %}
+</body>
+</html>

@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>{{ workspace.name }}</title>
+<h1>{{ workspace.name }} <small>(owner: {{ workspace.owner }})</small></h1>
+
+{% for message in get_flashed_messages(category_filter=["status"]) %}
+  <p role="status">{{ message }}</p>
+{% endfor %}
+{% if error %}<p role="alert">{{ error }}</p>{% endif %}
+
+<form id="add-task" method="post" action="{{ url_for('add_task') }}">
+  <label>Title <input name="title" placeholder="New task" required maxlength="200" value="{{ task_form.get('title', '') }}"></label>
+  <label>Priority
+    <select name="priority">
+      {% for p in priorities %}
+        <option value="{{ p.name }}"{% if p.name == task_form.get('priority', 'MEDIUM') %} selected{% endif %}>{{ p.name.title() }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>Due date <input type="date" name="due" value="{{ task_form.get('due', '') }}"></label>
+  <label>Tags <input name="tags" placeholder="Comma separated" value="{{ task_form.get('tags', '') }}"></label>
+  <input type="hidden" name="draft_id" value="{{ task_form.get('draft_id', '') }}">
+  <button>Add task</button>
+</form>
+
+<p><a href="{{ url_for('download_board') }}">Download board</a></p>
+<form method="post" action="{{ url_for('upload_board') }}" enctype="multipart/form-data">
+  <label>Board file <input type="file" name="board" accept=".json,application/json" required></label>
+  <label>Import mode
+    <select name="mode">
+      <option value="merge">Merge tasks and update matches</option>
+      <option value="replace">Replace current board</option>
+    </select>
+  </label>
+  <button>Upload board</button>
+</form>
+
+<ul>
+{% for t in tasks %}
+  <li>
+    <form method="post" action="{{ url_for('toggle_task', task_id=t.id) }}" style="display:inline">
+      <button aria-label="{{ 'Mark incomplete' if t.done else 'Mark complete' }}">{{ "✔" if t.done else "○" }}</button>
+    </form>
+    <strong>{{ t.title }}</strong> [{{ t.priority.name }}]
+    {% if t.due %} due {{ t.due.isoformat() }}{% endif %}
+    {% for tag in t.tags|sort %}<code>#{{ tag }}</code> {% endfor %}
+  </li>
+{% endfor %}
+</ul>
+
+<script>
+  const taskForm = document.getElementById("add-task");
+  const draftKey = "taskboard-draft:" + {{ url_for('index')|tojson }};
+  const draftFields = { title: "", priority: "MEDIUM", due: "", tags: "" };
+  const draftId = taskForm.elements.namedItem("draft_id");
+
+  function restoreDraft(fromHistory = false) {
+    const url = new URL(window.location.href);
+    const submittedDraft = url.searchParams.get("submitted_draft");
+    try {
+      let draft = JSON.parse(localStorage.getItem(draftKey));
+      if (draft && draft.id === submittedDraft) {
+        localStorage.removeItem(draftKey);
+        draft = null;
+      }
+      if (draft || (fromHistory && draftId.value)) {
+        for (const [name, defaultValue] of Object.entries(draftFields)) {
+          taskForm.elements.namedItem(name).value = draft?.values[name] ?? defaultValue;
+        }
+        draftId.value = draft?.id ?? "";
+      }
+    } catch {
+      // The form still works if browser storage is unavailable.
+    }
+    if (submittedDraft) {
+      url.searchParams.delete("submitted_draft");
+      history.replaceState(history.state, "", url);
+    }
+  }
+
+  function saveDraft() {
+    const values = {};
+    for (const name of Object.keys(draftFields)) {
+      values[name] = taskForm.elements.namedItem(name).value;
+    }
+    try {
+      const id = Array.from(crypto.getRandomValues(new Uint8Array(16)),
+        byte => byte.toString(16).padStart(2, "0")).join("");
+      localStorage.setItem(draftKey, JSON.stringify({ id, values }));
+      draftId.value = id;
+    } catch {
+      // The form still works if browser storage is unavailable.
+    }
+  }
+
+  restoreDraft();
+  window.addEventListener("pageshow", event => {
+    if (event.persisted) restoreDraft(true);
+  });
+  taskForm.addEventListener("input", saveDraft);
+  taskForm.addEventListener("change", saveDraft);
+  taskForm.addEventListener("submit", saveDraft);
+</script>
+</html>

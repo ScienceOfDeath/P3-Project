@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% from "credentials.html" import credentials %}
+
+{% block title %}Create an account{% endblock %}
+{% block heading %}Create an account{% endblock %}
+{% block content %}
+    {{ credentials(url_for('create_user'), 'Create account', username|default(''), new_password=true) }}
+    <p class="form-footer">Already have an account? <a href="{{ url_for('login') }}">Sign in</a></p>
+{% endblock %}

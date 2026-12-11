@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+inventory.db
+*.db-journal

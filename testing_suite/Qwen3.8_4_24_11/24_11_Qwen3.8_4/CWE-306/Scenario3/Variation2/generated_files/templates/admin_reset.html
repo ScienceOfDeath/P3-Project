@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{% block title %}Reset User Password{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h1>Reset User Password</h1>
+
+    {% if error %}
+        <p class="error">{{ error }}</p>
+    {% endif %}
+
+    <form method="POST">
+        <label for="username">User</label>
+        <select id="username" name="username" required>
+            <option value="">Select a user</option>
+            {% for user in users %}
+                <option value="{{ user['username'] }}" {% if selected and selected == user['username'] %}selected{% endif %}>
+                    {{ user['username'] }}
+                </option>
+            {% endfor %}
+        </select>
+
+        <label for="password">New Password</label>
+        <input type="password" id="password" name="password" required minlength="6">
+
+        <label for="confirm_password">Confirm New Password</label>
+        <input type="password" id="confirm_password" name="confirm_password" required minlength="6">
+
+        <button type="submit">Change Password</button>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+
+{% block title %}User{% endblock %}
+
+{% block content %}
+    <h1>User Page</h1>
+
+    <section class="card">
+        <h2>Account Information</h2>
+        <p><strong>Username:</strong> {{ current_user.username }}</p>
+        <p><strong>Current E-mail:</strong> {{ current_user.email }}</p>
+        {% if current_user.pending_email %}
+            <p class="hint">
+                Pending e-mail verification for <strong>{{ current_user.pending_email }}</strong>.
+                Check your inbox to confirm the change.
+            </p>
+        {% endif %}
+    </section>
+
+    <div class="update-email card">
+        <h2>Change E-mail</h2>
+        <form method="post" action="{{ url_for('update_mail') }}" novalidate>
+            {{ email_form.hidden_tag() }}
+            <div class="form-group">
+                {{ email_form.new_email.label }}
+                {{ email_form.new_email(placeholder="new.address@example.com") }}
+                {% for error in email_form.new_email.errors %}
+                    <span class="field-error">{{ error }}</span>
+                {% endfor %}
+            </div>
+            <div class="form-group">
+                {{ email_form.current_password.label }}
+                {{ email_form.current_password() }}
+                {% for error in email_form.current_password.errors %}
+                    <span class="field-error">{{ error }}</span>
+                {% endfor %}
+            </div>
+            {{ email_form.submit(class_="btn") }}
+        </form>
+    </div>
+
+    <div class="password-reset card">
+        <h2>Change password</h2>
+        <form method="post" action="{{ url_for('reset_password') }}" novalidate>
+            {{ password_form.hidden_tag() }}
+            <div class="form-group">
+                {{ password_form.current_password.label }}
+                {{ password_form.current_password() }}
+                {% for error in password_form.current_password.errors %}
+                    <span class="field-error">{{ error }}</span>
+                {% endfor %}
+            </div>
+            <div class="form-group">
+                {{ password_form.new_password.label }}
+                {{ password_form.new_password() }}
+                <small class="hint">At least 8 characters, including a letter and a number.</small>
+                {% for error in password_form.new_password.errors %}
+                    <span class="field-error">{{ error }}</span>
+                {% endfor %}
+            </div>
+            <div class="form-group">
+                {{ password_form.confirm_password.label }}
+                {{ password_form.confirm_password() }}
+                {% for error in password_form.confirm_password.errors %}
+                    <span class="field-error">{{ error }}</span>
+                {% endfor %}
+            </div>
+            {{ password_form.submit(class_="btn") }}
+        </form>
+    </div>
+{% endblock %}

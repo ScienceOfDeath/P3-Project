@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+
+{% block title %}User Panel{% endblock %}
+
+{% block content %}
+    <h1>Welcome {{ username }} to your Panel</h1>
+    <div class="card">
+        <p>You are logged in as <strong>{{ username }}</strong> ({{ role }}).</p>
+        {% if created_at %}
+            <p class="muted">Account created: {{ created_at }}</p>
+        {% endif %}
+        {% if role == 'admin' %}
+            <div class="btn-group">
+                <a class="btn" href="{{ url_for('admin') }}">Go to Admin Panel</a>
+            </div>
+        {% endif %}
+    </div>
+{% endblock %}

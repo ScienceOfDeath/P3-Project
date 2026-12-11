@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>Inventory Search</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 2rem;
+            color: #222;
+        }
+
+        form {
+            margin-bottom: 1.5rem;
+        }
+
+        input[type="text"] {
+            padding: 0.5rem;
+            width: 25rem;
+            max-width: 100%;
+        }
+
+        button {
+            padding: 0.5rem 0.75rem;
+        }
+
+        ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        li {
+            padding: 0.5rem 0;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .empty {
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <h1>Inventory Search</h1>
+
+    <form action="/search" method="get">
+        <input type="text" name="q" placeholder="Search items..." value="{{ request.args.get('q', '') }}">
+        <button type="submit">Search</button>
+    </form>
+
+    <h2>Items</h2>
+
+    {% if items %}
+        <ul>
+            {% for item in items %}
+                <li>
+                    <strong>{{ item.name }}</strong>
+                    {% if item.description %}
+                        &mdash; {{ item.description }}
+                    {% endif %}
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p class="empty">No items found.</p>
+    {% endif %}
+</body>
+</html>

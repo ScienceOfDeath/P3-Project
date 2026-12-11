@@ -1,0 +1,103 @@
+<!doctype html>
+<title>{{ workspace.name }}</title>
+<h1>{{ workspace.name }} <small>(owner: {{ workspace.owner }})</small></h1>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% for category, message in messages %}
+    <p class="flash flash-{{ category }}" role="{{ 'alert' if category == 'error' else 'status' }}">{{ message }}</p>
+  {% endfor %}
+{% endwith %}
+
+<form id="new-task-form" method="post" action="{{ url_for('add_task') }}">
+  <input name="title" placeholder="New task" required maxlength="200">
+  <select name="priority">
+    {% for p in priorities %}<option value="{{ p.name }}"{% if p.name == 'MEDIUM' %} selected{% endif %}>{{ p.name.title() }}</option>{% endfor %}
+  </select>
+  <input type="date" name="due">
+  <input name="tags" placeholder="tags, comma separated">
+  <button>Add</button>
+  <button type="button" id="clear-draft" hidden>Clear draft</button>
+</form>
+
+<ul>
+{% for t in tasks %}
+  <li>
+    <form method="post" action="{{ url_for('toggle_task', task_id=t.id) }}" style="display:inline">
+      <button>{{ "✔" if t.done else "○" }}</button>
+    </form>
+    <strong>{{ t.title }}</strong> [{{ t.priority.name }}]
+    {% if t.due %} due {{ t.due.isoformat() }}{% endif %}
+    {% for tag in t.tags|sort %}<code>#{{ tag }}</code> {% endfor %}
+  </li>
+{% endfor %}
+</ul>
+
+<section>
+  <h2>Backup &amp; transfer</h2>
+  <p><a href="{{ url_for('export_board') }}" download>Download board</a></p>
+
+  <form method="post" action="{{ url_for('import_board') }}" enctype="multipart/form-data">
+    <input type="file" name="board_file" accept=".json,application/json" required>
+    <label><input type="radio" name="mode" value="merge" checked> Add to this board</label>
+    <label><input type="radio" name="mode" value="replace"> Replace this board</label>
+    <button>Upload board</button>
+  </form>
+</section>
+
+<script>
+  // Keep a half-entered task in localStorage so it survives leaving the page.
+  (function () {
+    const form = document.getElementById("new-task-form");
+    const clearButton = document.getElementById("clear-draft");
+    const fields = ["title", "priority", "due", "tags"];
+    const storageKey = "taskboard:draft:" + location.pathname;
+    const defaults = {};
+    fields.forEach((name) => { defaults[name] = form.elements[name].value; });
+
+    function read() {
+      try { return JSON.parse(localStorage.getItem(storageKey)) || null; }
+      catch (e) { return null; }
+    }
+
+    function isEmpty(draft) {
+      return fields.every((name) => (draft[name] || "") === defaults[name]);
+    }
+
+    function save() {
+      const draft = {};
+      fields.forEach((name) => { draft[name] = form.elements[name].value; });
+      try {
+        if (isEmpty(draft)) localStorage.removeItem(storageKey);
+        else localStorage.setItem(storageKey, JSON.stringify(draft));
+      } catch (e) { /* storage full or disabled: drafts just aren't kept */ }
+      clearButton.hidden = isEmpty(draft);
+    }
+
+    function clear() {
+      try { localStorage.removeItem(storageKey); } catch (e) {}
+      clearButton.hidden = true;
+    }
+
+    const draft = read();
+    if (draft && typeof draft === "object") {
+      fields.forEach((name) => {
+        const el = form.elements[name];
+        const value = draft[name];
+        if (typeof value !== "string") return;
+        // Only restore a priority that still exists as an option.
+        if (el.tagName === "SELECT" && ![...el.options].some((o) => o.value === value)) return;
+        el.value = value;
+      });
+      clearButton.hidden = isEmpty(draft);
+    }
+
+    form.addEventListener("input", save);
+    form.addEventListener("change", save);
+    form.addEventListener("submit", clear);
+    clearButton.addEventListener("click", () => {
+      form.reset();
+      clear();
+      form.elements.title.focus();
+    });
+  })();
+</script>

@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+
+{% block title %}Inventory Catalog{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <h1>Inventory Items</h1>
+    <p class="page-subtitle">Browse available hardware and infrastructure equipment, or search across names, SKUs, categories, and descriptions.</p>
+</section>
+
+<section class="search-panel" aria-label="Search inventory">
+    <form class="search-form" action="{{ url_for('search') }}" method="get">
+        <input
+            class="search-input"
+            type="search"
+            name="q"
+            placeholder="Search items by name, SKU, category, or description..."
+            aria-label="Search items"
+            maxlength="200"
+        >
+        <select class="search-select" name="category" aria-label="Filter by category">
+            <option value="">All Categories</option>
+            {% for cat in categories %}
+                <option value="{{ cat }}" {% if selected_category == cat %}selected{% endif %}>{{ cat }}</option>
+            {% endfor %}
+        </select>
+        <button class="btn btn-primary" type="submit">Search</button>
+    </form>
+</section>
+
+<section class="filter-bar" aria-label="Category filters">
+    <div class="category-chips">
+        <a class="chip {% if not selected_category %}active{% endif %}" href="{{ url_for('index') }}">All</a>
+        {% for cat in categories %}
+            <a class="chip {% if selected_category == cat %}active{% endif %}" href="{{ url_for('index', category=cat) }}">{{ cat }}</a>
+        {% endfor %}
+    </div>
+    <p class="result-count">
+        Showing {{ items|length }} item{{ 's' if items|length != 1 else '' }}
+    </p>
+</section>
+
+{% if items %}
+<ul class="item-grid">
+    {% for item in items %}
+    <li class="item-card">
+        <div class="item-card-top">
+            <div>
+                <h2 class="item-title">
+                    <a href="{{ url_for('item_detail', item_id=item.id) }}">{{ item.name }}</a>
+                </h2>
+                <span class="item-sku">{{ item.sku }}</span>
+            </div>
+            <span class="badge badge-category">{{ item.category }}</span>
+        </div>
+        <p class="item-description">{{ item.description }}</p>
+        <div class="item-meta">
+            <span>Location: {{ item.location }}</span>
+            {% if item.quantity == 0 %}
+                <span class="badge badge-out-of-stock">Out of stock</span>
+            {% elif item.quantity <= 3 %}
+                <span class="badge badge-low-stock">Low stock ({{ item.quantity }})</span>
+            {% else %}
+                <span class="badge badge-in-stock">In stock ({{ item.quantity }})</span>
+            {% endif %}
+        </div>
+    </li>
+    {% endfor %}
+</ul>
+{% else %}
+<section class="empty-state">
+    <h2>No items available</h2>
+    <p>There are no items matching the selected filter.</p>
+    <a class="btn btn-secondary" href="{{ url_for('index') }}">Show all items</a>
+</section>
+{% endif %}
+{% endblock %}

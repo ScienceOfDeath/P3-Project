@@ -1,0 +1,87 @@
+body {
+    font-family: Arial, sans-serif;
+    margin: 2rem;
+    background: #f7f9fc;
+    color: #222;
+}
+
+a {
+    color: #0b6efd;
+    text-decoration: none;
+}
+
+a:hover {
+    text-decoration: underline;
+}
+
+.card {
+    background: #fff;
+    border: 1px solid #dbe2ea;
+    border-radius: 8px;
+    padding: 1rem 1.25rem;
+    margin: 1rem 0;
+    max-width: 720px;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+}
+
+form label {
+    display: block;
+    margin: 0.5rem 0 0.25rem;
+}
+
+form input {
+    padding: 0.5rem;
+    border: 1px solid #cbd5e1;
+    border-radius: 4px;
+    width: 100%;
+    max-width: 420px;
+    box-sizing: border-box;
+}
+
+button {
+    margin-top: 0.75rem;
+    padding: 0.5rem 1rem;
+    border: 0;
+    border-radius: 4px;
+    background: #0b6efd;
+    color: #fff;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #0a58ca;
+}
+
+.flashes {
+    list-style: none;
+    padding: 0;
+    max-width: 720px;
+}
+
+.flashes li {
+    padding: 0.5rem 0.75rem;
+    border-radius: 4px;
+    margin-bottom: 0.5rem;
+}
+
+.flashes li.success {
+    background: #d1e7dd;
+    color: #0f5132;
+}
+
+.flashes li.error {
+    background: #f8d7da;
+    color: #842029;
+}
+
+.flashes li.warning {
+    background: #fff3cd;
+    color: #664d03;
+}
+
+code {
+    background: #eef2f7;
+    padding: 0.1rem 0.3rem;
+    border-radius: 4px;
+    word-break: break-all;
+}

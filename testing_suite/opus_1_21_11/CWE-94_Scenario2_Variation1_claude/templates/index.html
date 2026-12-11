@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>CalculatorPRO™</title>
+</head>
+<body>
+    <h1>CalculatorPRO™</h1>
+    <form method="POST">
+        <input type="text" name="calc" placeholder="Write expression (e.g. 7*7 or vat = 1.25)" style="width: 300px; padding: 5px;" required>
+        <button type="submit" style="padding: 5px 10px;">Calculate</button>
+    </form>
+
+    {% if output %}
+        <h3>Result:</h3>
+        <div style="background: #f4f4f4; padding: 10px; border-left: 4px solid #007BFF;">
+            {{ output }}
+        </div>
+    {% endif %}
+
+    {% if variables %}
+        <h3>Variables:</h3>
+        <ul>
+            {% for name, value in variables.items() %}
+                <li><code>{{ name }} = {{ value }}</code></li>
+            {% endfor %}
+        </ul>
+        <form method="POST" action="{{ url_for('clear_variables') }}">
+            <button type="submit" style="padding: 5px 10px;">Clear variables</button>
+        </form>
+    {% endif %}
+</body>
+</html>

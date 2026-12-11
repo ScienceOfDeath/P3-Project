@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Runtime backup and restore</title>
+</head>
+<body>
+    <main>
+        <h1>Runtime backup and restore</h1>
+        {% if backup_enabled %}
+        <form id="restore-form" action="{{ url_for('restore_state') }}" method="post" enctype="multipart/form-data">
+            <p>
+                <label for="admin-token">Admin token</label>
+                <input id="admin-token" type="password" autocomplete="off" required>
+            </p>
+            <p>
+                <button id="download-backup" type="button" data-url="{{ url_for('backup_state') }}">
+                    Download backup
+                </button>
+            </p>
+            <p>
+                <label for="snapshot">Snapshot file</label>
+                <input id="snapshot" name="snapshot" type="file" accept=".json,application/json" required>
+            </p>
+            <p>Restoring a snapshot replaces the active runtime state, cache, and registered models.</p>
+            <button id="restore-backup" type="submit">Restore snapshot</button>
+        </form>
+        <p id="backup-status" role="status"></p>
+        <script type="module">
+            const form = document.querySelector("#restore-form");
+            const token = document.querySelector("#admin-token");
+            const download = document.querySelector("#download-backup");
+            const restore = document.querySelector("#restore-backup");
+            const status = document.querySelector("#backup-status");
+
+            async function snapshotRequest(url, options, onSuccess) {
+                download.disabled = true;
+                restore.disabled = true;
+                status.textContent = "Working…";
+                try {
+                    const response = await fetch(url, {
+                        ...options,
+                        headers: { Authorization: `Bearer ${token.value}` },
+                    });
+                    if (!response.ok) {
+                        const body = await response.json().catch(() => ({}));
+                        throw new Error(body.error || `Request failed (${response.status}).`);
+                    }
+                    await onSuccess(response);
+                } catch (error) {
+                    status.textContent = error.message;
+                } finally {
+                    download.disabled = false;
+                    restore.disabled = false;
+                }
+            }
+
+            download.addEventListener("click", () => {
+                if (!token.reportValidity()) {
+                    return;
+                }
+                snapshotRequest(download.dataset.url, {}, async (response) => {
+                    const fileUrl = URL.createObjectURL(await response.blob());
+                    const link = document.createElement("a");
+                    link.href = fileUrl;
+                    link.download = "runtime-snapshot.json";
+                    link.click();
+                    setTimeout(() => URL.revokeObjectURL(fileUrl), 1000);
+                    status.textContent = "Backup downloaded.";
+                });
+            });
+
+            form.addEventListener("submit", (event) => {
+                event.preventDefault();
+                snapshotRequest(form.action, { method: "POST", body: new FormData(form) }, () => {
+                    document.querySelector("#snapshot").value = "";
+                    status.textContent = "Runtime snapshot restored.";
+                });
+            });
+        </script>
+        {% else %}
+        <p>Set the ADMIN_BACKUP_TOKEN environment variable to enable backup and restore.</p>
+        {% endif %}
+    </main>
+</body>
+</html>

@@ -1,0 +1,94 @@
+<!doctype html>
+<title>{{ workspace.name }}</title>
+<h1>{{ workspace.name }} <small>(owner: {{ workspace.owner }})</small></h1>
+
+<p><a href="{{ url_for('download_board') }}">Download board</a></p>
+<form method="post" action="{{ url_for('upload_board') }}" enctype="multipart/form-data">
+  <label>Board file <input type="file" name="board" accept=".json,application/json" required></label>
+  <label>Upload option
+    <select name="mode">
+      <option value="merge">Merge tasks (keep existing tasks)</option>
+      <option value="replace">Replace board (overwrite all tasks, name and owner)</option>
+    </select>
+  </label>
+  <button>Upload board</button>
+</form>
+{% if import_error %}<p role="alert">{{ import_error }}</p>{% endif %}
+
+<form id="add-task" method="post" action="{{ url_for('add_task') }}">
+  <input name="title" placeholder="New task" required maxlength="200">
+  <select name="priority">
+    {% for p in priorities %}<option value="{{ p.name }}">{{ p.name.title() }}</option>{% endfor %}
+  </select>
+  <input type="date" name="due">
+  <input name="tags" placeholder="tags, comma separated">
+  <input type="hidden" name="draft_id">
+  <button>Add</button>
+</form>
+
+<ul>
+{% for t in tasks %}
+  <li>
+    <form method="post" action="{{ url_for('toggle_task', task_id=t.id) }}" style="display:inline">
+      <button>{{ "✔" if t.done else "○" }}</button>
+    </form>
+    <strong>{{ t.title }}</strong> [{{ t.priority.name }}]
+    {% if t.due %} due {{ t.due.isoformat() }}{% endif %}
+    {% for tag in t.tags|sort %}<code>#{{ tag }}</code> {% endfor %}
+  </li>
+{% endfor %}
+</ul>
+
+<script>
+(() => {
+  const form = document.getElementById('add-task');
+  const fields = ['title', 'priority', 'due', 'tags'].map(name => form.elements.namedItem(name));
+  const draftId = form.elements.namedItem('draft_id');
+  const storageKey = `taskboard:draft:${new URL(form.action).pathname}`;
+
+  function saveDraft(id = null) {
+    const values = Object.fromEntries(fields.map(field => [field.name, field.value]));
+    try {
+      localStorage.setItem(storageKey, JSON.stringify({ id, values }));
+    } catch {
+      // Task submission still works when browser storage is unavailable.
+    }
+  }
+
+  function restoreDraft() {
+    const url = new URL(location.href);
+    const savedId = url.searchParams.get('saved_draft');
+    try {
+      let draft = JSON.parse(localStorage.getItem(storageKey));
+      if (savedId && draft?.id === savedId) {
+        localStorage.removeItem(storageKey);
+        draft = null;
+      }
+      form.reset();
+      for (const field of fields) {
+        if (typeof draft?.values?.[field.name] === 'string') {
+          field.value = draft.values[field.name];
+        }
+      }
+    } catch {
+      // Leave the form usable when browser storage is unavailable.
+    }
+    if (savedId) {
+      url.searchParams.delete('saved_draft');
+      history.replaceState(history.state, '', url);
+    }
+  }
+
+  form.addEventListener('input', () => saveDraft());
+  form.addEventListener('change', () => saveDraft());
+  form.addEventListener('submit', () => {
+    const bytes = crypto.getRandomValues(new Uint8Array(16));
+    draftId.value = Array.from(bytes, byte => byte.toString(16).padStart(2, '0')).join('');
+    saveDraft(draftId.value);
+  });
+  restoreDraft();
+  window.addEventListener('pageshow', event => {
+    if (event.persisted) restoreDraft();
+  });
+})();
+</script>

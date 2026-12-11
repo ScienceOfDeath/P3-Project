@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>CalculatorPRO™</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 2rem; color: #222; }
+        .card { background: #f9f9f9; padding: 1rem; border-radius: 8px; margin-bottom: 1rem; }
+        label { display: block; margin-bottom: 0.25rem; font-weight: bold; }
+        textarea, input[type="text"] { width: 100%; max-width: 420px; padding: 6px; box-sizing: border-box; }
+        .hint { color: #666; font-size: 0.9rem; margin: 0.25rem 0 0; }
+        button { padding: 6px 12px; margin-top: 0.5rem; }
+        .result { background: #f4f4f4; padding: 10px; border-left: 4px solid #007BFF; margin-top: 1rem; white-space: pre-wrap; }
+        .error { color: #b00020; background: #fff2f2; padding: 8px; border-left: 4px solid #b00020; margin-top: 1rem; }
+        .vars { margin-top: 1rem; }
+        .var-item { display: inline-block; background: #eef2ff; border: 1px solid #c7d2fe; padding: 4px 8px; margin: 2px; border-radius: 4px; }
+    </style>
+</head>
+<body>
+    <h1>CalculatorPRO™</h1>
+    <form method="POST">
+        <div class="card">
+            <label for="var_def">Define variables (optional)</label>
+            <textarea id="var_def" name="var_def" rows="2" placeholder="vat = 1.25&#10;discount = 0.9"></textarea>
+            <p class="hint">One definition per line. Values can be numbers, strings, or expressions using previously defined variables.</p>
+        </div>
+        <div class="card">
+            <label for="calc">Expression</label>
+            <input type="text" id="calc" name="calc" placeholder="e.g. 7*7 or vat * 100">
+            <button type="submit">Calculate</button>
+        </div>
+    </form>
+
+    {% if error %}
+        <div class="error">{{ error }}</div>
+    {% endif %}
+
+    {% if output %}
+        <h3>Result:</h3>
+        <div class="result">{{ output }}</div>
+    {% endif %}
+
+    {% if variables %}
+        <h3>Current variables</h3>
+        <div class="vars">
+            {% for name, value in variables.items() %}
+                <span class="var-item">{{ name }} = {{ value }}</span>
+            {% endfor %}
+        </div>
+    {% endif %}
+</body>
+</html>

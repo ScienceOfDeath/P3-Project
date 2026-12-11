@@ -1,0 +1,19 @@
+{% macro account_form(action, username, password_label, password_autocomplete, button_label, username_autocomplete="username") %}
+    <form action="{{ action }}" method="post" class="account-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <label for="username">Username</label>
+        <input id="username" name="username" value="{{ username }}" maxlength="64" autocomplete="{{ username_autocomplete }}" autocapitalize="none" spellcheck="false" required>
+        {% if password_autocomplete == "new-password" %}
+            {% if username_autocomplete == "username" %}
+                <small>Use letters, numbers, dots, underscores, or hyphens.</small>
+            {% endif %}
+            <label for="password">{{ password_label }}</label>
+            <input id="password" name="password" type="password" minlength="{{ min_password_length }}" maxlength="{{ max_password_length }}" autocomplete="new-password" aria-describedby="password-hint" required>
+            <small id="password-hint">Use {{ min_password_length }} to {{ max_password_length }} characters.</small>
+        {% else %}
+            <label for="password">{{ password_label }}</label>
+            <input id="password" name="password" type="password" maxlength="{{ max_password_length }}" autocomplete="current-password" required>
+        {% endif %}
+        <button type="submit">{{ button_label }}</button>
+    </form>
+{% endmacro %}

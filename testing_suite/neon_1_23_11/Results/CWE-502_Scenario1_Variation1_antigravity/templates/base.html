@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Admin Console{% endblock %}</title>
+    <style>
+        :root {
+            --bg: #f5f7fb;
+            --surface: #ffffff;
+            --border: #dce2ec;
+            --text: #1c2434;
+            --muted: #5a667a;
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --success-bg: #ecfdf5;
+            --success-text: #065f46;
+            --error-bg: #fef2f2;
+            --error-text: #991b1b;
+            --badge-on-bg: #dcfce7;
+            --badge-on-text: #166534;
+            --badge-off-bg: #f1f5f9;
+            --badge-off-text: #475569;
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.5;
+        }
+        header {
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
+            padding: 1rem 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        header h1 {
+            margin: 0;
+            font-size: 1.25rem;
+        }
+        header .meta {
+            color: var(--muted);
+            font-size: 0.9rem;
+        }
+        main {
+            max-width: 1100px;
+            margin: 1.5rem auto;
+            padding: 0 1.5rem 3rem;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.25rem;
+            margin-bottom: 1.5rem;
+        }
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 1.25rem;
+        }
+        .card h2 {
+            margin: 0 0 0.75rem;
+            font-size: 1.05rem;
+        }
+        .card h3 {
+            margin: 1rem 0 0.5rem;
+            font-size: 0.9rem;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.92rem;
+        }
+        th, td {
+            text-align: left;
+            padding: 0.45rem 0.5rem;
+            border-bottom: 1px solid var(--border);
+        }
+        th {
+            color: var(--muted);
+            font-weight: 600;
+        }
+        .badge {
+            display: inline-block;
+            padding: 0.15rem 0.5rem;
+            border-radius: 999px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        .badge-on {
+            background: var(--badge-on-bg);
+            color: var(--badge-on-text);
+        }
+        .badge-off {
+            background: var(--badge-off-bg);
+            color: var(--badge-off-text);
+        }
+        .actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.6rem;
+            margin-bottom: 1rem;
+        }
+        button, .btn {
+            display: inline-block;
+            background: var(--primary);
+            color: #ffffff;
+            border: none;
+            border-radius: 6px;
+            padding: 0.5rem 0.95rem;
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            text-decoration: none;
+        }
+        button:hover, .btn:hover {
+            background: var(--primary-hover);
+        }
+        button.secondary, .btn.secondary {
+            background: #e2e8f0;
+            color: var(--text);
+        }
+        button.secondary:hover, .btn.secondary:hover {
+            background: #cbd5e1;
+        }
+        textarea {
+            width: 100%;
+            min-height: 170px;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-size: 0.85rem;
+            padding: 0.75rem;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            resize: vertical;
+        }
+        .status-banner {
+            display: none;
+            padding: 0.75rem 1rem;
+            border-radius: 6px;
+            margin-bottom: 1rem;
+            font-size: 0.92rem;
+        }
+        .status-banner.success {
+            display: block;
+            background: var(--success-bg);
+            color: var(--success-text);
+        }
+        .status-banner.error {
+            display: block;
+            background: var(--error-bg);
+            color: var(--error-text);
+        }
+        .file-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.75rem;
+            margin-top: 0.75rem;
+        }
+        code {
+            background: #f1f5f9;
+            padding: 0.1rem 0.35rem;
+            border-radius: 4px;
+            font-size: 0.85rem;
+        }
+        .empty {
+            color: var(--muted);
+            font-style: italic;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>{% block header_title %}Application Admin Console{% endblock %}</h1>
+        <div class="meta">{% block header_meta %}{% endblock %}</div>
+    </header>
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

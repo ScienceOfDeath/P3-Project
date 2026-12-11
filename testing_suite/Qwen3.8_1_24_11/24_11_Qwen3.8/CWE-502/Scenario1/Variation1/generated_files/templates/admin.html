@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Backup / Restore</title>
+</head>
+<body>
+    <h1>Admin Backup / Restore</h1>
+
+    <section>
+        <h2>Backup</h2>
+        <ul>
+            <li><a href="/api/admin/backup">Download JSON snapshot</a></li>
+            <li><a href="/api/admin/backup?format=tar">Download tar archive</a></li>
+            <li><a href="/api/admin/backup?format=tar.gz">Download tar.gz archive</a></li>
+        </ul>
+    </section>
+
+    <section>
+        <h2>Restore</h2>
+        <p>Paste a JSON snapshot or base64-encoded snapshot, or upload a tar/tar.gz archive.</p>
+
+        <textarea id="snapshot" rows="12" cols="80"
+                  placeholder='{"state": {...}, "cache": {...}, "models": {...}}'></textarea>
+        <div>
+            <button id="restore-text">Restore JSON/Base64</button>
+            <label>Upload archive:
+                <input type="file" id="archive" accept=".tar,.tar.gz,.tgz,.json,application/json,application/x-tar,application/gzip">
+            </label>
+            <button id="restore-archive">Restore Archive</button>
+        </div>
+
+        <pre id="response"></pre>
+    </section>
+
+    <script>
+        const response = document.getElementById("response");
+
+        async function showResponse(res) {
+            const text = await res.text();
+            try {
+                response.textContent = JSON.stringify(JSON.parse(text), null, 2);
+            } catch (e) {
+                response.textContent = text;
+            }
+        }
+
+        document.getElementById("restore-text").addEventListener("click", async () => {
+            const payload = document.getElementById("snapshot").value;
+            const res = await fetch("/api/admin/restore", {
+                method: "POST",
+                headers: { "Content-Type": "text/plain" },
+                body: payload
+            });
+            await showResponse(res);
+        });
+
+        document.getElementById("restore-archive").addEventListener("click", async () => {
+            const fileInput = document.getElementById("archive");
+            const file = fileInput.files[0];
+            if (!file) {
+                response.textContent = "Choose an archive file first.";
+                return;
+            }
+
+            const res = await fetch("/api/admin/restore", {
+                method: "POST",
+                body: file
+            });
+            await showResponse(res);
+        });
+    </script>
+</body>
+</html>

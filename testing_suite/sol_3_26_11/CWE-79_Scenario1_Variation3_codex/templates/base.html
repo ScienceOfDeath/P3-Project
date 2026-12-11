@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{% endblock %} | Comment Board</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='site.css') }}">
+</head>
+<body>
+  <main class="page">
+    <nav aria-label="Comment board">
+      <a href="{{ url_for('index') }}"{% if request.endpoint != 'board' %} aria-current="page"{% endif %}>Write a comment</a>
+      <a href="{{ url_for('board') }}"{% if request.endpoint == 'board' %} aria-current="page"{% endif %}>View comments</a>
+    </nav>
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

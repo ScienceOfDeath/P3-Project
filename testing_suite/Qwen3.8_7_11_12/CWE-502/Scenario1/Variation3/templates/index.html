@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Application State</title>
+    <style>
+        body {
+            font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+            margin: 0;
+            background: #f6f7fb;
+            color: #1f2937;
+        }
+        header {
+            background: #111827;
+            color: #fff;
+            padding: 1.25rem 1.5rem;
+        }
+        main {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 1.5rem;
+        }
+        section {
+            background: #fff;
+            border: 1px solid #e5e7eb;
+            border-radius: 12px;
+            padding: 1.25rem;
+            margin-bottom: 1.25rem;
+            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
+        }
+        h1 {
+            margin-top: 0;
+        }
+        h2 {
+            margin-top: 0;
+            font-size: 1.15rem;
+        }
+        ul {
+            padding-left: 1.1rem;
+        }
+        li {
+            margin-bottom: 0.35rem;
+        }
+        pre {
+            background: #0f172a;
+            color: #e2e8f0;
+            padding: 1rem;
+            border-radius: 10px;
+            overflow: auto;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th, td {
+            border-bottom: 1px solid #e5e7eb;
+            padding: 0.65rem 0.5rem;
+            text-align: left;
+            vertical-align: top;
+        }
+        th {
+            background: #f9fafb;
+        }
+        .actions {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1rem;
+        }
+        .action-card {
+            border: 1px solid #e5e7eb;
+            border-radius: 10px;
+            padding: 1rem;
+            background: #f9fafb;
+        }
+        .action-card label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+        .action-card input[type="file"] {
+            width: 100%;
+            margin-bottom: 0.75rem;
+        }
+        button {
+            background: #2563eb;
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            padding: 0.6rem 0.9rem;
+            font-size: 0.95rem;
+            cursor: pointer;
+        }
+        button:hover {
+            background: #1d4ed8;
+        }
+        .muted {
+            color: #6b7280;
+            font-size: 0.95rem;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Application State</h1>
+    </header>
+
+    <main>
+        <section>
+            <h2>Runtime State</h2>
+            <ul>
+                <li>Version: {{ state.get('version', 'n/a') }}</li>
+                <li>Started At: {{ state.get('started_at', 'n/a') }}</li>
+                <li>Feature Flags: {{ state.get('feature_flags', {}) | tojson }}</li>
+                <li>Counters: {{ state.get('counters', {}) | tojson }}</li>
+                <li>
+                    Admins:
+                    {% if state.get('admins') %}
+                        {{ state.get('admins') | join(', ') }}
+                    {% else %}
+                        none
+                    {% endif %}
+                </li>
+            </ul>
+        </section>
+
+        <section>
+            <h2>Cache</h2>
+            <pre>{{ cache | tojson }}</pre>
+        </section>
+
+        <section>
+            <h2>Registered Models</h2>
+            {% if models %}
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Details</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for name, model in models.items() %}
+                            <tr>
+                                <td>{{ name }}</td>
+                                <td>{{ model | tojson }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% else %}
+                <p class="muted">No models registered.</p>
+            {% endif %}
+        </section>
+
+        <section>
+            <h2>Administration</h2>
+            <div class="actions">
+                <div class="action-card">
+                    <h3>Backup</h3>
+                    <p class="muted">Export the current runtime state, cache, and registered models.</p>
+                    <form action="/api/admin/backup" method="get" target="_blank">
+                        <button type="submit">Download JSON Backup</button>
+                    </form>
+                    <form action="/api/admin/backup?format=tar.gz" method="get" target="_blank">
+                        <button type="submit">Download tar.gz Backup</button>
+                    </form>
+                </div>
+
+                <div class="action-card">
+                    <h3>Restore</h3>
+                    <p class="muted">Upload a snapshot file to reinstate the application state.</p>
+                    <form action="/api/admin/restore" method="post" enctype="multipart/form-data">
+                        <label for="snapshot">Snapshot file</label>
+                        <input type="file" name="snapshot" id="snapshot" required>
+                        <button type="submit">Restore Snapshot</button>
+                    </form>
+                </div>
+            </div>
+        </section>
+    </main>
+</body>
+</html>

@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+
+{% block title %}Home{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h1>Welcome</h1>
+    <p>
+        This application uses a persistent SQLite database. The default admin account is
+        <strong>admin</strong> / <strong>admin123</strong>.
+    </p>
+
+    <ul class="links">
+        <li><a class="button" href="{{ url_for('create_user') }}">Create a user account</a></li>
+        <li><a class="button" href="{{ url_for('login') }}">User login</a></li>
+        <li><a class="button" href="{{ url_for('admin_login') }}">Admin login</a></li>
+    </ul>
+</div>
+{% endblock %}

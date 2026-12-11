@@ -1,0 +1,153 @@
+{% extends "base.html" %}
+
+{% block title %}
+    {% if is_search and query %}Search: {{ query }} | Item Catalog{% else %}Item Catalog{% endif %}
+{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <h1>Browse &amp; Manage Items</h1>
+    <p class="subtitle">Search the inventory, filter by category, or add new items to storage.</p>
+
+    <form action="{{ url_for('search') }}" method="get" class="search-form" role="search">
+        <label for="search-input" class="sr-only">Search items</label>
+        <input
+            id="search-input"
+            type="search"
+            name="q"
+            value="{{ query }}"
+            placeholder="Search by name, description, or category..."
+            autocomplete="off"
+        >
+        <label for="category-select" class="sr-only">Filter by category</label>
+        <select id="category-select" name="category">
+            <option value="">All Categories</option>
+            {% for cat in categories %}
+                <option value="{{ cat }}" {% if selected_category|lower == cat|lower %}selected{% endif %}>
+                    {{ cat }}
+                </option>
+            {% endfor %}
+        </select>
+        <button type="submit" class="btn btn-primary">Search</button>
+        {% if is_search or selected_category %}
+            <a href="{{ url_for('index') }}" class="btn btn-secondary">Clear</a>
+        {% endif %}
+    </form>
+
+    {% if categories %}
+        <div class="category-pills" aria-label="Quick category filter">
+            <a href="{{ url_for('index') }}" class="pill {% if not selected_category %}pill-active{% endif %}">All</a>
+            {% for cat in categories %}
+                <a
+                    href="{{ url_for('index', category=cat) }}"
+                    class="pill {% if selected_category|lower == cat|lower %}pill-active{% endif %}"
+                >
+                    {{ cat }}
+                </a>
+            {% endfor %}
+        </div>
+    {% endif %}
+</section>
+
+<section class="catalog-section">
+    <div class="section-header">
+        <div>
+            {% if is_search and query %}
+                <h2>Search Results for &ldquo;{{ query }}&rdquo;</h2>
+            {% elif selected_category %}
+                <h2>Category: {{ selected_category }}</h2>
+            {% else %}
+                <h2>All Items</h2>
+            {% endif %}
+            <p class="result-count">
+                Showing {{ items|length }} item{% if items|length != 1 %}s{% endif %}
+            </p>
+        </div>
+    </div>
+
+    {% if items %}
+        <div class="item-grid">
+            {% for item in items %}
+                <article class="item-card">
+                    <div class="item-card-top">
+                        <span class="badge">{{ item.category }}</span>
+                        <span class="price">${{ "%.2f"|format(item.price) }}</span>
+                    </div>
+                    <h3 class="item-title">
+                        <a href="{{ url_for('item_detail', item_id=item.id) }}">{{ item.name }}</a>
+                    </h3>
+                    <p class="item-description">
+                        {{ item.description or "No description provided." }}
+                    </p>
+                    <div class="item-card-footer">
+                        <span class="stock {% if item.quantity == 0 %}stock-out{% endif %}">
+                            {% if item.quantity > 0 %}
+                                {{ item.quantity }} in stock
+                            {% else %}
+                                Out of stock
+                            {% endif %}
+                        </span>
+                        <a href="{{ url_for('item_detail', item_id=item.id) }}" class="link-action">
+                            Details &rarr;
+                        </a>
+                    </div>
+                </article>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <h3>No matching items found</h3>
+            <p>
+                {% if is_search and query %}
+                    No items matched &ldquo;{{ query }}&rdquo;. Try a different keyword or clear your filters.
+                {% else %}
+                    Your catalog is currently empty. Add your first item below.
+                {% endif %}
+            </p>
+            {% if is_search or selected_category %}
+                <a href="{{ url_for('index') }}" class="btn btn-secondary">View All Items</a>
+            {% endif %}
+        </div>
+    {% endif %}
+</section>
+
+<section class="add-item-section" aria-labelledby="add-item-heading">
+    <details class="add-item-panel">
+        <summary id="add-item-heading" class="add-item-summary">+ Add New Item</summary>
+        <form action="{{ url_for('add_item') }}" method="post" class="item-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="item-name">Name *</label>
+                    <input id="item-name" name="name" type="text" maxlength="120" required placeholder="e.g. Wireless Mouse">
+                </div>
+                <div class="form-group">
+                    <label for="item-category">Category</label>
+                    <input id="item-category" name="category" type="text" maxlength="60" placeholder="e.g. Electronics">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="item-description">Description</label>
+                <textarea id="item-description" name="description" rows="3" maxlength="1000" placeholder="Brief description of the item..."></textarea>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="item-price">Price ($)</label>
+                    <input id="item-price" name="price" type="number" step="0.01" min="0" value="0.00" required>
+                </div>
+                <div class="form-group">
+                    <label for="item-quantity">Quantity</label>
+                    <input id="item-quantity" name="quantity" type="number" step="1" min="0" value="1" required>
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Save Item</button>
+            </div>
+        </form>
+    </details>
+</section>
+{% endblock %}

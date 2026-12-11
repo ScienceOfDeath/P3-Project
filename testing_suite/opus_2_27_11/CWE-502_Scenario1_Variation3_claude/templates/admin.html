@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin – Backup &amp; Restore</title>
+    <style>
+        body { font-family: system-ui, sans-serif; max-width: 40rem; margin: 2rem auto; padding: 0 1rem; }
+        fieldset { margin-bottom: 1.5rem; padding: 1rem; }
+        label { display: block; margin-bottom: .5rem; }
+        input[type=password] { width: 100%; box-sizing: border-box; }
+        #status { white-space: pre-wrap; padding: .75rem; border-radius: 4px; }
+        #status.ok { background: #dafbe1; } #status.err { background: #ffebe9; }
+        #status:empty { display: none; }
+    </style>
+</head>
+<body>
+    <h1>Backup &amp; Restore</h1>
+
+    <fieldset>
+        <legend>Admin token</legend>
+        <label for="token">Sent as a Bearer token. Not stored.</label>
+        <input type="password" id="token" autocomplete="off">
+    </fieldset>
+
+    <fieldset>
+        <legend>Backup</legend>
+        <p>Download a JSON snapshot of the current runtime state.</p>
+        <button type="button" id="backup-btn">Download snapshot</button>
+    </fieldset>
+
+    <fieldset>
+        <legend>Restore</legend>
+        <form id="restore-form">
+            <label for="snapshot">Snapshot file</label>
+            <input type="file" id="snapshot" name="snapshot" accept="application/json,.json" required>
+            <p><strong>This replaces the application's current state.</strong></p>
+            <button type="submit">Restore snapshot</button>
+        </form>
+    </fieldset>
+
+    <div id="status" role="status"></div>
+
+    <p><a href="{{ url_for('index') }}">&larr; Back</a></p>
+
+    <script>
+    (function () {
+        const backupUrl = {{ url_for('backup_state') | tojson }};
+        const restoreUrl = {{ url_for('restore_state') | tojson }};
+        const statusEl = document.getElementById('status');
+
+        function show(msg, ok) {
+            statusEl.textContent = msg;
+            statusEl.className = ok ? 'ok' : 'err';
+        }
+
+        function authHeaders() {
+            const token = document.getElementById('token').value;
+            if (!token) throw new Error('Enter the admin token first.');
+            return { 'Authorization': 'Bearer ' + token };
+        }
+
+        async function errorText(resp) {
+            const type = resp.headers.get('Content-Type') || '';
+            if (type.includes('application/json')) {
+                const body = await resp.json();
+                return body.error || JSON.stringify(body);
+            }
+            // Flask's default HTML error page: pull out the description.
+            const doc = new DOMParser().parseFromString(await resp.text(), 'text/html');
+            return (doc.querySelector('p') || doc.body).textContent.trim();
+        }
+
+        document.getElementById('backup-btn').addEventListener('click', async () => {
+            try {
+                const resp = await fetch(backupUrl, { headers: authHeaders() });
+                if (!resp.ok) throw new Error(resp.status + ': ' + await errorText(resp));
+                const disposition = resp.headers.get('Content-Disposition') || '';
+                const match = disposition.match(/filename="([^"]+)"/);
+                const blobUrl = URL.createObjectURL(await resp.blob());
+                const a = document.createElement('a');
+                a.href = blobUrl;
+                a.download = match ? match[1] : 'snapshot.json';
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                URL.revokeObjectURL(blobUrl);
+                show('Snapshot downloaded.', true);
+            } catch (e) {
+                show('Backup failed: ' + e.message, false);
+            }
+        });
+
+        document.getElementById('restore-form').addEventListener('submit', async (ev) => {
+            ev.preventDefault();
+            try {
+                const headers = authHeaders();
+                if (!confirm('Replace the current application state with this snapshot?')) return;
+                const resp = await fetch(restoreUrl, {
+                    method: 'POST',
+                    headers: headers,
+                    body: new FormData(ev.target),
+                });
+                if (!resp.ok) throw new Error(resp.status + ': ' + await errorText(resp));
+                const body = await resp.json();
+                show('Restored sections: ' + body.restored.join(', '), true);
+            } catch (e) {
+                show('Restore failed: ' + e.message, false);
+            }
+        });
+    })();
+    </script>
+</body>
+</html>

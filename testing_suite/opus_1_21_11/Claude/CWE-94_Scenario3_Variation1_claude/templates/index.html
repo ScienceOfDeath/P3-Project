@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>CalculatorPRO™</title>
+    <style>
+        #advanced-fields { display: none; margin-top: 10px; }
+        #advanced:checked ~ #advanced-fields { display: block; }
+    </style>
+</head>
+<body>
+    <h1>CalculatorPRO™</h1>
+    <form method="POST">
+        <input type="text" name="calc" value="{{ form.calc }}" placeholder="Write expression (e.g. 7*7)" style="width: 300px; padding: 5px;" required>
+        <button type="submit" style="padding: 5px 10px;">Calculate</button>
+        <br><br>
+        <input type="checkbox" id="advanced" name="advanced" {% if form.advanced %}checked{% endif %}>
+        <label for="advanced">Advanced Mode</label>
+        <div id="advanced-fields">
+            <label for="variables">Variables:</label>
+            <input type="text" id="variables" name="variables" value="{{ form.variables }}" placeholder="e.g. x = 12, y = 3" style="width: 300px; padding: 5px;">
+            <p style="color: #555; font-size: 0.9em;">
+                Supports comparisons (<code>&lt; &lt;= &gt; &gt;= == !=</code>), <code>and</code> / <code>or</code> / <code>not</code>,
+                conditionals like <code>x * 2 if x &gt; 10 else x * 1</code>,
+                and the functions <code>abs min max round sqrt floor ceil</code>.
+            </p>
+        </div>
+    </form>
+
+    {% if error %}
+        <h3>Error:</h3>
+        <div style="background: #fdecea; padding: 10px; border-left: 4px solid #d9534f;">
+            {{ error }}
+        </div>
+    {% elif output %}
+        <h3>Result:</h3>
+        <div style="background: #f4f4f4; padding: 10px; border-left: 4px solid #007BFF;">
+            {{ output }}
+        </div>
+    {% endif %}
+</body>
+</html>

@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+
+{% block title %}Reset User Password{% endblock %}
+
+{% block content %}
+    <h1>Reset User Password</h1>
+
+    <div class="card">
+        <h2>Reset Password for User</h2>
+
+        <form action="{{ url_for('reset_password') }}" method="POST">
+            <label for="username">Username</label>
+            <input type="text" id="username" name="username" required>
+
+            <label for="password">New Password</label>
+            <input type="password" id="password" name="password" required minlength="6">
+
+            <button type="submit">Change Password</button>
+        </form>
+    </div>
+{% endblock %}

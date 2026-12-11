@@ -1,0 +1,74 @@
+* { box-sizing: border-box; }
+body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: #f3f4f6;
+    color: #1f2937;
+}
+nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    padding: 0.75rem 1.5rem;
+    background: #1f2937;
+}
+nav a, nav .who, nav .link-button { color: #e5e7eb; text-decoration: none; margin-left: 1rem; }
+nav a:hover, nav .link-button:hover { color: #fff; text-decoration: underline; background: none; }
+nav .brand { font-weight: 700; font-size: 1.15rem; margin-left: 0; }
+nav .links { display: flex; align-items: center; flex-wrap: wrap; }
+form.inline { display: inline; margin: 0; }
+.link-button {
+    background: none; border: none; padding: 0;
+    font: inherit; cursor: pointer;
+}
+nav .link-button { margin-top: 0; }
+main { max-width: 760px; margin: 2rem auto; padding: 0 1rem; }
+h1 { font-size: 1.75rem; }
+.card {
+    background: #fff;
+    border-radius: 8px;
+    padding: 1.5rem;
+    margin-bottom: 1.25rem;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+.card h2 { margin-top: 0; font-size: 1.2rem; }
+form label { display: block; margin: 0.75rem 0 0.25rem; font-weight: 600; }
+form input[type=text], form input[type=password] {
+    width: 100%;
+    padding: 0.55rem 0.7rem;
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+    font-size: 1rem;
+}
+form input:focus { outline: 2px solid #2563eb; border-color: transparent; }
+button, .button {
+    display: inline-block;
+    margin-top: 1rem;
+    padding: 0.55rem 1.1rem;
+    background: #2563eb;
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    font-size: 1rem;
+    cursor: pointer;
+    text-decoration: none;
+}
+button:hover, .button:hover { background: #1d4ed8; }
+.button.secondary { background: #6b7280; }
+.button.secondary:hover { background: #4b5563; }
+.error, .flash.error {
+    background: #fee2e2; color: #991b1b;
+    padding: 0.6rem 0.9rem; border-radius: 6px;
+}
+.flash.success {
+    background: #dcfce7; color: #166534;
+    padding: 0.6rem 0.9rem; border-radius: 6px;
+}
+.muted { color: #6b7280; font-size: 0.95rem; }
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: 0.5rem; border-bottom: 1px solid #e5e7eb; }
+dl { display: grid; grid-template-columns: max-content 1fr; gap: 0.4rem 1.5rem; margin: 0; }
+dt { font-weight: 600; }
+dd { margin: 0; }

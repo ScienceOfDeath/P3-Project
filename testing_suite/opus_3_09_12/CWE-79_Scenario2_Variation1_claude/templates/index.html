@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+
+{% block title %}All items{% endblock %}
+
+{% block content %}
+<h1>All items</h1>
+<p class="muted">{{ items | length }} item{{ '' if items | length == 1 else 's' }} in inventory</p>
+
+{% if items %}
+<ul class="grid">
+    {% for item in items %}
+        {% include "_item_card.html" %}
+    {% endfor %}
+</ul>
+{% else %}
+<p class="empty">There are no items in the inventory yet.</p>
+{% endif %}
+{% endblock %}

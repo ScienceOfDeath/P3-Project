@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Board</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <h2>Comments</h2>
+
+    <div id="comments"><p class="status">Loading comments…</p></div>
+    <noscript><p class="status">JavaScript is required to view comments.</p></noscript>
+
+    <a href="{{ url_for('index') }}">Post a comment</a>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

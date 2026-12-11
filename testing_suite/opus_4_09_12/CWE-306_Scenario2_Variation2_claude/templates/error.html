@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}{{ code }} {{ name }}{% endblock %}
+{% block content %}
+    <h1>{{ code }} &ndash; {{ name }}</h1>
+    <div class="card">
+        <p>{{ description }}</p>
+        <p><a href="{{ url_for('index') }}">Go to the home page</a></p>
+    </div>
+{% endblock %}

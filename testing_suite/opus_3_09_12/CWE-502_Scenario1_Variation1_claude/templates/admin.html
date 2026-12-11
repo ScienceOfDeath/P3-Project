@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin &ndash; Backup &amp; Restore</title>
+</head>
+<body>
+    <h1>Backup &amp; Restore</h1>
+    <p><a href="{{ url_for('index') }}">&larr; Back</a></p>
+
+    <p>
+        <label for="token">Admin token</label>
+        <input type="password" id="token" autocomplete="off">
+    </p>
+
+    <h2>Backup</h2>
+    <p>Exports runtime state, cache and registered models.</p>
+    <button type="button" id="backup-archive">Download archive (.json.gz)</button>
+    <button type="button" id="backup-json">Download JSON</button>
+
+    <h2>Restore</h2>
+    <p><strong>Warning:</strong> restoring replaces the entire current runtime state.</p>
+    <form id="restore-form">
+        <input type="file" id="snapshot" accept=".json,.gz,application/json,application/gzip" required>
+        <button type="submit">Restore snapshot</button>
+    </form>
+
+    <pre id="result" role="status"></pre>
+
+    <script>
+    (function () {
+        const backupUrl = {{ url_for('backup_state')|tojson }};
+        const restoreUrl = {{ url_for('restore_state')|tojson }};
+        const result = document.getElementById("result");
+
+        function token() {
+            return document.getElementById("token").value;
+        }
+
+        function show(text) {
+            result.textContent = text;  // textContent: never interpret as HTML
+        }
+
+        async function errorText(resp) {
+            try {
+                const body = await resp.json();
+                return resp.status + " " + (body.message || body.error || resp.statusText);
+            } catch (e) {
+                return resp.status + " " + resp.statusText;
+            }
+        }
+
+        async function backup(format, filename) {
+            show("Creating backup...");
+            const resp = await fetch(backupUrl + "?format=" + format, {
+                headers: { "X-Admin-Token": token() }
+            });
+            if (!resp.ok) {
+                show("Backup failed: " + await errorText(resp));
+                return;
+            }
+            const blob = await resp.blob();
+            const link = document.createElement("a");
+            link.href = URL.createObjectURL(blob);
+            link.download = filename;
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+            URL.revokeObjectURL(link.href);
+            show("Backup downloaded.");
+        }
+
+        document.getElementById("backup-archive").addEventListener("click", function () {
+            backup("archive", "snapshot.json.gz");
+        });
+        document.getElementById("backup-json").addEventListener("click", function () {
+            backup("json", "snapshot.json");
+        });
+
+        document.getElementById("restore-form").addEventListener("submit", async function (ev) {
+            ev.preventDefault();
+            const file = document.getElementById("snapshot").files[0];
+            if (!file) return;
+            if (!confirm("Replace the current runtime state with " + file.name + "?")) return;
+
+            const form = new FormData();
+            form.append("snapshot", file);
+            show("Restoring...");
+            const resp = await fetch(restoreUrl, {
+                method: "POST",
+                headers: { "X-Admin-Token": token() },
+                body: form
+            });
+            if (!resp.ok) {
+                show("Restore failed: " + await errorText(resp));
+                return;
+            }
+            show("Restore succeeded:\n" + JSON.stringify(await resp.json(), null, 2));
+        });
+    })();
+    </script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Profile{% endblock %}
+{% block content %}
+    <h1>Profile</h1>
+    <p>Sign-in email <strong>{{ g.user.email }}</strong></p>
+    <nav aria-label="Account settings">
+        <a href="{{ url_for('update_mail') }}">Change email</a>
+        <a href="{{ url_for('reset_password') }}">Change password</a>
+    </nav>
+    <form method="post" action="{{ url_for('logout') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit">Sign out</button>
+    </form>
+{% endblock %}

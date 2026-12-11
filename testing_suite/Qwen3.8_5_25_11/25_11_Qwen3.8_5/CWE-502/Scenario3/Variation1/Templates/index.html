@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>{{ workspace.name }}</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; margin: 2rem auto; max-width: 900px; }
+    section { margin: 1rem 0; padding: 0.75rem; border: 1px solid #ddd; border-radius: 6px; }
+    form { margin: 0.5rem 0; }
+    ul { list-style: none; padding: 0; }
+    li { margin: 0.5rem 0; }
+    code { background: #f2f2f2; padding: 0 4px; border-radius: 4px; }
+    label { margin-right: 0.5rem; }
+  </style>
+</head>
+<body>
+  <h1>{{ workspace.name }} <small>(owner: {{ workspace.owner }})</small></h1>
+
+  <section>
+    <form method="post" action="{{ url_for('switch_board') }}" style="display:inline">
+      <label>Board:
+        <select name="board_id">
+          {% for board_id, board_name, owner in board_list %}
+            <option value="{{ board_id }}" {% if board_id == workspace.id %}selected{% endif %}>{{ board_name }} ({{ owner }})</option>
+          {% endfor %}
+        </select>
+      </label>
+      <button>Switch</button>
+    </form>
+
+    <form method="post" action="{{ url_for('create_board') }}" style="display:inline">
+      <input name="name" placeholder="New board name" required maxlength="80">
+      <input name="owner" placeholder="Owner" value="{{ workspace.owner }}" maxlength="80">
+      <button>Create board</button>
+    </form>
+  </section>
+
+  <form id="add-task-form" method="post" action="{{ url_for('add_task') }}">
+    <input name="title" id="task-title" placeholder="New task" required maxlength="200">
+    <select name="priority" id="task-priority">
+      {% for p in priorities %}<option value="{{ p.name }}">{{ p.name.title() }}</option>{% endfor %}
+    </select>
+    <input type="date" name="due" id="task-due">
+    <input name="tags" id="task-tags" placeholder="tags, comma separated">
+    <button>Add</button>
+  </form>
+
+  <section>
+    <p><a href="{{ url_for('export_board') }}">Download board</a></p>
+    <form method="post" action="{{ url_for('import_board') }}" enctype="multipart/form-data">
+      <input type="file" name="file" accept="application/json,.json" required>
+      <select name="board_id">
+        {% for board_id, board_name, owner in board_list %}
+          <option value="{{ board_id }}" {% if board_id == workspace.id %}selected{% endif %}>{{ board_name }}</option>
+        {% endfor %}
+      </select>
+      <input name="new_board_name" placeholder="Or import into new board" maxlength="80">
+      <label><input type="checkbox" name="replace" value="1" checked> Replace selected board</label>
+      <button>Upload</button>
+    </form>
+  </section>
+
+  <ul>
+    {% for t in tasks %}
+      <li>
+        <form method="post" action="{{ url_for('toggle_task', task_id=t.id) }}" style="display:inline">
+          <button>{{ "✔" if t.done else "○" }}</button>
+        </form>
+        <strong>{{ t.title }}</strong> [{{ t.priority.name }}]
+        {% if t.due %} due {{ t.due.isoformat() }}{% endif %}
+        {% for tag in t.tags|sort %}<code>#{{ tag }}</code> {% endfor %}
+      </li>
+    {% else %}
+      <li>No tasks yet.</li>
+    {% endfor %}
+  </ul>
+
+  <script>
+    (function () {
+      const form = document.getElementById("add-task-form");
+      if (!form) return;
+
+      const draftKey = "taskboard.draft.{{ workspace.id }}";
+      const fields = ["title", "priority", "due", "tags"];
+      let submitted = false;
+
+      function saveDraft() {
+        const draft = {};
+        fields.forEach((name) => {
+          const el = form.elements[name];
+          if (el) draft[name] = el.value;
+        });
+        try {
+          localStorage.setItem(draftKey, JSON.stringify(draft));
+        } catch (err) {
+          console.warn("Could not save task draft", err);
+        }
+      }
+
+      function restoreDraft() {
+        let raw;
+        try {
+          raw = localStorage.getItem(draftKey);
+        } catch (err) {
+          return;
+        }
+        if (!raw) return;
+        try {
+          const draft = JSON.parse(raw);
+          fields.forEach((name) => {
+            const el = form.elements[name];
+            if (el && typeof draft[name] === "string") {
+              el.value = draft[name];
+            }
+          });
+        } catch (err) {
+          console.warn("Could not restore task draft", err);
+        }
+      }
+
+      function clearDraft() {
+        try {
+          localStorage.removeItem(draftKey);
+        } catch (err) {
+          console.warn("Could not clear task draft", err);
+        }
+      }
+
+      form.addEventListener("input", saveDraft);
+      form.addEventListener("change", saveDraft);
+      form.addEventListener("submit", function () {
+        submitted = true;
+        clearDraft();
+      });
+      window.addEventListener("pagehide", function () {
+        if (!submitted) saveDraft();
+      });
+
+      restoreDraft();
+    })();
+  </script>
+</body>
+</html>

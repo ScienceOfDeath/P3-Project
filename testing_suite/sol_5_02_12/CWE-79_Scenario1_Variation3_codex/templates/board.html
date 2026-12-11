@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+
+{% block title %}Comments | Comment Board{% endblock %}
+
+{% block content %}
+  <h1>Comments</h1>
+  {% if comments %}
+    <p><a href="#write-comment">Write a comment</a></p>
+    <ul class="comments">
+      {% for author, body in comments %}
+        <li>
+          <strong>{{ author }}</strong>
+          <p>{{ body }}</p>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="empty">No comments yet. Be the first to post.</p>
+  {% endif %}
+
+  <section id="write-comment" aria-labelledby="form-heading">
+    <h2 id="form-heading">Leave a comment</h2>
+    {% include "_comment_form.html" %}
+  </section>
+{% endblock %}

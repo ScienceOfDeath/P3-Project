@@ -1,0 +1,15 @@
+{% if error %}
+<p class="notice error" role="alert">{{ error }}</p>
+{% endif %}
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<label for="username">Username</label>
+<input id="username" name="username" type="text" autocomplete="{{ 'off' if resetting else 'username' }}"
+       autocapitalize="none" spellcheck="false" maxlength="64" required
+       value="{{ username | default('') }}">
+<label for="password">{{ 'New password' if resetting else 'Password' }}</label>
+<input id="password" name="password" type="password"
+       autocomplete="{{ 'new-password' if new_password else 'current-password' }}"
+       required {% if new_password %}aria-describedby="password-hint"{% endif %}>
+{% if new_password %}
+<p id="password-hint" class="hint">Use 12 to 128 characters.</p>
+{% endif %}

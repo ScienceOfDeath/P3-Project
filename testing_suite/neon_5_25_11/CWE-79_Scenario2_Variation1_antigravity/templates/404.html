@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+
+{% block title %}Page Not Found{% endblock %}
+
+{% block content %}
+<section class="error-card">
+    <h1>404 &mdash; Page Not Found</h1>
+    <p class="subtitle">The page or inventory item you requested could not be found.</p>
+    <div class="actions-row">
+        <a class="btn btn-primary" href="{{ url_for('index') }}">Return to Inventory</a>
+    </div>
+</section>
+{% endblock %}

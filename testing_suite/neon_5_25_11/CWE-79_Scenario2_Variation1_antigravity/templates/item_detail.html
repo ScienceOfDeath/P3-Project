@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block title %}{{ item.name }}{% endblock %}
+
+{% block content %}
+<article class="detail-card">
+    <div class="item-card-header">
+        <h1>{{ item.name }}</h1>
+        <span class="badge {{ 'badge-low-stock' if item.quantity <= 3 else 'badge-in-stock' }}">
+            {{ item.status }}
+        </span>
+    </div>
+
+    <p class="subtitle">{{ item.description }}</p>
+
+    <dl class="detail-list">
+        <dt>SKU</dt>
+        <dd>{{ item.sku }}</dd>
+
+        <dt>Category</dt>
+        <dd>{{ item.category }}</dd>
+
+        <dt>Quantity in Stock</dt>
+        <dd>{{ item.quantity }}</dd>
+
+        <dt>Status</dt>
+        <dd>{{ item.status }}</dd>
+    </dl>
+
+    <div class="actions-row">
+        <a class="btn btn-secondary" href="{{ url_for('index') }}">&larr; Back to All Items</a>
+        <a class="btn btn-primary" href="{{ url_for('search', q=item.category) }}">More in {{ item.category }}</a>
+    </div>
+</article>
+{% endblock %}

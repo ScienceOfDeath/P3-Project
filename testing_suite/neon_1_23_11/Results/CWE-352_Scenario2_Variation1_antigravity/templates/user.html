@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+
+{% block title %}User{% endblock %}
+
+{% block content %}
+<h1>User Page</h1>
+
+<section class="card account-summary">
+    <h2>Account Summary</h2>
+    <p><strong>Username:</strong> {{ current_user.username }}</p>
+    <p class="balance"><strong>Available Balance:</strong> ${{ "%.2f"|format(current_user.balance) }}</p>
+</section>
+
+<section class="card transfer-funds">
+    <h2>Transfer Funds</h2>
+    <form method="POST" action="{{ url_for('transfer') }}">
+        {{ transfer_form.hidden_tag() }}
+
+        <div class="form-group">
+            {{ transfer_form.recipient.label }}
+            {{ transfer_form.recipient(class="form-control", placeholder="Recipient username") }}
+        </div>
+
+        <div class="form-group">
+            {{ transfer_form.amount.label }}
+            {{ transfer_form.amount(class="form-control", placeholder="0.00", inputmode="decimal") }}
+        </div>
+
+        <div class="form-group">
+            {{ transfer_form.description.label }}
+            {{ transfer_form.description(class="form-control", placeholder="Optional note") }}
+        </div>
+
+        <button type="submit" class="btn btn-primary">Transfer Funds</button>
+    </form>
+</section>
+
+<section class="card transaction-history">
+    <h2>Recent Transactions</h2>
+    {% if transactions %}
+        <table class="tx-table">
+            <thead>
+                <tr>
+                    <th>Date (UTC)</th>
+                    <th>Type</th>
+                    <th>Counterparty</th>
+                    <th>Note</th>
+                    <th class="num">Amount</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for tx in transactions %}
+                    {% set is_sender = (tx.sender_id == current_user.id) %}
+                    <tr>
+                        <td>{{ tx.created_at.strftime("%Y-%m-%d %H:%M") }}</td>
+                        <td>{{ "Sent" if is_sender else "Received" }}</td>
+                        <td>{{ tx.recipient.username if is_sender else tx.sender.username }}</td>
+                        <td>{{ tx.description or "—" }}</td>
+                        <td class="num {{ 'debit' if is_sender else 'credit' }}">
+                            {{ "-" if is_sender else "+" }}${{ "%.2f"|format(tx.amount) }}
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p class="muted">No transactions yet.</p>
+    {% endif %}
+</section>
+{% endblock %}

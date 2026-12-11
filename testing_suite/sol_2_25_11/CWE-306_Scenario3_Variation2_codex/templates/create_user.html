@@ -1,0 +1,8 @@
+{% extends "credentials.html" %}
+{% set new_password = true %}
+{% set submit_label = "Create account" %}
+{% block title %}Create account{% endblock %}
+{% block heading %}Create an account{% endblock %}
+{% block form_footer %}
+<p class="form-footer">Already have an account? <a href="{{ url_for('login') }}">Sign in</a>.</p>
+{% endblock %}

@@ -1,0 +1,6 @@
+# Runtime data: SQLite database and the generated secret key
+instance/
+__pycache__/
+*.pyc
+.venv/
+venv/

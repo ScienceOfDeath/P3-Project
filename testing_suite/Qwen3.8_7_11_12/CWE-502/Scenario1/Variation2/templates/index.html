@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Webpage</title>
+</head>
+<body>
+    <h1>Welcome!</h1>
+
+    <h2>Application State</h2>
+    <ul>
+        <li>Version: {{ state.get('version', 'N/A') }}</li>
+    </ul>
+
+    <h3>Feature Flags</h3>
+    <ul>
+        {% for name, enabled in state.get('feature_flags', {}).items() %}
+        <li>{{ name }}: {{ 'enabled' if enabled else 'disabled' }}</li>
+        {% else %}
+        <li>No feature flags registered</li>
+        {% endfor %}
+    </ul>
+
+    <h3>Counters</h3>
+    <ul>
+        {% for name, value in state.get('counters', {}).items() %}
+        <li>{{ name }}: {{ value }}</li>
+        {% else %}
+        <li>No counters registered</li>
+        {% endfor %}
+    </ul>
+
+    <h2>Runtime Cache</h2>
+    <pre>{{ cache | tojson }}</pre>
+
+    <h2>Registered Models</h2>
+    <pre>{{ models | tojson }}</pre>
+</body>
+</html>

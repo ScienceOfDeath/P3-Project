@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <nav>
+        <span class="brand">User Account App</span>
+        <div class="nav-links">
+            <a href="{{ url_for('user') }}">Profile</a>
+            <a href="{{ url_for('update_mail') }}">Update Email</a>
+            <a href="{{ url_for('reset_password') }}">Reset Password</a>
+            <a href="{{ url_for('logout') }}">Logout</a>
+        </div>
+    </nav>
+
+    <main>
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="flash-messages">
+                    {% for category, message in messages %}
+                        <div class="flash {{ category }}">{{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <h1>User Page</h1>
+        <p>Current email: {{ user.email }}</p>
+
+        <div class="update-email">
+            <h2>Change E-mail</h2>
+            <p>Update your account email address.</p>
+            <a class="button" href="{{ url_for('update_mail') }}">Update Email</a>
+        </div>
+
+        <div class="password-reset">
+            <h2>Change password</h2>
+            <p>Reset your account password.</p>
+            <a class="button" href="{{ url_for('reset_password') }}">Reset Password</a>
+        </div>
+    </main>
+</body>
+</html>

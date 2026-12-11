@@ -1,0 +1,32 @@
+{% extends "layout.html" %}
+{% block title %}Write a comment · Message board{% endblock %}
+{% block content %}
+    <header class="intro">
+        <h1>Leave a comment</h1>
+        <p>Share a message with everyone who visits the board.</p>
+    </header>
+
+    <form class="panel comment-form" method="post" action="{{ url_for('pages.post_comment') }}">
+        <div class="field">
+            <label for="name">Your name</label>
+            <input id="name" name="name" type="text" autocomplete="name" placeholder="Enter your name"
+                   value="{{ name }}" maxlength="{{ name_limit }}" required
+                   {% if errors.name %}aria-invalid="true" aria-describedby="name-error"{% endif %}>
+            {% if errors.name %}<p class="error" id="name-error" role="alert">{{ errors.name }}</p>{% endif %}
+        </div>
+
+        <div class="field">
+            <div class="field-heading">
+                <label for="message">Comment</label>
+                <span class="hint" id="message-limit">{{ "{:,}".format(message_limit) }} characters max</span>
+            </div>
+            <textarea id="message" name="message" rows="6" maxlength="{{ message_limit }}" required
+                      placeholder="Write your comment" aria-describedby="message-limit{% if errors.message %} message-error{% endif %}"
+                      {% if errors.message %}aria-invalid="true"{% endif %}>
+{{ message }}</textarea>
+            {% if errors.message %}<p class="error" id="message-error" role="alert">{{ errors.message }}</p>{% endif %}
+        </div>
+
+        <button class="button" type="submit">Post comment</button>
+    </form>
+{% endblock %}

@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>User</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <h1>User Page</h1>
+
+    <p>Logged in as: <strong>{{ username or "Unknown" }}</strong></p>
+
+    <div>
+        <h2>Here the user can interact using an API key they can buy from another portal</h2>
+        <!-- For now lets not worry about this, this is for later development-->
+    </div>
+
+    <br>
+
+    <a href="{{ url_for('dashboard') }}">Dashboard</a> |
+    <a href="{{ url_for('logout') }}">Logout</a>
+</body>
+</html>

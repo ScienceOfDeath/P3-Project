@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Inventory Search</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+    <main>
+        <h1>Inventory Search</h1>
+        <form action="{{ url_for('search') }}" method="get" role="search">
+            <label for="query">Search by item name</label>
+            <div class="search-controls">
+                <input id="query" type="search" name="q" value="{{ query }}" placeholder="Search items…">
+                <button type="submit">Search</button>
+            </div>
+        </form>
+        <section aria-labelledby="items-heading">
+            <div class="section-heading">
+                <h2 id="items-heading">
+                    {% if query %}Results for “{{ query }}”{% else %}All items{% endif %}
+                </h2>
+                {% if query %}
+                    <a href="{{ url_for('index') }}">Clear search</a>
+                {% endif %}
+            </div>
+            {% if items %}
+                <ul class="items" role="list">
+                    {% for item in items %}
+                        <li>{{ item }}</li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p class="empty">{% if query %}No matching items found.{% else %}No items in the inventory.{% endif %}</p>
+            {% endif %}
+        </section>
+    </main>
+</body>
+</html>

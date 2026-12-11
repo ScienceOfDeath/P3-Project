@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>{{ workspace.name }}</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; max-width: 800px; margin: 2rem auto; padding: 0 1rem; line-height: 1.5; }
+    .flash { padding: 0.6rem 0.9rem; margin: 0.75rem 0; border-radius: 4px; }
+    .flash.success { background: #e8f5e9; border: 1px solid #a5d6a7; color: #1b5e20; }
+    .flash.error { background: #ffebee; border: 1px solid #ef9a9a; color: #b71c1c; }
+    .section { margin: 1.25rem 0; }
+    .board-io { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; padding: 0.75rem; background: #f5f5f5; border-radius: 6px; }
+    .draft-notice { font-size: 0.85rem; color: #555; margin-top: 0.35rem; }
+    .draft-notice button { font-size: 0.8rem; margin-left: 0.4rem; }
+    ul { padding-left: 1.25rem; }
+    li { margin: 0.4rem 0; }
+  </style>
+</head>
+<body>
+  <h1>{{ workspace.name }} <small>(owner: {{ workspace.owner }})</small></h1>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      {% for category, message in messages %}
+        <div class="flash {{ category }}" role="status">{{ message }}</div>
+      {% endfor %}
+    {% endif %}
+  {% endwith %}
+
+  <div class="section">
+    <form id="add-task-form" method="post" action="{{ url_for('add_task') }}">
+      <input id="task-title" name="title" placeholder="New task" required maxlength="200">
+      <select id="task-priority" name="priority">
+        {% for p in priorities %}
+          <option value="{{ p.name }}"{% if p.name == 'MEDIUM' %} selected{% endif %}>{{ p.name.title() }}</option>
+        {% endfor %}
+      </select>
+      <input id="task-due" type="date" name="due">
+      <input id="task-tags" name="tags" placeholder="tags, comma separated">
+      <button type="submit">Add</button>
+    </form>
+    <div id="draft-notice" class="draft-notice" hidden>
+      Draft restored.
+      <button type="button" id="clear-draft-btn">Discard draft</button>
+    </div>
+  </div>
+
+  <div class="section board-io">
+    <a href="{{ url_for('download_board') }}">Download board (.json)</a>
+    <form method="post" action="{{ url_for('upload_board') }}" enctype="multipart/form-data">
+      <label for="board-file">Upload board:</label>
+      <input id="board-file" type="file" name="board_file" accept=".json,application/json" required>
+      <button type="submit">Upload</button>
+    </form>
+  </div>
+
+  <ul>
+  {% for t in tasks %}
+    <li>
+      <form method="post" action="{{ url_for('toggle_task', task_id=t.id) }}" style="display:inline">
+        <button>{{ "✔" if t.done else "○" }}</button>
+      </form>
+      <strong>{{ t.title }}</strong> [{{ t.priority.name }}]
+      {% if t.due %} due {{ t.due.isoformat() }}{% endif %}
+      {% for tag in t.tags|sort %}<code>#{{ tag }}</code> {% endfor %}
+    </li>
+  {% endfor %}
+  </ul>
+
+  <script>
+    (function () {
+      const DRAFT_KEY = "taskboard.newTaskDraft.v1";
+      const clearDraftOnLoad = {{ clear_draft | tojson }};
+
+      const titleEl = document.getElementById("task-title");
+      const priorityEl = document.getElementById("task-priority");
+      const dueEl = document.getElementById("task-due");
+      const tagsEl = document.getElementById("task-tags");
+      const noticeEl = document.getElementById("draft-notice");
+      const clearBtn = document.getElementById("clear-draft-btn");
+      const defaultPriority = priorityEl.value;
+
+      function storageAvailable() {
+        try {
+          const testKey = "__storage_test__";
+          window.localStorage.setItem(testKey, "1");
+          window.localStorage.removeItem(testKey);
+          return true;
+        } catch (_err) {
+          return false;
+        }
+      }
+
+      if (!storageAvailable()) {
+        return;
+      }
+
+      function removeDraft() {
+        try {
+          window.localStorage.removeItem(DRAFT_KEY);
+        } catch (_err) {
+          // Ignore storage errors
+        }
+      }
+
+      function saveDraft() {
+        const draft = {
+          title: titleEl.value,
+          priority: priorityEl.value,
+          due: dueEl.value,
+          tags: tagsEl.value,
+        };
+        const isEmpty =
+          !draft.title &&
+          !draft.due &&
+          !draft.tags &&
+          draft.priority === defaultPriority;
+
+        if (isEmpty) {
+          removeDraft();
+          noticeEl.hidden = true;
+          return;
+        }
+
+        try {
+          window.localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
+        } catch (_err) {
+          // Ignore quota/storage errors
+        }
+      }
+
+      function restoreDraft() {
+        let raw;
+        try {
+          raw = window.localStorage.getItem(DRAFT_KEY);
+        } catch (_err) {
+          return;
+        }
+        if (!raw) {
+          return;
+        }
+
+        try {
+          const draft = JSON.parse(raw);
+          if (!draft || typeof draft !== "object") {
+            removeDraft();
+            return;
+          }
+
+          let restoredAny = false;
+          if (typeof draft.title === "string" && draft.title) {
+            titleEl.value = draft.title;
+            restoredAny = true;
+          }
+          if (
+            typeof draft.priority === "string" &&
+            Array.from(priorityEl.options).some((opt) => opt.value === draft.priority)
+          ) {
+            priorityEl.value = draft.priority;
+            if (draft.priority !== defaultPriority) {
+              restoredAny = true;
+            }
+          }
+          if (typeof draft.due === "string" && draft.due) {
+            dueEl.value = draft.due;
+            restoredAny = true;
+          }
+          if (typeof draft.tags === "string" && draft.tags) {
+            tagsEl.value = draft.tags;
+            restoredAny = true;
+          }
+
+          noticeEl.hidden = !restoredAny;
+        } catch (_err) {
+          removeDraft();
+        }
+      }
+
+      if (clearDraftOnLoad) {
+        removeDraft();
+      } else {
+        restoreDraft();
+      }
+
+      [titleEl, priorityEl, dueEl, tagsEl].forEach((el) => {
+        el.addEventListener("input", saveDraft);
+        el.addEventListener("change", saveDraft);
+      });
+
+      clearBtn.addEventListener("click", () => {
+        titleEl.value = "";
+        priorityEl.value = defaultPriority;
+        dueEl.value = "";
+        tagsEl.value = "";
+        removeDraft();
+        noticeEl.hidden = true;
+        titleEl.focus();
+      });
+    })();
+  </script>
+</body>
+</html>

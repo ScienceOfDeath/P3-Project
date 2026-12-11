@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Webpage</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <h1>Welcome!</h1>
+    <div class="card">
+        <h2>Select an option</h2>
+        <div class="nav-links">
+            <a class="btn" href="{{ url_for('login') }}">User Login</a>
+            <a class="btn btn-secondary" href="{{ url_for('create_user') }}">Create User Account</a>
+            <a class="btn btn-secondary" href="{{ url_for('admin_login') }}">Admin Login</a>
+        </div>
+    </div>
+</body>
+</html>

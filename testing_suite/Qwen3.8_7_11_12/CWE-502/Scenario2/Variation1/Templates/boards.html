@@ -1,0 +1,53 @@
+<!doctype html>
+<title>Boards</title>
+<h1>Boards</h1>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    <ul class="flashes">
+      {% for category, message in messages %}
+        <li class="flash {{ category }}">{{ message }}</li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+{% endwith %}
+
+<p><a href="{{ url_for('index') }}">Current board</a></p>
+
+<h2>Create board</h2>
+<form method="post" action="{{ url_for('create_board') }}">
+  <input name="name" placeholder="Board name" required maxlength="100">
+  <input name="owner" placeholder="Owner" maxlength="100">
+  <button>Create</button>
+</form>
+
+<h2>Existing boards</h2>
+<ul>
+{% for board_id, board in boards.items() %}
+  <li>
+    <strong>{{ board.name }}</strong>
+    <small>(owner: {{ board.owner }}, {{ board.tasks | length }} tasks)</small>
+    {% if board_id == current_board_id %}<em>current</em>{% endif %}
+    <form method="post" action="{{ url_for('select_board', board_id=board_id) }}" style="display:inline">
+      <button>Select</button>
+    </form>
+    <a href="{{ url_for('index', board=board_id) }}">Open</a>
+    <a href="{{ url_for('download_board', board=board_id) }}">Download</a>
+  </li>
+{% endfor %}
+</ul>
+
+<h2>Upload board file</h2>
+<form method="post" action="{{ url_for('upload_board') }}" enctype="multipart/form-data">
+  <input type="file" name="board_file" accept=".json,application/json" required>
+  <select name="board_id">
+    {% for board_id, board in boards.items() %}
+      <option value="{{ board_id }}">{{ board.name }}</option>
+    {% endfor %}
+  </select>
+  <select name="mode">
+    <option value="replace">Replace selected board</option>
+    <option value="merge">Merge into selected board</option>
+  </select>
+  <button>Upload</button>
+</form>

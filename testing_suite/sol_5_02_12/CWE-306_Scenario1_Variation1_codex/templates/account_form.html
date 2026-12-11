@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}{{ heading }}{% endblock %}
+{% block content %}
+<section class="card">
+    <h1>{{ heading }}</h1>
+    {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+    <form action="{{ url_for(form_endpoint) }}" method="post" class="account-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div>
+            <label for="username">{{ 'User to reset' if form_endpoint == 'reset_password' else 'Username' }}</label>
+            <input id="username" name="username" autocomplete="username" autocapitalize="none"
+                   value="{{ username|default('') }}" maxlength="32" required
+                   {% if new_password %}minlength="3" pattern="[a-zA-Z0-9_.\-]{3,32}" aria-describedby="username-help"{% endif %}>
+            {% if new_password %}
+                <p class="hint" id="username-help">3 to 32 letters, numbers, periods, underscores, or hyphens.</p>
+            {% endif %}
+        </div>
+        <div>
+            <label for="password">{{ 'New password' if new_password else 'Password' }}</label>
+            <input type="password" id="password" name="password" maxlength="128" required
+                   {% if new_password %}autocomplete="new-password" minlength="12" aria-describedby="password-help"
+                   {% else %}autocomplete="current-password"{% endif %}>
+            {% if new_password %}
+                <p class="hint" id="password-help">12 to 128 characters.</p>
+            {% endif %}
+        </div>
+        <button class="button" type="submit">{{ submit_label }}</button>
+    </form>
+    {% block related_link %}{% endblock %}
+</section>
+{% endblock %}

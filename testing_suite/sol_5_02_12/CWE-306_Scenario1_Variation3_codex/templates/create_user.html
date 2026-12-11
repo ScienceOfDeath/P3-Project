@@ -1,0 +1,7 @@
+{% extends "account_form.html" %}
+{% set new_password = true %}
+{% set username_hint = "Use letters A–Z, numbers, periods, underscores, or hyphens." %}
+{% block title %}Create an account{% endblock %}
+{% block heading %}Create an account{% endblock %}
+{% block submit %}Create account{% endblock %}
+{% block related %}<p><a href="{{ url_for('login') }}">Sign in to an existing account</a></p>{% endblock %}

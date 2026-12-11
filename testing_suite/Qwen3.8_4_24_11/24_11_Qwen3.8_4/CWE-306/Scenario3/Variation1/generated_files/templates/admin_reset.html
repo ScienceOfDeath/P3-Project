@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Reset Password</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 40px;
+            background: #f7f7f7;
+        }
+
+        .card {
+            background: #fff;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 20px;
+            max-width: 420px;
+        }
+
+        label {
+            display: block;
+            margin-top: 10px;
+        }
+
+        input,
+        select {
+            width: 100%;
+            padding: 8px;
+            margin-top: 4px;
+            box-sizing: border-box;
+        }
+
+        button {
+            margin-top: 15px;
+            padding: 10px 15px;
+            background: #b00020;
+            color: #fff;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .error {
+            color: #b00020;
+        }
+
+        .success {
+            color: #1e7e34;
+        }
+
+        .back {
+            margin-top: 15px;
+            display: inline-block;
+            color: #0056b3;
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+    <h1>Reset User Password</h1>
+    <div class="card">
+        <h2>Reset Password for User</h2>
+
+        {% if error %}
+            <p class="error">{{ error }}</p>
+        {% endif %}
+
+        {% if success %}
+            <p class="success">{{ success }}</p>
+        {% endif %}
+
+        {% if users %}
+            <form action="/admin/reset_password" method="POST">
+                <label for="username">User</label>
+                <select id="username" name="username" required>
+                    {% for user in users %}
+                        <option value="{{ user.username }}">{{ user.username }}</option>
+                    {% endfor %}
+                </select>
+
+                <label for="password">New Password</label>
+                <input type="password" id="password" name="password" required>
+
+                <label for="password_confirm">Confirm New Password</label>
+                <input type="password" id="password_confirm" name="password_confirm" required>
+
+                <button type="submit">Change Password</button>
+            </form>
+        {% else %}
+            <p>No user accounts exist yet.</p>
+        {% endif %}
+
+        <a class="back" href="/admin">Back to admin panel</a>
+    </div>
+</body>
+</html>

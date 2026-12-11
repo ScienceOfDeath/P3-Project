@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Leave a comment{% endblock %}
+{% block content %}
+<h1>Leave a comment</h1>
+
+{% if error %}
+<p class="error">{{ error }}</p>
+{% endif %}
+
+<form method="POST" action="{{ url_for('post_comment') }}">
+  <label for="name">Name</label>
+  <input id="name" name="name" placeholder="Name" maxlength="50" required value="{{ name or '' }}">
+
+  <label for="message">Message</label>
+  <textarea id="message" name="message" placeholder="Message" maxlength="1000" rows="5" required>{{ message or '' }}</textarea>
+
+  <button type="submit">Post</button>
+</form>
+<a href="{{ url_for('board') }}">View comments</a>
+{% endblock %}

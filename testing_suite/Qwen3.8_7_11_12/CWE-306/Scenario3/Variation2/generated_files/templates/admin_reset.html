@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reset User Password</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: #f4f6f8; margin: 0; }
+        .container { max-width: 720px; margin: 40px auto; padding: 0 16px; }
+        .card { background: #fff; border-radius: 8px; padding: 24px; box-shadow: 0 1px 4px rgba(0,0,0,0.1); margin-bottom: 16px; }
+        a.button, button { display: inline-block; padding: 10px 14px; border: 0; border-radius: 6px; background: #2563eb; color: white; text-decoration: none; cursor: pointer; margin-right: 8px; }
+        .error { color: #b91c1c; }
+        .success { color: #15803d; }
+        ul { color: #b91c1c; }
+        label { display: block; margin: 12px 0 4px; }
+        input, select { width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 6px; box-sizing: border-box; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            <h1>Reset User Password</h1>
+
+            {% if success %}
+                <p class="success">{{ success }}</p>
+            {% endif %}
+
+            {% if errors %}
+                <ul>
+                    {% for error in errors %}
+                        <li>{{ error }}</li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+
+            <form action="{{ url_for('reset_password') }}" method="POST">
+                <label for="username">User</label>
+                {% if users %}
+                    <select id="username" name="username" required>
+                        <option value="">Select a user</option>
+                        {% for u in users %}
+                            <option value="{{ u['username'] }}" {% if u['username'] == username %}selected{% endif %}>
+                                {{ u['username'] }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                {% else %}
+                    <p>No user accounts exist yet.</p>
+                    <input type="hidden" name="username" value="">
+                {% endif %}
+
+                <label for="password">New Password</label>
+                <input type="password" id="password" name="password" required>
+
+                <label for="confirm_password">Confirm New Password</label>
+                <input type="password" id="confirm_password" name="confirm_password" required>
+
+                <button type="submit">Change Password</button>
+            </form>
+        </div>
+        <div class="card">
+            <a class="button" href="{{ url_for('admin') }}">Back to Admin Panel</a>
+        </div>
+    </div>
+</body>
+</html>

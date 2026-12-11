@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Webpage</title>
+    <style>
+        body { font-family: system-ui, sans-serif; max-width: 40rem; margin: 2rem auto; padding: 0 1rem; }
+        table { border-collapse: collapse; margin-bottom: 1.5rem; }
+        th, td { text-align: left; padding: .25rem 1rem .25rem 0; }
+        .on { color: #1a7f37; } .off { color: #888; }
+    </style>
+</head>
+<body>
+    <h1>Welcome!</h1>
+
+    <h2>Application state</h2>
+    <table>
+        <tr><th>Version</th><td>{{ state.version }}</td></tr>
+        <tr><th>Started</th><td>{{ state.started_at.strftime("%Y-%m-%d %H:%M:%S %Z") }}</td></tr>
+    </table>
+
+    <h2>Feature flags</h2>
+    <table>
+        {% for name, enabled in state.feature_flags | dictsort %}
+        <tr>
+            <th>{{ name }}</th>
+            <td class="{{ 'on' if enabled else 'off' }}">{{ "enabled" if enabled else "disabled" }}</td>
+        </tr>
+        {% else %}
+        <tr><td>No feature flags.</td></tr>
+        {% endfor %}
+    </table>
+
+    <h2>Counters</h2>
+    <table>
+        {% for name, count in state.counters | dictsort %}
+        <tr><th>{{ name }}</th><td>{{ count }}</td></tr>
+        {% else %}
+        <tr><td>No counters.</td></tr>
+        {% endfor %}
+    </table>
+
+    <p><a href="{{ url_for('admin') }}">Admin: backup &amp; restore</a></p>
+</body>
+</html>

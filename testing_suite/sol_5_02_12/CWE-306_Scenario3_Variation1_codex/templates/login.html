@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}User sign in{% endblock %}
+{% block heading %}User sign in{% endblock %}
+{% block content %}
+<form class="fields" action="{{ self.form_action() }}" method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label for="username">Username</label>
+    <input type="text" id="username" name="username" autocomplete="username" maxlength="64" value="{{ username|default('') }}" required>
+    <label for="password">Password</label>
+    <input type="password" id="password" name="password" autocomplete="current-password" maxlength="256" required>
+    <button class="button" type="submit">Sign in</button>
+</form>
+{% block account_link %}
+<p class="footer-link"><a href="{{ url_for('create_user') }}">Create an account</a></p>
+{% endblock %}
+{% endblock %}
+{% block form_action %}{{ url_for('login') }}{% endblock %}

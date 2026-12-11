@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}User{% endblock %}
+{% block content %}
+    <h1>User Page</h1>
+    <p>Logged in as <strong>{{ user.username }}</strong> ({{ user.email }})</p>
+    <p>Balance: <strong>{{ "%.2f"|format(user.amount) }}</strong></p>
+
+    <div class="transfer-funds">
+        <h2>Transfer Funds</h2>
+        <form action="{{ url_for('transfer') }}" method="post">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <label for="amount">Amount</label>
+            <input type="number" name="amount" id="amount" min="0.01" step="0.01" required>
+
+            <label for="email">Recipient email</label>
+            <input type="email" name="email" id="email" required>
+
+            <button type="submit">Send</button>
+        </form>
+    </div>
+{% endblock %}

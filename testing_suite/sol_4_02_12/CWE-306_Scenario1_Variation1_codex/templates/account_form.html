@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="card">
+    <h1>{{ self.title() }}</h1>
+    <form class="account-form" method="post" action="{{ request.path }}"{% if error %} aria-describedby="form-error"{% endif %}>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="field">
+            <label for="username">Username</label>
+            <input id="username" name="username" value="{{ username|default('') }}"
+                   autocomplete="username" autocapitalize="none" spellcheck="false"
+                   maxlength="64" required>
+        </div>
+        <div class="field">
+            <label for="password">{% block password_label %}Password{% endblock %}</label>
+            <input id="password" name="password" type="password"
+                   autocomplete="{% block password_autocomplete %}current-password{% endblock %}"
+                   required{% block password_rules %}{% endblock %}>
+            {% block password_hint %}{% endblock %}
+        </div>
+        <button class="button" type="submit">{% block submit_label %}Sign in{% endblock %}</button>
+    </form>
+    {% block related_link %}{% endblock %}
+</section>
+{% endblock %}

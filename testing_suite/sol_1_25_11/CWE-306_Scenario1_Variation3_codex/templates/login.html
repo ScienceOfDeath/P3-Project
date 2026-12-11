@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}User sign in{% endblock %}
+{% block content %}
+    <h1>User sign in</h1>
+    {% with form_action=url_for('login'), submit_label='Sign in' %}
+        {% include "account_form.html" %}
+    {% endwith %}
+    <p class="form-footer"><a href="{{ url_for('create_user') }}">Create an account</a></p>
+{% endblock %}

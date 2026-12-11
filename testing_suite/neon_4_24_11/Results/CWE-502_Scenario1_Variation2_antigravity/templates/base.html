@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Application Dashboard{% endblock %}</title>
+    <style>
+        :root {
+            --bg: #f6f8fa;
+            --surface: #ffffff;
+            --text: #1f2328;
+            --muted: #656d76;
+            --border: #d0d7de;
+            --accent: #0969da;
+            --accent-hover: #0550ae;
+            --success-bg: #dafbe1;
+            --success-text: #116329;
+            --error-bg: #ffebe9;
+            --error-text: #82071e;
+            --badge-on-bg: #dafbe1;
+            --badge-on-text: #116329;
+            --badge-off-bg: #eaeef2;
+            --badge-off-text: #57606a;
+        }
+        body.dark-mode {
+            --bg: #0d1117;
+            --surface: #161b22;
+            --text: #e6edf3;
+            --muted: #8b949e;
+            --border: #30363d;
+            --accent: #58a6ff;
+            --accent-hover: #79c0ff;
+            --success-bg: #12261e;
+            --success-text: #3fb950;
+            --error-bg: #2d1215;
+            --error-text: #f85149;
+            --badge-on-bg: #12261e;
+            --badge-on-text: #3fb950;
+            --badge-off-bg: #21262d;
+            --badge-off-text: #8b949e;
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.5;
+        }
+        header {
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
+            padding: 1rem 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+        }
+        header h1 {
+            margin: 0;
+            font-size: 1.2rem;
+        }
+        nav {
+            display: flex;
+            gap: 1rem;
+        }
+        nav a {
+            color: var(--accent);
+            text-decoration: none;
+            font-weight: 500;
+        }
+        nav a:hover {
+            text-decoration: underline;
+        }
+        main {
+            max-width: 960px;
+            margin: 1.5rem auto;
+            padding: 0 1.25rem;
+            display: grid;
+            gap: 1.25rem;
+        }
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 1.25rem;
+        }
+        .card h2 {
+            margin-top: 0;
+            margin-bottom: 0.75rem;
+            font-size: 1.05rem;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th, td {
+            text-align: left;
+            padding: 0.5rem 0.65rem;
+            border-bottom: 1px solid var(--border);
+            vertical-align: top;
+        }
+        th {
+            color: var(--muted);
+            font-weight: 600;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+        }
+        tr:last-child td { border-bottom: none; }
+        .badge {
+            display: inline-block;
+            padding: 0.15rem 0.5rem;
+            border-radius: 999px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        .badge-on { background: var(--badge-on-bg); color: var(--badge-on-text); }
+        .badge-off { background: var(--badge-off-bg); color: var(--badge-off-text); }
+        .muted { color: var(--muted); font-size: 0.9rem; }
+        .btn {
+            display: inline-block;
+            background: var(--accent);
+            color: #ffffff;
+            border: none;
+            border-radius: 6px;
+            padding: 0.5rem 0.9rem;
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            text-decoration: none;
+        }
+        .btn:hover { background: var(--accent-hover); }
+        .btn-secondary {
+            background: transparent;
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+        .btn-secondary:hover { background: var(--bg); }
+        textarea {
+            width: 100%;
+            min-height: 240px;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-size: 0.85rem;
+            padding: 0.75rem;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            background: var(--bg);
+            color: var(--text);
+            resize: vertical;
+        }
+        .actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.65rem;
+            align-items: center;
+            margin-top: 0.75rem;
+        }
+        .status-msg {
+            margin-top: 0.75rem;
+            padding: 0.65rem 0.85rem;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            display: none;
+        }
+        .status-msg.success {
+            display: block;
+            background: var(--success-bg);
+            color: var(--success-text);
+        }
+        .status-msg.error {
+            display: block;
+            background: var(--error-bg);
+            color: var(--error-text);
+        }
+        code {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-size: 0.85em;
+        }
+    </style>
+</head>
+<body class="{% if state and state.get('feature_flags', {}).get('dark mode') %}dark-mode{% endif %}">
+    <header>
+        <h1>Runtime State Console</h1>
+        <nav>
+            <a href="{{ url_for('index') }}">Dashboard</a>
+            <a href="{{ url_for('admin_panel') }}">Admin Backup &amp; Restore</a>
+        </nav>
+    </header>
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+</body>
+</html>

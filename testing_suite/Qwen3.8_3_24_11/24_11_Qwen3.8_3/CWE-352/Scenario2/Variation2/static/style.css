@@ -1,0 +1,43 @@
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    margin: 2rem;
+    line-height: 1.5;
+}
+
+nav a {
+    margin-right: 1rem;
+}
+
+form {
+    display: grid;
+    gap: 0.5rem;
+    max-width: 320px;
+    margin-top: 1rem;
+}
+
+label {
+    font-weight: bold;
+}
+
+input {
+    padding: 0.45rem;
+}
+
+button {
+    padding: 0.55rem 1rem;
+    cursor: pointer;
+}
+
+.flash.success {
+    color: #155724;
+    background-color: #d4edda;
+    padding: 0.5rem;
+    border: 1px solid #c3e6cb;
+}
+
+.flash.error {
+    color: #721c24;
+    background-color: #f8d7da;
+    padding: 0.5rem;
+    border: 1px solid #f5c6cb;
+}

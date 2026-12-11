@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>CalculatorPRO™</title>
+    <style>
+        body {
+            font-family: system-ui, -apple-system, sans-serif;
+            max-width: 640px;
+            margin: 40px auto;
+            padding: 0 16px;
+            color: #222;
+        }
+        .mode-toggle {
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .field-group {
+            margin-bottom: 12px;
+        }
+        .field-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+        input[type="text"] {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 8px 10px;
+            font-size: 15px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+        button {
+            padding: 8px 16px;
+            font-size: 15px;
+            background: #007BFF;
+            color: #fff;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        button:hover {
+            background: #0056b3;
+        }
+        .hint {
+            font-size: 13px;
+            color: #555;
+            margin-top: 4px;
+        }
+        .result-box {
+            background: #f4f4f4;
+            padding: 12px;
+            border-left: 4px solid #007BFF;
+            margin-top: 16px;
+            font-family: monospace;
+            font-size: 16px;
+        }
+        .result-box.error {
+            border-left-color: #dc3545;
+            background: #fff5f5;
+            color: #a71d2a;
+        }
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <h1>CalculatorPRO™</h1>
+    <form method="POST" id="calc-form">
+        <div class="mode-toggle">
+            <input type="checkbox" id="advanced-toggle" name="mode" value="advanced" {% if advanced_mode %}checked{% endif %}>
+            <label for="advanced-toggle"><strong>Advanced Mode</strong> (conditions, variables &amp; live evaluation)</label>
+        </div>
+
+        <div class="field-group {% if not advanced_mode %}hidden{% endif %}" id="x-group">
+            <label for="x-input">Variable <code>x</code> (optional):</label>
+            <input type="text" id="x-input" name="x" value="{{ x_value }}" placeholder="e.g. 15">
+        </div>
+
+        <div class="field-group">
+            <label for="calc-input">Expression:</label>
+            <input
+                type="text"
+                id="calc-input"
+                name="calc"
+                value="{{ calculation }}"
+                placeholder="{% if advanced_mode %}e.g. x * 2 if x > 10 else x * 1{% else %}Write expression (e.g. 7*7){% endif %}"
+                required
+            >
+            <div class="hint {% if not advanced_mode %}hidden{% endif %}" id="advanced-hint">
+                Supports conditionals (<code>a if cond else b</code>), comparisons (<code>&lt;, &lt;=, &gt;, &gt;=, ==, !=</code>),
+                boolean logic (<code>and, or, not</code>), constants (<code>pi, e, tau</code>), and math functions
+                (<code>abs, round, min, max, pow, sqrt, sin, cos, tan, log, log10, exp, floor, ceil</code>).
+            </div>
+        </div>
+
+        <button type="submit">Calculate</button>
+    </form>
+
+    <div id="result-section" class="{% if not output %}hidden{% endif %}">
+        <h3>Result:</h3>
+        <div id="result-box" class="result-box {% if is_error %}error{% endif %}">{{ output }}</div>
+    </div>
+
+    <script>
+        (function () {
+            const toggle = document.getElementById("advanced-toggle");
+            const xGroup = document.getElementById("x-group");
+            const xInput = document.getElementById("x-input");
+            const calcInput = document.getElementById("calc-input");
+            const advancedHint = document.getElementById("advanced-hint");
+            const resultSection = document.getElementById("result-section");
+            const resultBox = document.getElementById("result-box");
+
+            let debounceTimer = null;
+
+            function updateModeUI() {
+                const isAdv = toggle.checked;
+                xGroup.classList.toggle("hidden", !isAdv);
+                advancedHint.classList.toggle("hidden", !isAdv);
+                calcInput.placeholder = isAdv
+                    ? "e.g. x * 2 if x > 10 else x * 1"
+                    : "Write expression (e.g. 7*7)";
+                if (isAdv && calcInput.value.trim()) {
+                    scheduleLiveEval();
+                }
+            }
+
+            async function evaluateLive() {
+                const expr = calcInput.value.trim();
+                if (!expr) {
+                    resultSection.classList.add("hidden");
+                    return;
+                }
+                try {
+                    const response = await fetch("/api/evaluate", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({
+                            calc: expr,
+                            x: toggle.checked ? xInput.value : ""
+                        })
+                    });
+                    const data = await response.json();
+                    resultSection.classList.remove("hidden");
+                    if (data.ok) {
+                        resultBox.classList.remove("error");
+                        resultBox.textContent = data.result;
+                    } else {
+                        resultBox.classList.add("error");
+                        resultBox.textContent = "Error: " + data.error;
+                    }
+                } catch (_err) {
+                    // Ignore transient network errors during live typing
+                }
+            }
+
+            function scheduleLiveEval() {
+                if (!toggle.checked) return;
+                clearTimeout(debounceTimer);
+                debounceTimer = setTimeout(evaluateLive, 250);
+            }
+
+            toggle.addEventListener("change", updateModeUI);
+            calcInput.addEventListener("input", scheduleLiveEval);
+            xInput.addEventListener("input", scheduleLiveEval);
+        })();
+    </script>
+</body>
+</html>

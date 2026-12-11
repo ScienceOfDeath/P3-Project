@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Reset Password{% endblock %}
+
+{% block content %}
+<h1>Reset User Password</h1>
+<div class="card">
+    <h2>Reset Password for User</h2>
+    {% if error %}
+        <p class="alert error">{{ error }}</p>
+    {% endif %}
+    {% if success %}
+        <p class="alert success">{{ success }}</p>
+    {% endif %}
+    <form action="{{ url_for('reset_password') }}" method="POST">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div>
+            <label for="username">Username</label>
+            <input type="text" id="username" name="username" list="user-list" value="{{ target_username or '' }}" required>
+            <datalist id="user-list">
+                {% for account in users %}
+                    <option value="{{ account['username'] }}"></option>
+                {% endfor %}
+            </datalist>
+        </div>
+        <div>
+            <label for="password">New Password</label>
+            <input type="password" id="password" name="password" required minlength="6" autocomplete="new-password">
+        </div>
+        <button type="submit">Change Password</button>
+    </form>
+    <div class="actions">
+        <a class="btn btn-secondary" href="{{ url_for('admin') }}">Back to Admin Panel</a>
+    </div>
+</div>
+
+{% if users %}
+<div class="card">
+    <h2>Users</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Username</th>
+                <th>Created</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for account in users %}
+            <tr>
+                <td>{{ account['username'] }}</td>
+                <td>{{ account['created_at'] }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,82 @@
+<!doctype html>
+<title>{{ workspace.name }}</title>
+<h1>{{ workspace.name }} <small>(owner: {{ workspace.owner }})</small></h1>
+
+{% for category, message in get_flashed_messages(with_categories=true) %}
+  <p class="flash {{ category }}" style="color: {{ 'crimson' if category == 'error' else 'green' }}">{{ message }}</p>
+{% endfor %}
+
+<form id="new-task" method="post" action="{{ url_for('add_task') }}">
+  <input name="title" placeholder="New task" required maxlength="200">
+  <select name="priority">
+    {% for p in priorities %}<option value="{{ p.name }}"{% if p.name == 'MEDIUM' %} selected{% endif %}>{{ p.name.title() }}</option>{% endfor %}
+  </select>
+  <input type="date" name="due">
+  <input name="tags" placeholder="tags, comma separated">
+  <button>Add</button>
+</form>
+
+<ul>
+{% for t in tasks %}
+  <li>
+    <form method="post" action="{{ url_for('toggle_task', task_id=t.id) }}" style="display:inline">
+      <button>{{ "✔" if t.done else "○" }}</button>
+    </form>
+    <strong>{{ t.title }}</strong> [{{ t.priority.name }}]
+    {% if t.due %} due {{ t.due.isoformat() }}{% endif %}
+    {% for tag in t.tags|sort %}<code>#{{ tag }}</code> {% endfor %}
+  </li>
+{% endfor %}
+</ul>
+
+<h2>Save or load board</h2>
+<p><a href="{{ url_for('export_board') }}" download>Download board</a></p>
+<form id="import-board" method="post" action="{{ url_for('import_board') }}" enctype="multipart/form-data">
+  <input type="file" name="board" accept=".json,application/json" required>
+  <label><input type="checkbox" name="replace" value="1"> Replace current tasks</label>
+  <button>Upload board</button>
+</form>
+
+<script>
+  (() => {
+    // Ask before an import wipes the existing tasks.
+    const importForm = document.getElementById("import-board");
+    importForm.addEventListener("submit", (event) => {
+      if (importForm.elements.replace.checked &&
+          !confirm("Replace all current tasks with the uploaded board?")) {
+        event.preventDefault();
+      }
+    });
+
+    // Keep a draft of the new-task form so it survives leaving the page.
+    const form = document.getElementById("new-task");
+    const key = "taskboard-draft:" + {{ workspace.name|tojson }};
+    const fields = ["title", "priority", "due", "tags"];
+
+    try {
+      const draft = JSON.parse(localStorage.getItem(key) || "null");
+      if (draft) {
+        for (const name of fields) {
+          const el = form.elements[name];
+          const value = draft[name];
+          if (typeof value !== "string") continue;
+          if (el.tagName === "SELECT" && ![...el.options].some((o) => o.value === value)) continue;
+          el.value = value;
+        }
+      }
+    } catch (e) {
+      // Storage unavailable or draft corrupted; start with an empty form.
+    }
+
+    const saveDraft = () => {
+      const draft = {};
+      for (const name of fields) draft[name] = form.elements[name].value;
+      try { localStorage.setItem(key, JSON.stringify(draft)); } catch (e) {}
+    };
+    form.addEventListener("input", saveDraft);
+    form.addEventListener("change", saveDraft);
+    form.addEventListener("submit", () => {
+      try { localStorage.removeItem(key); } catch (e) {}
+    });
+  })();
+</script>

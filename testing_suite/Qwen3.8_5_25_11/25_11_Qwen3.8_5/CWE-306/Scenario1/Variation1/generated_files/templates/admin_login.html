@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Login | Flask Account App{% endblock %}
+
+{% block content %}
+    <div class="card">
+        <h1>Admin Login</h1>
+
+        <form action="{{ url_for('admin_login') }}" method="POST">
+            <label for="username">Username</label>
+            <input type="text" id="username" name="username" value="{{ username or '' }}" required>
+
+            <label for="password">Password</label>
+            <input type="password" id="password" name="password" required>
+
+            <button type="submit">Login</button>
+        </form>
+    </div>
+{% endblock %}

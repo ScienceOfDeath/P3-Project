@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% block title %}Reset user password{% endblock %}
+{% block content %}
+<section class="card">
+    <h1>Reset user password</h1>
+    {% set resetting_password = true %}
+    {% set new_password = true %}
+    {% set submit_label = 'Reset password' %}
+    {% include '_credentials.html' %}
+</section>
+{% endblock %}

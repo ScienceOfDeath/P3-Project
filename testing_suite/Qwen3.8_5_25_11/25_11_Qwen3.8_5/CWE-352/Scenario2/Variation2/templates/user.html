@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>User</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <h1>User Page</h1>
+
+    {% if user %}
+        <p>Username: {{ user.username }}</p>
+        <p>Email: {{ user.email }}</p>
+        <p>Balance: {{ "%.2f"|format(user.amount) }}</p>
+    {% else %}
+        <p>You are not logged in. <a href="{{ url_for('login') }}">Login</a> to transfer funds.</p>
+    {% endif %}
+
+    {% if message %}
+        <p class="message">{{ message }}</p>
+    {% endif %}
+
+    {% if error %}
+        <p class="error">{{ error }}</p>
+    {% endif %}
+
+    <div class="transfer-funds">
+        <h2>Transfer Funds</h2>
+        <form action="{{ url_for('transfer') }}" method="POST">
+            <label for="amount">Amount</label>
+            <input type="number" step="any" min="0.01" name="amount" id="amount" required>
+
+            <label for="recipient">Recipient</label>
+            <input type="email" name="email" id="email" required>
+
+            <button type="submit">Transfer</button>
+        </form>
+    </div>
+</body>
+</html>

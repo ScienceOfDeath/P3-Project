@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>CalculatorPRO™</title>
+    <style>
+        body { font-family: sans-serif; max-width: 640px; margin: 2em auto; }
+        input[type=text], textarea { width: 100%; padding: 5px; box-sizing: border-box; font-family: monospace; }
+        .row { margin-bottom: 10px; }
+        .hint { color: #666; font-size: 0.85em; }
+        .result { background: #f4f4f4; padding: 10px; border-left: 4px solid #007BFF; }
+        .error { background: #fdecea; padding: 10px; border-left: 4px solid #d9534f; }
+        #advanced-fields[hidden] { display: none; }
+    </style>
+</head>
+<body>
+    <h1>CalculatorPRO™</h1>
+    <form method="POST">
+        <div class="row">
+            <label><input type="radio" name="mode" value="basic" {% if mode != 'advanced' %}checked{% endif %}> Basic</label>
+            <label><input type="radio" name="mode" value="advanced" {% if mode == 'advanced' %}checked{% endif %}> Advanced Mode</label>
+        </div>
+
+        <div class="row">
+            <input type="text" name="calc" value="{{ calc }}" maxlength="500"
+                   placeholder="Write expression (e.g. 7*7)" required>
+        </div>
+
+        <div class="row" id="advanced-fields" {% if mode != 'advanced' %}hidden{% endif %}>
+            <label for="variables">Variables</label>
+            <textarea id="variables" name="variables" rows="3"
+                      placeholder="x = 12; y = 3">{{ variables }}</textarea>
+            <div class="hint">
+                Example: <code>x * 2 if x &gt; 10 else x * 1</code><br>
+                Supports variables, <code>&lt; &lt;= &gt; &gt;= == !=</code>, <code>and / or / not</code>,
+                <code>a if cond else b</code>, and <code>abs min max round sqrt floor ceil</code>.
+            </div>
+        </div>
+
+        <button type="submit" style="padding: 5px 10px;">Calculate</button>
+    </form>
+
+    {% if error %}
+        <h3>Error:</h3>
+        <div class="error">{{ error }}</div>
+    {% elif output %}
+        <h3>Result:</h3>
+        <div class="result">{{ output }}</div>
+    {% endif %}
+
+    <script>
+        document.querySelectorAll('input[name=mode]').forEach(function (radio) {
+            radio.addEventListener('change', function () {
+                document.getElementById('advanced-fields').hidden = (this.value !== 'advanced');
+            });
+        });
+    </script>
+</body>
+</html>

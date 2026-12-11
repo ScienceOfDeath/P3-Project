@@ -1,0 +1,134 @@
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: #f4f5f7;
+    color: #222;
+    line-height: 1.5;
+}
+
+header {
+    background: #2d3e50;
+    color: #fff;
+}
+
+nav {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 0.9rem 1rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+nav a { color: #fff; text-decoration: none; }
+nav a:hover { text-decoration: underline; }
+nav .brand { font-weight: 700; font-size: 1.15rem; }
+nav .links a { margin-left: 1rem; }
+
+main {
+    max-width: 720px;
+    margin: 2rem auto;
+    padding: 0 1rem;
+}
+
+h1 { margin-top: 0; }
+h1 .count { color: #888; font-weight: 400; font-size: 0.8em; }
+
+a { color: #2a6fdb; }
+
+.comment-form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    background: #fff;
+    padding: 1.25rem;
+    border-radius: 8px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.comment-form label { font-weight: 600; margin-top: 0.4rem; }
+
+.comment-form input,
+.comment-form textarea {
+    font: inherit;
+    padding: 0.55rem 0.7rem;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    width: 100%;
+}
+
+.comment-form textarea { resize: vertical; }
+
+.comment-form input:focus,
+.comment-form textarea:focus {
+    outline: 2px solid #2a6fdb;
+    border-color: transparent;
+}
+
+button,
+.button {
+    display: inline-block;
+    font: inherit;
+    font-weight: 600;
+    background: #2a6fdb;
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    padding: 0.6rem 1.2rem;
+    cursor: pointer;
+    text-decoration: none;
+    align-self: flex-start;
+    margin-top: 0.6rem;
+}
+
+button:hover,
+.button:hover { background: #1f58b3; }
+
+.errors {
+    background: #fdecea;
+    color: #8a1c13;
+    border: 1px solid #f5c2bd;
+    border-radius: 6px;
+    padding: 0.5rem 1rem;
+    margin-bottom: 1rem;
+}
+
+.errors ul { margin: 0; padding-left: 1.2rem; }
+
+.comments {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+}
+
+.comment {
+    background: #fff;
+    padding: 1rem 1.25rem;
+    border-radius: 8px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.comment .meta {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    font-size: 0.9rem;
+}
+
+.comment time { color: #888; }
+
+.comment .message {
+    margin: 0.5rem 0 0;
+    white-space: pre-wrap;      /* keep line breaks the user typed */
+    overflow-wrap: anywhere;    /* don't let long words break the layout */
+}
+
+.empty { color: #666; font-style: italic; }

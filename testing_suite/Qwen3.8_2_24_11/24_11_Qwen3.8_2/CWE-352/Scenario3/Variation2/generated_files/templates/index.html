@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Webpage</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <main class="card">
+        <h1>Welcome!</h1>
+
+        <p>Create an account or log in to manage your API keys.</p>
+
+        <div class="links">
+            <a class="button" href="{{ url_for('signup') }}">Sign up</a>
+            <a class="button" href="{{ url_for('login') }}">Log in</a>
+            <a class="button" href="{{ url_for('dashboard') }}">Dashboard</a>
+        </div>
+    </main>
+</body>
+</html>

@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <h1>API Key Management</h1>
+
+    <p>
+        Logged in as: <strong>{{ username or "Unknown" }}</strong> |
+        <a href="{{ url_for('user') }}">Profile</a> |
+        <a href="{{ url_for('logout') }}">Logout</a>
+    </p>
+
+    {% if message %}
+        <p class="message">{{ message }}</p>
+    {% endif %}
+
+    <div>
+        <h3>Current Active Key</h3>
+        <p><strong>Key:</strong> {{ api_key if api_key else "No active key generated." }}</p>
+    </div>
+
+    <div>
+        <h3>Generate New API Key</h3>
+
+        <form action="{{ url_for('generate_api_key') }}" method="POST">
+            <label for="key_label">Key Label (Optional):</label>
+            <input type="text" id="key_label" name="key_label" placeholder="e.g., Production-Server">
+            <button type="submit">Generate API Key</button>
+        </form>
+    </div>
+
+    {% if keys %}
+        <div>
+            <h3>Recent API Keys</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Label</th>
+                        <th>API Key</th>
+                        <th>Created At</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for key in keys %}
+                        <tr>
+                            <td>{{ key['label'] or "No label" }}</td>
+                            <td><code>{{ key['api_key'] }}</code></td>
+                            <td>{{ key['created_at'] }}</td>
+                            <td>{% if key['is_active'] %}Active{% else %}Inactive{% endif %}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% endif %}
+</body>
+</html>

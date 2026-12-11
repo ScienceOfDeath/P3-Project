@@ -1,0 +1,11 @@
+﻿{% extends "base.html" %}
+{% block title %}Link unavailable{% endblock %}
+{% block content %}
+<h1>Link unavailable</h1>
+<p>This link is invalid, has expired, or has already been used.</p>
+<ul class="account-actions">
+    <li><a href="{{ url_for('accounts.reset_password') }}">Request a password reset link</a></li>
+    <li><a href="{{ url_for('accounts.update_mail') }}">Request an email change link</a></li>
+    <li><a href="{{ url_for('accounts.register') }}">Request an account creation link</a></li>
+</ul>
+{% endblock %}

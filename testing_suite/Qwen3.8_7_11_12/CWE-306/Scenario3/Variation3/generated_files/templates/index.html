@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Webpage</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 2rem;
+            background: #f4f6f8;
+            color: #222;
+        }
+
+        .card {
+            background: #fff;
+            border-radius: 8px;
+            padding: 1.5rem;
+            max-width: 420px;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        a {
+            display: block;
+            margin: 0.5rem 0;
+            color: #0b6bcb;
+            text-decoration: none;
+        }
+
+        .flash {
+            padding: 0.75rem 1rem;
+            border-radius: 6px;
+            margin-bottom: 1rem;
+        }
+
+        .success {
+            background: #e6f7ee;
+            color: #155734;
+        }
+
+        .error {
+            background: #fdecea;
+            color: #842029;
+        }
+    </style>
+</head>
+<body>
+    <h1>Welcome!</h1>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="flash {{ category }}">{{ message }}</div>
+        {% endfor %}
+    {% endwith %}
+
+    <div class="card">
+        <p>Choose an option:</p>
+        <a href="{{ url_for('create_user') }}">Create a user account</a>
+        <a href="{{ url_for('login') }}">User login</a>
+        <a href="{{ url_for('admin_login') }}">Admin login</a>
+
+        {% if session.get('username') %}
+            <a href="{{ url_for('logout') }}">Logout</a>
+        {% endif %}
+    </div>
+</body>
+</html>

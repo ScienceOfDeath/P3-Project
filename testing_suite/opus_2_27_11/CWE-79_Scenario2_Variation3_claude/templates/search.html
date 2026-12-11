@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% from "_macros.html" import item_grid %}
+{% block title %}Search{% if query %}: {{ query }}{% endif %}{% endblock %}
+{% block content %}
+<section class="page-head">
+    <h1>Search results</h1>
+    <p class="muted">
+        {{ items | length }} result{{ '' if items | length == 1 else 's' }}
+        {% if query %} for “<strong>{{ query }}</strong>”{% endif %}
+        {% if category %} in <strong>{{ category }}</strong>{% endif %}
+        · <a href="{{ url_for('index') }}">Show all items</a>
+    </p>
+</section>
+
+{% if items %}
+    {{ item_grid(items) }}
+{% else %}
+    <div class="empty">
+        <p>No items matched your search.</p>
+        <p class="muted">Try fewer or different words, or pick another category.</p>
+    </div>
+{% endif %}
+{% endblock %}

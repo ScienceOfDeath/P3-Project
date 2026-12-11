@@ -1,0 +1,14 @@
+﻿{% extends "base.html" %}
+{% block title %}Welcome{% endblock %}
+{% block content %}
+    {% if g.account %}
+        <p>Signed in as <strong>{{ g.account['username'] }}</strong>.</p>
+        <a class="button" href="{{ url_for(g.account['role']) }}">Open dashboard</a>
+    {% else %}
+        <nav class="actions" aria-label="Get started">
+            <a class="button" href="{{ url_for('create_user') }}">Create an account</a>
+            <a href="{{ url_for('login') }}">User sign in</a>
+            <a href="{{ url_for('admin_login') }}">Admin sign in</a>
+        </nav>
+    {% endif %}
+{% endblock %}

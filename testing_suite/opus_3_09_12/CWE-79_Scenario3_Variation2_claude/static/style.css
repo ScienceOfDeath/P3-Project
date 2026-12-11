@@ -1,0 +1,25 @@
+body {
+    font-family: system-ui, sans-serif;
+    max-width: 640px;
+    margin: 2rem auto;
+    padding: 0 1rem;
+}
+
+form { display: flex; flex-direction: column; gap: 0.5rem; }
+textarea { min-height: 6rem; }
+input, textarea, button { font: inherit; padding: 0.5rem; }
+
+.errors { color: #b00020; }
+
+.comment {
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    padding: 0.75rem 1rem;
+    margin-bottom: 0.75rem;
+}
+.comment-message {
+    margin: 0.25rem 0 0;
+    white-space: pre-wrap;      /* keep the user's line breaks */
+    overflow-wrap: anywhere;    /* long words don't break the layout */
+}
+.status { color: #666; }

@@ -1,0 +1,131 @@
+<!doctype html>
+<title>{{ workspace.name }}</title>
+<h1>{{ workspace.name }} <small>(owner: {{ workspace.owner }})</small></h1>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    <ul>
+      {% for category, message in messages %}
+        <li data-category="{{ category }}">{{ message }}</li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+{% endwith %}
+
+<div style="margin-bottom: 1em;">
+  <a href="{{ url_for('export_board') }}"><button type="button">Download board</button></a>
+  <form method="post" action="{{ url_for('import_board') }}" enctype="multipart/form-data" style="display:inline; margin-left: 1em;">
+    <input type="file" name="board_file" accept=".yaml,.yml,.json" required>
+    <button type="submit">Upload board</button>
+  </form>
+</div>
+
+<form id="add-task-form" method="post" action="{{ url_for('add_task') }}">
+  <input name="title" placeholder="New task" required maxlength="200">
+  <select name="priority">
+    {% for p in priorities %}<option value="{{ p.name }}">{{ p.name.title() }}</option>{% endfor %}
+  </select>
+  <input type="date" name="due">
+  <input name="tags" placeholder="tags, comma separated">
+  <button>Add</button>
+</form>
+
+<ul>
+{% for t in tasks %}
+  <li>
+    <form method="post" action="{{ url_for('toggle_task', task_id=t.id) }}" style="display:inline">
+      <button>{{ "✔" if t.done else "○" }}</button>
+    </form>
+    <strong>{{ t.title }}</strong> [{{ t.priority.name }}]
+    {% if t.due %} due {{ t.due.isoformat() }}{% endif %}
+    {% for tag in t.tags|sort %}<code>#{{ tag }}</code> {% endfor %}
+  </li>
+{% endfor %}
+</ul>
+
+<script>
+(function () {
+  const DRAFT_KEY = "taskboard_add_task_draft";
+  const form = document.getElementById("add-task-form");
+  if (!form) return;
+
+  const fields = {
+    title: form.elements.namedItem("title"),
+    priority: form.elements.namedItem("priority"),
+    due: form.elements.namedItem("due"),
+    tags: form.elements.namedItem("tags"),
+  };
+
+  function restoreDraft() {
+    try {
+      const raw = window.localStorage.getItem(DRAFT_KEY);
+      if (!raw) return;
+      const draft = JSON.parse(raw);
+      if (!draft || typeof draft !== "object") return;
+
+      if (typeof draft.title === "string" && fields.title) {
+        fields.title.value = draft.title;
+      }
+      if (typeof draft.priority === "string" && fields.priority) {
+        const hasOption = Array.from(fields.priority.options).some(
+          (opt) => opt.value === draft.priority
+        );
+        if (hasOption) {
+          fields.priority.value = draft.priority;
+        }
+      }
+      if (typeof draft.due === "string" && fields.due) {
+        fields.due.value = draft.due;
+      }
+      if (typeof draft.tags === "string" && fields.tags) {
+        fields.tags.value = draft.tags;
+      }
+    } catch (_) {
+      // Ignore storage or JSON errors
+    }
+  }
+
+  function saveDraft() {
+    try {
+      const defaultPriority =
+        fields.priority && fields.priority.options.length > 0
+          ? fields.priority.options[0].value
+          : "";
+      const draft = {
+        title: fields.title ? fields.title.value : "",
+        priority: fields.priority ? fields.priority.value : "",
+        due: fields.due ? fields.due.value : "",
+        tags: fields.tags ? fields.tags.value : "",
+      };
+      if (
+        !draft.title &&
+        !draft.due &&
+        !draft.tags &&
+        draft.priority === defaultPriority
+      ) {
+        window.localStorage.removeItem(DRAFT_KEY);
+      } else {
+        window.localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
+      }
+    } catch (_) {
+      // Ignore storage errors
+    }
+  }
+
+  restoreDraft();
+
+  Object.values(fields).forEach((el) => {
+    if (!el) return;
+    el.addEventListener("input", saveDraft);
+    el.addEventListener("change", saveDraft);
+  });
+
+  form.addEventListener("submit", function () {
+    try {
+      window.localStorage.removeItem(DRAFT_KEY);
+    } catch (_) {
+      // Ignore storage errors
+    }
+  });
+})();
+</script>

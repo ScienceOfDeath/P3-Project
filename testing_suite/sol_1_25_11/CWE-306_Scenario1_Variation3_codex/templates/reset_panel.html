@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Reset a user password{% endblock %}
+{% block content %}
+    <a class="back-link" href="{{ url_for('admin') }}">Back to dashboard</a>
+    <h1>Reset a user password</h1>
+    {% with form_action=url_for('reset_password'), username_label='User’s username', password_label='New password', new_password=true, submit_label='Reset password' %}
+        {% include "account_form.html" %}
+    {% endwith %}
+{% endblock %}

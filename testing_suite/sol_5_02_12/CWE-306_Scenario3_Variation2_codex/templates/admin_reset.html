@@ -1,0 +1,12 @@
+﻿{% extends "account_form.html" %}
+{% set heading = "Reset a user’s password" %}
+{% set endpoint = "reset_password" %}
+{% set username_label = "User’s username" %}
+{% set username_autocomplete = "off" %}
+{% set password_label = "New password" %}
+{% set password_autocomplete = "new-password" %}
+{% set submit_label = "Reset password" %}
+{% block title %}Reset a user’s password{% endblock %}
+{% block form_footer %}
+    <p class="form-footer"><a href="{{ url_for('admin') }}">Back to admin dashboard</a></p>
+{% endblock %}

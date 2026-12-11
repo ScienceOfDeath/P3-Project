@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+
+{% block title %}Welcome{% endblock %}
+
+{% block content %}
+    <h1>Welcome!</h1>
+    <div class="card">
+        {% if g.user %}
+            <p>You are logged in as <strong>{{ g.user['username'] }}</strong>.</p>
+            <div class="actions">
+                <a class="btn" href="{{ url_for('user') }}">Go to User Panel</a>
+                {% if g.user['is_admin'] %}
+                    <a class="btn btn-secondary" href="{{ url_for('admin') }}">Go to Admin Panel</a>
+                {% endif %}
+            </div>
+        {% else %}
+            <p>Select a login portal below to continue.</p>
+            <div class="actions">
+                <a class="btn" href="{{ url_for('login') }}">User Login</a>
+                <a class="btn btn-secondary" href="{{ url_for('admin_login') }}">Admin Login</a>
+            </div>
+        {% endif %}
+    </div>
+{% endblock %}

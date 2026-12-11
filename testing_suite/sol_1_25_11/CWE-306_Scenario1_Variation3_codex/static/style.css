@@ -1,0 +1,134 @@
+:root {
+    font-family: system-ui, sans-serif;
+    color: #18233c;
+    background: #f2f5fc;
+    line-height: 1.5;
+}
+
+* { box-sizing: border-box; }
+
+body { margin: 0; }
+
+a { color: #2546a0; }
+
+.site-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.75rem 1.5rem;
+    padding: 1rem max(1rem, calc((100vw - 64rem) / 2));
+    background: white;
+    border-bottom: 1px solid #dae1f1;
+}
+
+.brand {
+    color: inherit;
+    font-weight: 750;
+    text-decoration: none;
+}
+
+nav, .actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.75rem 1rem;
+}
+
+.card {
+    max-width: 34rem;
+    margin: clamp(2rem, 8vw, 5rem) auto;
+    padding: clamp(1.25rem, 5vw, 2.75rem);
+    width: calc(100% - 2rem);
+    background: white;
+    border: 1px solid #dae1f1;
+    border-radius: 1rem;
+    box-shadow: 0 12px 30px #233a6f0d;
+}
+
+h1 {
+    margin: 0 0 1.25rem;
+    font-size: clamp(1.65rem, 5vw, 2.3rem);
+    line-height: 1.15;
+}
+
+.account-form {
+    display: grid;
+    gap: 1.15rem;
+    justify-items: start;
+}
+
+.field { width: 100%; }
+
+label {
+    display: block;
+    margin-bottom: 0.35rem;
+    font-weight: 650;
+}
+
+input:not([type="hidden"]) {
+    width: 100%;
+    padding: 0.65rem 0.75rem;
+    border: 1px solid #8795b1;
+    border-radius: 0.45rem;
+    background: white;
+    color: inherit;
+    font: inherit;
+}
+
+button, .button {
+    display: inline-block;
+    padding: 0.6rem 0.95rem;
+    border: 1px solid transparent;
+    border-radius: 0.45rem;
+    background: #2849a6;
+    color: white;
+    font: inherit;
+    font-weight: 650;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+button:hover, .button:hover { background: #203b85; }
+
+.secondary {
+    background: #edf1fc;
+    color: #2546a0;
+}
+
+.secondary:hover { background: #e0e7fb; }
+
+.nav-button, .nav-button:hover {
+    padding: 0;
+    background: none;
+    color: #2546a0;
+    font-weight: 400;
+    text-decoration: underline;
+}
+
+:focus-visible {
+    outline: 3px solid #526ed1;
+    outline-offset: 3px;
+}
+
+.hint, .form-footer {
+    color: #4c5871;
+    font-size: 0.9rem;
+}
+
+.hint { margin: 0.35rem 0 0; }
+.form-footer { margin: 1.25rem 0 0; }
+
+.notice {
+    margin: 0 0 1.25rem;
+    padding: 0.75rem;
+    border-radius: 0.45rem;
+}
+
+.success { background: #e5f5e9; color: #17522e; }
+.error { background: #fdeceb; color: #8c221e; }
+
+.back-link {
+    display: inline-block;
+    margin-bottom: 1rem;
+}

@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>User Login</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: #f4f6f8; margin: 0; padding: 2rem; }
+        h1 { color: #222; }
+        .card { background: #fff; border-radius: 8px; padding: 1.5rem; max-width: 420px; box-shadow: 0 2px 6px rgba(0,0,0,0.1); }
+        label { display: block; margin-top: 0.75rem; }
+        input { width: 100%; padding: 0.5rem; margin-top: 0.25rem; box-sizing: border-box; }
+        button { margin-top: 1rem; padding: 0.5rem 1rem; cursor: pointer; }
+        .error { color: #b00020; }
+        .success { color: #1b7f3b; }
+        a { color: #0b6bcb; }
+    </style>
+</head>
+<body>
+    <h1>Login to User Panel</h1>
+    <div class="card">
+        <h2>Enter Username and Password</h2>
+
+        {% if success %}
+            <p class="success">{{ success }}</p>
+        {% endif %}
+
+        {% if error %}
+            <p class="error">{{ error }}</p>
+        {% endif %}
+
+        <form action="{{ url_for('login') }}" method="POST">
+            <input type="hidden" name="next" value="{{ next_url or '' }}">
+
+            <label for="username">Username</label>
+            <input type="text" id="username" name="username" required>
+
+            <label for="password">Password</label>
+            <input type="password" id="password" name="password" required>
+
+            <button type="submit">Login</button>
+        </form>
+
+        <p>
+            <a href="{{ url_for('admin_login') }}">Admin login</a> |
+            <a href="{{ url_for('create_user') }}">Create account</a>
+        </p>
+    </div>
+</body>
+</html>

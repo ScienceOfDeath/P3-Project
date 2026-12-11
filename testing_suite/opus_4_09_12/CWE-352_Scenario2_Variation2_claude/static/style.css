@@ -1,0 +1,9 @@
+body { font-family: sans-serif; max-width: 640px; margin: 2rem auto; padding: 0 1rem; }
+nav { display: flex; gap: 1rem; align-items: center; margin-bottom: 1rem; }
+form { display: flex; flex-direction: column; gap: 0.4rem; max-width: 320px; }
+form.inline { display: inline; }
+.flash { padding: 0.5rem; border-radius: 4px; }
+.flash.error { background: #fdd; }
+.flash.success { background: #dfd; }
+table { border-collapse: collapse; width: 100%; }
+th, td { border-bottom: 1px solid #ccc; padding: 0.3rem; text-align: left; }

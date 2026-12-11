@@ -1,0 +1,62 @@
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    margin: 2rem;
+    background-color: #f7f7f7;
+    color: #222;
+}
+
+a {
+    color: #0056b3;
+}
+
+.profile {
+    font-size: 1.1rem;
+}
+
+.transfer-funds {
+    background: #fff;
+    padding: 1.25rem;
+    border-radius: 8px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+    max-width: 420px;
+}
+
+.transfer-funds h2 {
+    margin-top: 0;
+}
+
+form {
+    display: grid;
+    gap: 0.5rem;
+}
+
+label {
+    font-weight: bold;
+}
+
+input,
+select,
+button {
+    padding: 0.5rem;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+}
+
+button {
+    background-color: #0056b3;
+    color: #fff;
+    border: none;
+    cursor: pointer;
+}
+
+button:hover {
+    background-color: #004494;
+}
+
+.success {
+    color: #1b7f3b;
+}
+
+.error {
+    color: #b00020;
+}

@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Admin login' if admin_login else 'User login' }}{% endblock %}
+{% block content %}
+<h1>{{ 'Admin login' if admin_login else 'User login' }}</h1>
+<form class="account-form" method="post" action="{{ url_for('admin_login' if admin_login else 'login') }}">
+    {% include "_account_fields.html" %}
+    <button type="submit">Sign in</button>
+</form>
+{% if not admin_login %}
+<p class="panel-footer">Need an account? <a href="{{ url_for('create_user') }}">Create one</a></p>
+{% endif %}
+{% endblock %}

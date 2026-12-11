@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}{{ error.name }}{% endblock %}
+{% block content %}
+    <div class="form-page">
+        <section class="panel form-panel" aria-labelledby="error-title">
+            <h1 id="error-title">{{ error.name }}</h1>
+            <p>{{ error.description }}</p>
+            <a class="button button-primary" href="{{ url_for('index') }}">Back to inventory</a>
+        </section>
+    </div>
+{% endblock %}

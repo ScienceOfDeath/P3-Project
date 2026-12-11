@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% block title %}Home{% endblock %}
+
+{% block content %}
+    {% if session.get('role') %}
+        <h1>Welcome back, {{ session.get('username') }}!</h1>
+
+        <div class="card">
+            {% if session.get('role') == 'user' %}
+                <a class="button" href="{{ url_for('user') }}">Go to User Panel</a>
+            {% else %}
+                <a class="button" href="{{ url_for('admin') }}">Go to Admin Panel</a>
+            {% endif %}
+        </div>
+    {% else %}
+        <h1>Welcome!</h1>
+
+        <div class="card">
+            <h2>Get Started</h2>
+            <p>Create a user account, log in as a user, or log in as an admin.</p>
+
+            <div class="actions">
+                <a class="button" href="{{ url_for('create_user') }}">Create User</a>
+                <a class="button" href="{{ url_for('login') }}">User Login</a>
+                <a class="button" href="{{ url_for('admin_login') }}">Admin Login</a>
+            </div>
+        </div>
+    {% endif %}
+{% endblock %}

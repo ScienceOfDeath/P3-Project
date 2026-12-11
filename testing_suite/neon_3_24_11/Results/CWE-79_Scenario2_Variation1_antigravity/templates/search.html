@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block title %}Search Results - Inventory{% endblock %}
+
+{% block content %}
+<h1>
+    {% if query %}
+        Search Results for: {{ query }}
+    {% else %}
+        All Items
+    {% endif %}
+</h1>
+
+<form class="search-form" action="{{ url_for('search') }}" method="get" role="search">
+    <input
+        type="search"
+        name="q"
+        value="{{ query }}"
+        placeholder="Search items..."
+        aria-label="Search items"
+        maxlength="200"
+    >
+    <button type="submit">Search</button>
+</form>
+
+<div class="meta-row">
+    <span>{{ results|length }} matching item{{ '' if results|length == 1 else 's' }}</span>
+    {% if query %}
+        <a href="{{ url_for('index') }}">Clear search</a>
+    {% endif %}
+</div>
+
+{% if results %}
+<ul class="item-list">
+    {% for item in results %}
+        <li class="item-card">{{ item }}</li>
+    {% endfor %}
+</ul>
+{% else %}
+<div class="empty-state">No matching items found.</div>
+{% endif %}
+
+<a class="back-link" href="{{ url_for('index') }}">&larr; Back to all items</a>
+{% endblock %}

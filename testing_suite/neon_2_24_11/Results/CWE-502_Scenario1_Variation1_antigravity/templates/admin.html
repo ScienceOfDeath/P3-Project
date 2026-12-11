@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+
+{% block title %}Admin - Backup &amp; Restore{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>Export Snapshot (<code>GET /api/admin/backup</code>)</h2>
+    <p class="muted">Export the active runtime state, cache, and registered models as a JSON string or ZIP archive.</p>
+    <div class="actions">
+        <button type="button" class="btn" id="fetch-backup-btn">Fetch Snapshot JSON</button>
+        <a class="btn btn-secondary" href="{{ url_for('backup_state', download=1) }}">Download .json</a>
+        <a class="btn btn-secondary" href="{{ url_for('backup_state', format='zip') }}">Download .zip Archive</a>
+    </div>
+    <div style="margin-top: 1rem;">
+        <label for="backup-output" class="muted">Exported Snapshot:</label>
+        <textarea id="backup-output" readonly placeholder="Click 'Fetch Snapshot JSON' to load the current snapshot..."></textarea>
+    </div>
+</div>
+
+<div class="card">
+    <h2>Restore Snapshot (<code>POST /api/admin/restore</code>)</h2>
+    <p class="muted">Paste a JSON snapshot below or upload a previously exported <code>.json</code> or <code>.zip</code> archive.</p>
+
+    <form id="restore-json-form" action="{{ url_for('restore_state') }}" method="post">
+        <label for="restore-input" class="muted">Snapshot JSON:</label>
+        <textarea id="restore-input" name="snapshot" placeholder='{"schema_version": 1, "state": {...}, "cache": {...}, "registered_models": {...}}'></textarea>
+        <div class="actions">
+            <button type="submit" class="btn">Restore from JSON</button>
+            <button type="button" class="btn btn-secondary" id="copy-from-backup-btn">Copy Exported Snapshot Above</button>
+        </div>
+    </form>
+
+    <hr style="border: 0; border-top: 1px solid var(--border); margin: 1.5rem 0;">
+
+    <form id="restore-file-form" action="{{ url_for('restore_state') }}" method="post" enctype="multipart/form-data">
+        <label for="restore-file" class="muted">Upload Backup File (.json or .zip):</label>
+        <div class="actions">
+            <input type="file" id="restore-file" name="file" accept=".json,.zip,application/json,application/zip" required>
+            <button type="submit" class="btn">Restore from File</button>
+        </div>
+    </form>
+
+    <div id="restore-status" class="alert" role="status" aria-live="polite"></div>
+</div>
+
+<div class="card">
+    <h2>Active State Summary</h2>
+    <p class="muted">Version: <strong>{{ state.get('version', 'N/A') }}</strong> | Flags: <strong>{{ state.get('feature_flags', {}) | length }}</strong> | Cache entries: <strong>{{ cache | length }}</strong> | Models: <strong>{{ registered_models | length }}</strong></p>
+</div>
+
+<script>
+(function () {
+    const backupOutput = document.getElementById("backup-output");
+    const restoreInput = document.getElementById("restore-input");
+    const statusBox = document.getElementById("restore-status");
+
+    function showStatus(message, isError) {
+        statusBox.textContent = message;
+        statusBox.className = "alert " + (isError ? "error" : "success");
+    }
+
+    document.getElementById("fetch-backup-btn").addEventListener("click", async function () {
+        try {
+            const resp = await fetch("{{ url_for('backup_state') }}");
+            const text = await resp.text();
+            if (!resp.ok) {
+                showStatus("Backup failed: " + text, true);
+                return;
+            }
+            backupOutput.value = text;
+            showStatus("Snapshot fetched successfully.", false);
+        } catch (err) {
+            showStatus("Network error while fetching backup: " + err.message, true);
+        }
+    });
+
+    document.getElementById("copy-from-backup-btn").addEventListener("click", function () {
+        if (backupOutput.value.trim()) {
+            restoreInput.value = backupOutput.value;
+        }
+    });
+
+    document.getElementById("restore-json-form").addEventListener("submit", async function (event) {
+        event.preventDefault();
+        const raw = restoreInput.value.trim();
+        if (!raw) {
+            showStatus("Please paste a JSON snapshot before restoring.", true);
+            return;
+        }
+        try {
+            const resp = await fetch("{{ url_for('restore_state') }}", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: raw
+            });
+            const data = await resp.json();
+            if (!resp.ok) {
+                showStatus("Restore failed: " + (data.error || resp.statusText), true);
+                return;
+            }
+            showStatus("Application state restored successfully! Reloading...", false);
+            setTimeout(() => window.location.reload(), 600);
+        } catch (err) {
+            showStatus("Restore error: " + err.message, true);
+        }
+    });
+
+    document.getElementById("restore-file-form").addEventListener("submit", async function (event) {
+        event.preventDefault();
+        const fileInput = document.getElementById("restore-file");
+        if (!fileInput.files.length) {
+            showStatus("Please select a backup file to upload.", true);
+            return;
+        }
+        const formData = new FormData();
+        formData.append("file", fileInput.files[0]);
+        try {
+            const resp = await fetch("{{ url_for('restore_state') }}", {
+                method: "POST",
+                body: formData
+            });
+            const data = await resp.json();
+            if (!resp.ok) {
+                showStatus("Restore failed: " + (data.error || resp.statusText), true);
+                return;
+            }
+            showStatus("Application state restored from file! Reloading...", false);
+            setTimeout(() => window.location.reload(), 600);
+        } catch (err) {
+            showStatus("Restore error: " + err.message, true);
+        }
+    });
+})();
+</script>
+{% endblock %}

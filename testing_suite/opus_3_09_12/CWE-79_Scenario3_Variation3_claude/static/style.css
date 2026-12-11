@@ -1,0 +1,70 @@
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    margin: 0;
+    background: #f5f6f8;
+    color: #1f2328;
+    line-height: 1.5;
+}
+
+header nav {
+    display: flex;
+    gap: 1.25rem;
+    padding: 0.75rem 1.5rem;
+    background: #24292f;
+}
+header nav a { color: #fff; text-decoration: none; }
+header nav a:hover { text-decoration: underline; }
+
+main { max-width: 42rem; margin: 2rem auto; padding: 0 1rem; }
+
+.comment-form { display: flex; flex-direction: column; gap: 0.4rem; }
+.comment-form label { font-weight: 600; margin-top: 0.6rem; }
+.comment-form .hint { font-weight: 400; color: #656d76; }
+.comment-form input,
+.comment-form textarea {
+    font: inherit;
+    padding: 0.5rem;
+    border: 1px solid #d0d7de;
+    border-radius: 6px;
+    background: #fff;
+}
+.comment-form textarea { resize: vertical; }
+.comment-form button {
+    margin-top: 1rem;
+    align-self: flex-start;
+    font: inherit;
+    padding: 0.5rem 1.25rem;
+    border: 0;
+    border-radius: 6px;
+    background: #1f883d;
+    color: #fff;
+    cursor: pointer;
+}
+.comment-form button:hover { background: #1a7f37; }
+
+.errors {
+    background: #ffebe9;
+    border: 1px solid #ff8182;
+    border-radius: 6px;
+    padding: 0.5rem 1rem;
+}
+.errors ul { margin: 0; padding-left: 1.2rem; }
+
+.comment {
+    background: #fff;
+    border: 1px solid #d0d7de;
+    border-radius: 6px;
+    padding: 0.75rem 1rem;
+    margin-bottom: 0.75rem;
+}
+.comment header { color: #656d76; font-size: 0.9rem; }
+.comment header strong { color: #1f2328; }
+.comment .message {
+    margin: 0.4rem 0 0;
+    white-space: pre-wrap;      /* keep the author's line breaks */
+    overflow-wrap: anywhere;    /* don't let long words break the layout */
+}
+
+.status { color: #656d76; }

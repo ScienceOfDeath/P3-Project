@@ -1,0 +1,162 @@
+:root {
+  color-scheme: light;
+  font-family: system-ui, sans-serif;
+  line-height: 1.55;
+  color: #202b2a;
+  background: #f3f5f2;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+.container {
+  width: min(calc(100% - 2rem), 42rem);
+  margin-inline: auto;
+}
+
+.site-header {
+  background: #fff;
+  border-bottom: 1px solid #d6dfda;
+}
+
+.site-header nav,
+.nav-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem 1.25rem;
+}
+
+.site-header nav {
+  justify-content: space-between;
+  align-items: center;
+  padding-block: 1rem;
+}
+
+.site-name,
+.nav-links [aria-current="page"] {
+  font-weight: 700;
+}
+
+a {
+  color: #205c52;
+  text-underline-offset: 0.2em;
+}
+
+main {
+  padding-block: clamp(2rem, 7vw, 4rem);
+}
+
+h1 {
+  margin: 0 0 1.35rem;
+  font-size: clamp(2rem, 6vw, 3rem);
+  line-height: 1.15;
+  letter-spacing: -0.04em;
+}
+
+.panel {
+  margin: 0;
+  padding: clamp(1rem, 4vw, 1.75rem);
+  border: 1px solid #d6dfda;
+  border-radius: 0.75rem;
+  background: #fff;
+}
+
+.field {
+  margin-bottom: 1.25rem;
+}
+
+label {
+  display: block;
+  margin-bottom: 0.35rem;
+  font-weight: 650;
+}
+
+input,
+textarea,
+button {
+  font: inherit;
+}
+
+input,
+textarea {
+  display: block;
+  width: 100%;
+  padding: 0.65rem 0.75rem;
+  color: inherit;
+  background: #fff;
+  border: 1px solid #7b8f87;
+  border-radius: 0.35rem;
+}
+
+textarea {
+  resize: vertical;
+}
+
+button {
+  padding: 0.65rem 1rem;
+  color: #fff;
+  background: #205c52;
+  border: 0;
+  border-radius: 0.35rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #15423a;
+}
+
+:focus-visible {
+  outline: 2px solid #205c52;
+  outline-offset: 3px;
+}
+
+.hint,
+.error {
+  margin: 0.4rem 0 0;
+  font-size: 0.9rem;
+}
+
+.hint {
+  color: #50615d;
+}
+
+.error {
+  color: #a12726;
+}
+
+[role="alert"] {
+  margin: 0 0 1rem;
+}
+
+[aria-invalid="true"] {
+  border-color: #a12726;
+}
+
+.comments {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.author,
+.message {
+  overflow-wrap: anywhere;
+}
+
+.author {
+  margin: 0 0 0.4rem;
+  font-size: 1rem;
+}
+
+.message {
+  margin: 0;
+  white-space: pre-wrap;
+}

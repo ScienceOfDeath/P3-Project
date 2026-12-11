@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Message Board - Comments</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <main class="container">
+        <header class="page-header">
+            <h1>Message Board</h1>
+            <nav>
+                <a class="nav-link" href="{{ url_for('index') }}">New Comment Page</a>
+            </nav>
+        </header>
+
+        <section class="composer" aria-labelledby="composer-heading">
+            <h2 id="composer-heading">Post a Comment</h2>
+            <p id="form-status" class="form-status" role="alert"></p>
+            <form id="board-comment-form" class="comment-form" method="POST" action="{{ url_for('post_comment') }}">
+                <div class="field">
+                    <label for="board-name">Name</label>
+                    <input
+                        id="board-name"
+                        name="name"
+                        type="text"
+                        placeholder="Your name"
+                        maxlength="100"
+                        required
+                    >
+                </div>
+                <div class="field">
+                    <label for="board-message">Message</label>
+                    <textarea
+                        id="board-message"
+                        name="message"
+                        rows="3"
+                        placeholder="Write your comment..."
+                        maxlength="2000"
+                        required
+                    ></textarea>
+                </div>
+                <button type="submit">Post Comment</button>
+            </form>
+        </section>
+
+        <section aria-labelledby="comments-heading">
+            <h2 id="comments-heading">Comments</h2>
+            <div id="comments" class="comments-list"></div>
+        </section>
+    </main>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

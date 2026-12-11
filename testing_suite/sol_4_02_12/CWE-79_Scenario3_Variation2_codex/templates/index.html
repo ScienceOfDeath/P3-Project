@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% set current_page = "index" %}
+{% set errors = errors | default({}) %}
+{% block title %}Write a comment{% endblock %}
+{% block content %}
+<header class="page-heading">
+    <h1>Leave a comment</h1>
+    <p>Write a message to share on the board.</p>
+</header>
+
+<form class="card compose" method="post" action="{{ url_for('post_comment') }}">
+    {% if errors %}
+    <p class="form-notice" role="alert">Check the highlighted fields and try again.</p>
+    {% endif %}
+
+    <div class="field">
+        <label for="name">Name</label>
+        <input id="name" name="name" autocomplete="name" placeholder="Your name"
+               value="{{ name | default('') }}" required maxlength="{{ config.NAME_LIMIT }}"
+               {% if errors.name %}aria-invalid="true" aria-describedby="name-error"{% endif %}>
+        {% if errors.name %}<p class="field-error" id="name-error">{{ errors.name }}</p>{% endif %}
+    </div>
+
+    <div class="field">
+        <label for="message">Message</label>
+        <textarea id="message" name="message" rows="6" placeholder="What would you like to share?"
+                  required maxlength="{{ config.MESSAGE_LIMIT }}"
+                  aria-describedby="message-hint{% if errors.message %} message-error{% endif %}"
+                  {% if errors.message %}aria-invalid="true"{% endif %}>{{ message | default('') }}</textarea>
+        {% if errors.message %}<p class="field-error" id="message-error">{{ errors.message }}</p>{% endif %}
+        <p class="field-hint" id="message-hint">Up to {{ "{:,}".format(config.MESSAGE_LIMIT) }} characters</p>
+    </div>
+
+    <div class="form-actions">
+        <button class="button" type="submit">Post comment</button>
+    </div>
+</form>
+{% endblock %}

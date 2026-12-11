@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Panel</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <h1>Welcome {{ username }} to your Panel</h1>
+    <div class="card">
+        <p>You are logged in as <strong>{{ username }}</strong>.</p>
+        <div class="nav-links">
+            <form action="{{ url_for('logout') }}" method="POST">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn-danger">Log Out</button>
+            </form>
+        </div>
+        <div class="footer-links">
+            <a href="{{ url_for('index') }}">Home</a>
+        </div>
+    </div>
+
+</body>
+</html>

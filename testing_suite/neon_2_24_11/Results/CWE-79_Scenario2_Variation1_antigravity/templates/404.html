@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+
+{% block title %}Page Not Found - Inventory Catalog{% endblock %}
+
+{% block content %}
+<div class="empty-state">
+    <h1>404 &mdash; Page Not Found</h1>
+    <p>The page or item you requested could not be found.</p>
+    <a class="btn btn-primary" href="{{ url_for('index') }}">Back to All Items</a>
+</div>
+{% endblock %}

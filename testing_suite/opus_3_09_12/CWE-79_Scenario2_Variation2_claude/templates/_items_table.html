@@ -1,0 +1,24 @@
+{% if items %}
+<table>
+    <thead>
+        <tr><th>Name</th><th>Description</th><th class="num">Qty</th><th></th></tr>
+    </thead>
+    <tbody>
+    {% for item in items %}
+        <tr>
+            <td>{{ item.name }}</td>
+            <td>{{ item.description }}</td>
+            <td class="num">{{ item.quantity }}</td>
+            <td>
+                <form action="{{ url_for('remove_item', item_id=item.id) }}" method="post"
+                      onsubmit="return confirm('Delete this item?');">
+                    <button type="submit" class="link danger">Delete</button>
+                </form>
+            </td>
+        </tr>
+    {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<p class="empty">{{ empty_message }}</p>
+{% endif %}

@@ -1,0 +1,149 @@
+:root {
+    color-scheme: light;
+    font-family: system-ui, sans-serif;
+    color: #172a27;
+    background: #f3f6f3;
+    line-height: 1.55;
+    --accent: #165a4b;
+    --line: #d3ddd6;
+}
+
+* { box-sizing: border-box; }
+
+body { margin: 0; }
+
+a { color: var(--accent); }
+
+a:focus-visible, button:focus-visible, input:focus-visible {
+    outline: 3px solid #287c68;
+    outline-offset: 3px;
+}
+
+.site-header {
+    background: #fff;
+    border-bottom: 1px solid var(--line);
+}
+
+.shell {
+    width: min(100% - 2rem, 38rem);
+    margin-inline: auto;
+}
+
+.nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 4rem;
+}
+
+.brand {
+    color: #172a27;
+    font-weight: 750;
+    text-decoration: none;
+}
+
+main { padding-block: clamp(2rem, 8vw, 5rem); }
+
+.card {
+    padding: clamp(1.25rem, 5vw, 2.5rem);
+    border: 1px solid var(--line);
+    border-radius: 1rem;
+    background: #fff;
+    overflow-wrap: anywhere;
+}
+
+h1 {
+    margin: 0 0 0.75rem;
+    font-size: clamp(1.8rem, 6vw, 2.5rem);
+    line-height: 1.15;
+    letter-spacing: -0.035em;
+}
+
+p { margin: 0.75rem 0 0; }
+
+.credentials {
+    display: grid;
+    gap: 0.5rem;
+    margin-top: 1.5rem;
+}
+
+label { font-weight: 650; }
+
+input {
+    width: 100%;
+    padding: 0.7rem 0.8rem;
+    border: 1px solid #869a90;
+    border-radius: 0.5rem;
+    color: inherit;
+    background: #fff;
+    font: inherit;
+}
+
+input + label { margin-top: 0.5rem; }
+
+.hint {
+    margin: 0;
+    color: #466057;
+    font-size: 0.9rem;
+}
+
+button { font: inherit; }
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+}
+
+.primary, .secondary, .nav-button {
+    display: inline-block;
+    padding: 0.6rem 1rem;
+    border: 1px solid transparent;
+    border-radius: 0.5rem;
+    font-weight: 650;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.primary {
+    color: #fff;
+    background: var(--accent);
+}
+
+.primary:hover { background: #104537; }
+
+.credentials .primary {
+    justify-self: start;
+    margin-top: 0.75rem;
+}
+
+.secondary, .nav-button {
+    color: var(--accent);
+    background: #fff;
+    border-color: var(--line);
+}
+
+.secondary:hover, .nav-button:hover { background: #ecf4ef; }
+
+.related {
+    margin-top: 1.5rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--line);
+}
+
+.notice {
+    margin: 0 0 1rem;
+    padding: 0.75rem 1rem;
+    border: 1px solid #bad7c5;
+    border-radius: 0.5rem;
+    color: #174e33;
+    background: #eaf5ee;
+}
+
+.notice-error {
+    border-color: #e9b9ba;
+    color: #761e27;
+    background: #fff1f1;
+}

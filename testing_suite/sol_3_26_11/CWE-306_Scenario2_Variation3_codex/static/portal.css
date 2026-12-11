@@ -1,0 +1,71 @@
+:root {
+    font-family: system-ui, sans-serif;
+    color: #182738;
+    background: #f1f5f9;
+    line-height: 1.5;
+}
+
+body { margin: 0; }
+
+header {
+    background: #fff;
+    border-bottom: 1px solid #cbd5e1;
+}
+
+nav {
+    max-width: 56rem;
+    margin: auto;
+    padding: 1rem;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: .5rem 1.25rem;
+}
+
+a, .text-button { color: #1749a0; }
+.brand { margin-right: auto; font-weight: 700; text-decoration: none; }
+
+main {
+    box-sizing: border-box;
+    max-width: 34rem;
+    margin: clamp(1.5rem, 8vw, 5rem) auto;
+    padding: clamp(1.25rem, 5vw, 2.5rem);
+    width: calc(100% - 2rem);
+    background: #fff;
+    border: 1px solid #cbd5e1;
+    border-radius: .75rem;
+}
+
+h1 { margin: 0 0 1.25rem; font-size: clamp(1.6rem, 5vw, 2.2rem); line-height: 1.15; }
+.account-form { display: grid; gap: .5rem; }
+label { font-weight: 600; }
+.hint { color: #425466; font-size: .9rem; margin: 0; }
+
+input:not([type="hidden"]) {
+    min-width: 0;
+    padding: .65rem .75rem;
+    margin-bottom: .6rem;
+    border: 1px solid #64748b;
+    border-radius: .35rem;
+    font: inherit;
+}
+
+button, .button {
+    display: inline-block;
+    justify-self: start;
+    padding: .6rem 1rem;
+    border: 0;
+    border-radius: .35rem;
+    background: #1749a0;
+    color: #fff;
+    font: inherit;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.text-button { background: transparent; color: #1749a0; padding: 0; text-decoration: underline; }
+:focus-visible { outline: 3px solid #1749a0; outline-offset: 3px; }
+.notice, .error { padding: .65rem .85rem; border-radius: .35rem; }
+.notice { color: #15543a; background: #e6f5ed; }
+.error { color: #8a251b; background: #fff1ef; }

@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Search Results - Item Store</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            background: #f7f7f7;
+            color: #222;
+        }
+        header {
+            background: #2c3e50;
+            color: white;
+            padding: 1.25rem 2rem;
+        }
+        main {
+            max-width: 960px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+        .search-form {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+        }
+        .search-form input[type="search"] {
+            flex: 1;
+            padding: 0.65rem;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+        .search-form button {
+            padding: 0.65rem 1rem;
+            border: 0;
+            border-radius: 4px;
+            background: #2c3e50;
+            color: white;
+            cursor: pointer;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        th, td {
+            padding: 0.75rem;
+            border-bottom: 1px solid #ddd;
+            text-align: left;
+            vertical-align: top;
+        }
+        th {
+            background: #34495e;
+            color: white;
+        }
+        .empty {
+            background: white;
+            padding: 1rem;
+            border-radius: 4px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        .back {
+            display: inline-block;
+            margin-bottom: 1rem;
+            color: #2c3e50;
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Item Store</h1>
+    </header>
+
+    <main>
+        <a href="/" class="back">&larr; Back to all items</a>
+
+        <form action="/search" method="get" class="search-form">
+            <input type="search" name="q" value="{{ query }}" placeholder="Search by name, description, or category">
+            <button type="submit">Search</button>
+        </form>
+
+        <p>
+            Search results for “{{ query }}”: {{ items|length }} item(s) found.
+        </p>
+
+        {% if items %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Category</th>
+                        <th>Description</th>
+                        <th>Price</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in items %}
+                        <tr>
+                            <td>{{ item.name }}</td>
+                            <td>{{ item.category or "Uncategorized" }}</td>
+                            <td>{{ item.description or "No description" }}</td>
+                            <td>{{ "%.2f"|format(item.price or 0) }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <div class="empty">
+                No items matched your search.
+            </div>
+        {% endif %}
+    </main>
+</body>
+</html>

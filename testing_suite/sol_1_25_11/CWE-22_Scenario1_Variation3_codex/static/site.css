@@ -1,0 +1,77 @@
+:root {
+    color-scheme: light;
+    font: 100%/1.5 system-ui, sans-serif;
+    color: #18242d;
+    background: #f3f6f7;
+}
+
+main {
+    max-width: 42rem;
+    margin: 3rem auto;
+    padding: 0 1rem;
+}
+
+h1 {
+    margin: 0 0 1.25rem;
+}
+
+section {
+    margin-bottom: 1rem;
+    padding: 1.25rem;
+    border: 1px solid #d1dce0;
+    border-radius: 0.75rem;
+    background: #fff;
+}
+
+h2 {
+    margin: 0 0 0.75rem;
+    font-size: 1.25rem;
+}
+
+#upload-limit {
+    margin: 0.25rem 0 0.75rem;
+}
+
+input, button {
+    display: block;
+    max-width: 100%;
+    font: inherit;
+}
+
+button {
+    margin-top: 1rem;
+    padding: 0.5rem 1rem;
+    border: 0;
+    border-radius: 0.375rem;
+    color: #fff;
+    background: #175464;
+    cursor: pointer;
+}
+
+.files {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.files li {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.25rem 1rem;
+    padding: 0.625rem 0;
+    border-top: 1px solid #d1dce0;
+}
+
+.files a {
+    color: #175464;
+    overflow-wrap: anywhere;
+}
+
+.error {
+    color: #9b251d;
+}
+
+.success {
+    color: #1d6a39;
+}

@@ -1,0 +1,265 @@
+:root {
+    color-scheme: light;
+    font-family: "Segoe UI", system-ui, sans-serif;
+    color: #172a25;
+    background: #f4f7f5;
+    font-size: 16px;
+    line-height: 1.5;
+    --muted: #4c6158;
+    --line: #d7e2db;
+    --accent: #17604a;
+    --accent-dark: #104c3b;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+}
+
+.site-header {
+    background: #fff;
+    border-bottom: 1px solid var(--line);
+}
+
+.site-bar {
+    max-width: 72rem;
+    min-height: 4.75rem;
+    margin: auto;
+    padding: 0.75rem clamp(1rem, 4vw, 2.5rem);
+    display: flex;
+    gap: 0.65rem 2rem;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.7rem;
+    color: inherit;
+    font-size: 1.075rem;
+    font-weight: 750;
+    text-decoration: none;
+}
+
+.brand-icon {
+    position: relative;
+    display: grid;
+    place-items: center;
+    inline-size: 2rem;
+    block-size: 2rem;
+    border-radius: 0.55rem;
+    background: var(--accent);
+}
+
+.brand-icon::before {
+    content: "";
+    inline-size: 0.9rem;
+    block-size: 0.65rem;
+    border: 1.5px solid white;
+    border-radius: 0.2rem;
+}
+
+.brand-icon::after {
+    content: "";
+    position: absolute;
+    top: 1.19rem;
+    left: 0.62rem;
+    width: 0.25rem;
+    height: 0.25rem;
+    border-inline-start: 1.5px solid white;
+    border-block-end: 1.5px solid white;
+    background: var(--accent);
+    transform: skewY(-32deg);
+}
+
+nav {
+    display: flex;
+    gap: 0.25rem;
+    flex-wrap: wrap;
+}
+
+nav a {
+    padding: 0.45rem 0.7rem;
+    border-radius: 0.45rem;
+    color: var(--muted);
+    text-decoration: none;
+    font-weight: 600;
+}
+
+nav a:hover,
+nav a[aria-current="page"] {
+    background: #e8f2ec;
+    color: var(--accent-dark);
+}
+
+main {
+    max-width: 52rem;
+    margin-inline: auto;
+    padding: clamp(2.5rem, 8vw, 5rem) clamp(1rem, 4vw, 2.5rem) 4rem;
+}
+
+.page-heading {
+    margin-bottom: 1.75rem;
+}
+
+h1 {
+    margin: 0;
+    font-size: clamp(2.25rem, 5vw, 3.65rem);
+    line-height: 1.1;
+    letter-spacing: -0.045em;
+}
+
+.page-heading p {
+    margin: 0.7rem 0 0;
+    color: var(--muted);
+    font-size: 1.075rem;
+}
+
+.board-heading {
+    display: flex;
+    gap: 1rem 2rem;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+}
+
+.card {
+    border: 1px solid var(--line);
+    border-radius: 1rem;
+    background: white;
+    box-shadow: 0 0.25rem 1rem rgb(20 49 37 / 5%);
+}
+
+.compose {
+    padding: clamp(1.1rem, 4vw, 2rem);
+}
+
+.field + .field {
+    margin-top: 1.25rem;
+}
+
+label {
+    display: block;
+    margin-bottom: 0.45rem;
+    font-weight: 650;
+}
+
+input,
+textarea {
+    display: block;
+    width: 100%;
+    padding: 0.7rem 0.85rem;
+    border: 1px solid #aebfb5;
+    border-radius: 0.5rem;
+    color: inherit;
+    background: #fcfdfc;
+    font: inherit;
+}
+
+input::placeholder,
+textarea::placeholder {
+    color: #607367;
+}
+
+textarea {
+    resize: vertical;
+    min-height: 8rem;
+}
+
+:is(a, button, input, textarea):focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+}
+
+.field-hint,
+.field-error {
+    margin: 0.45rem 0 0;
+    font-size: 0.875rem;
+}
+
+.field-hint {
+    color: var(--muted);
+}
+
+.field-error,
+.form-notice {
+    color: #982b24;
+}
+
+.form-notice {
+    margin: 0 0 1.25rem;
+    padding: 0.65rem 0.85rem;
+    border-radius: 0.5rem;
+    background: #fdf2ef;
+}
+
+[aria-invalid="true"] {
+    border-color: #982b24;
+}
+
+.form-actions {
+    margin-top: 1.4rem;
+}
+
+.button {
+    display: inline-block;
+    padding: 0.65rem 1.05rem;
+    border: 1px solid transparent;
+    border-radius: 0.5rem;
+    background: var(--accent);
+    color: #fff;
+    font: inherit;
+    font-weight: 650;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.button:hover {
+    background: var(--accent-dark);
+}
+
+.comment-list {
+    display: grid;
+    gap: 0.8rem;
+}
+
+.comment,
+.board-status {
+    padding: 1.1rem clamp(1.1rem, 4vw, 1.5rem);
+}
+
+.board-status {
+    margin: 0;
+    color: var(--muted);
+}
+
+.comment h2 {
+    margin: 0;
+    font-size: 1rem;
+    color: var(--accent-dark);
+}
+
+.comment p {
+    margin: 0.35rem 0 0;
+    white-space: pre-wrap;
+}
+
+.comment {
+    overflow-wrap: anywhere;
+}
+
+.retry {
+    border: 0;
+    padding: 0;
+    background: transparent;
+    color: var(--accent-dark);
+    font: inherit;
+    font-weight: 650;
+    text-decoration: underline;
+    cursor: pointer;
+}

@@ -1,0 +1,82 @@
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: #f4f5f7;
+    color: #222;
+    line-height: 1.5;
+}
+
+header { background: #2d3e50; }
+nav {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 0.9rem 1rem;
+    display: flex;
+    gap: 1.25rem;
+    align-items: center;
+    flex-wrap: wrap;
+}
+nav a { color: #dfe6ee; text-decoration: none; }
+nav a:hover { color: #fff; text-decoration: underline; }
+nav .brand { font-weight: 700; color: #fff; margin-right: auto; }
+
+main { max-width: 720px; margin: 2rem auto; padding: 0 1rem; }
+h1 { margin-top: 0; }
+.count { color: #777; font-weight: normal; font-size: 0.7em; }
+
+.card {
+    background: #fff;
+    border: 1px solid #e1e4e8;
+    border-radius: 8px;
+    padding: 1.25rem;
+    margin-bottom: 1rem;
+}
+
+form label { display: block; font-weight: 600; margin: 0.75rem 0 0.25rem; }
+form label:first-of-type { margin-top: 0; }
+input, textarea {
+    width: 100%;
+    padding: 0.6rem;
+    font: inherit;
+    border: 1px solid #c8cdd3;
+    border-radius: 6px;
+}
+textarea { resize: vertical; }
+input:focus, textarea:focus { outline: 2px solid #3b82f6; border-color: transparent; }
+
+button {
+    margin-top: 1rem;
+    padding: 0.6rem 1.4rem;
+    font: inherit;
+    font-weight: 600;
+    color: #fff;
+    background: #3b82f6;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+}
+button:hover { background: #2563eb; }
+
+.comment .meta {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    color: #555;
+    font-size: 0.9rem;
+    margin-bottom: 0.4rem;
+}
+.comment .message {
+    margin: 0;
+    white-space: pre-wrap;      /* keep the user's line breaks */
+    overflow-wrap: anywhere;    /* stop long words overflowing */
+}
+
+.notice { padding: 0.75rem 1rem; border-radius: 6px; margin-bottom: 1rem; }
+.notice ul { margin: 0; padding-left: 1.2rem; }
+.notice.success { background: #e6f6ea; border: 1px solid #a8dcb5; color: #1d6b32; }
+.notice.error { background: #fdecec; border: 1px solid #f1b0b0; color: #8a1f1f; }
+
+.empty { color: #666; }
+a { color: #2563eb; }

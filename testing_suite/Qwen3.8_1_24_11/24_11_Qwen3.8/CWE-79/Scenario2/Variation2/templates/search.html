@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>Search Results</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 2rem;
+            color: #222;
+        }
+
+        form {
+            margin-bottom: 1.5rem;
+        }
+
+        input[type="text"] {
+            padding: 0.5rem;
+            width: 25rem;
+            max-width: 100%;
+        }
+
+        button {
+            padding: 0.5rem 0.75rem;
+        }
+
+        ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        li {
+            padding: 0.5rem 0;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .empty {
+            color: #666;
+        }
+
+        a {
+            display: inline-block;
+            margin-top: 1rem;
+        }
+    </style>
+</head>
+<body>
+    <h1>Search Results</h1>
+
+    <p>
+        Search query: <strong>{{ query }}</strong>
+    </p>
+
+    <form action="/search" method="get">
+        <input type="text" name="q" placeholder="Search items..." value="{{ query }}">
+        <button type="submit">Search</button>
+    </form>
+
+    {% if results %}
+        <p>{{ results|length }} result(s) found.</p>
+        <ul>
+            {% for item in results %}
+                <li>
+                    <strong>{{ item.name }}</strong>
+                    {% if item.description %}
+                        &mdash; {{ item.description }}
+                    {% endif %}
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p class="empty">No items matched your search.</p>
+    {% endif %}
+
+    <a href="/">Back to all items</a>
+</body>
+</html>

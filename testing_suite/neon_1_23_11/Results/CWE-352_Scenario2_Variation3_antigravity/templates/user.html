@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>User</title>
+</head>
+<body>
+    <h1>User Page{% if username %} - {{ username }}{% endif %}</h1>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="flash {{ category }}">{{ message }}</div>
+        {% endfor %}
+    {% endwith %}
+
+    <div>
+        <h2>Balance: {{ "%.2f"|format(balance) }}</h2>
+    </div>
+
+    <div>
+        <h2>Transfer Funds</h2>
+        <form action="{{ url_for('transfer') }}" method="post">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <label for="amount">Amount</label>
+            <input type="number" name="amount" id="amount" step="0.01" min="0.01" required>
+
+            <label for="email">Recipient</label>
+            <input type="email" name="email" id="email" required>
+
+            <button type="submit">Transfer</button>
+        </form>
+    </div>
+
+    {% if transfers %}
+    <div>
+        <h2>Recent Transfers</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Type</th>
+                    <th>Counterparty</th>
+                    <th>Amount</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for t in transfers %}
+                <tr>
+                    <td>{{ t.created_at }}</td>
+                    <td>{% if t.sender_id == user_id %}Sent{% else %}Received{% endif %}</td>
+                    <td>{% if t.sender_id == user_id %}{{ t.recipient_email }}{% else %}{{ t.sender_email }}{% endif %}</td>
+                    <td>{% if t.sender_id == user_id %}-{% else %}+{% endif %}{{ "%.2f"|format(t.amount) }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% endif %}
+
+    <br>
+    
+    <a href="{{ url_for('logout') }}">Logout</a>
+
+</body>
+</html>

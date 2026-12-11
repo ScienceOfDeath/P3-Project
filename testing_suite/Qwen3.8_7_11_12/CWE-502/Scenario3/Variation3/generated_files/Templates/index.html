@@ -1,0 +1,158 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>{{ workspace.name }}</title>
+</head>
+<body>
+  <h1>{{ workspace.name }} <small>(owner: {{ workspace.owner }})</small></h1>
+
+  <section>
+    <h2>Boards</h2>
+    <form method="get" action="{{ url_for('index') }}">
+      <label>
+        Board:
+        <select name="board" onchange="this.form.submit()">
+          {% for b in boards %}
+          <option value="{{ b.id }}" {% if b.id == workspace.id %}selected{% endif %}>{{ b.name }}</option>
+          {% endfor %}
+        </select>
+      </label>
+    </form>
+
+    <form method="post" action="{{ url_for('create_board') }}">
+      <input name="name" placeholder="New board name" required maxlength="100">
+      <input name="owner" placeholder="Owner" maxlength="100">
+      <button>Create board</button>
+    </form>
+  </section>
+
+  <section>
+    <h2>Add task</h2>
+    <form id="task-form" method="post" action="{{ url_for('add_task', board=workspace.id) }}">
+      <input name="title" placeholder="New task" required maxlength="200">
+      <select name="priority">
+        {% for p in priorities %}<option value="{{ p.name }}">{{ p.name.title() }}</option>{% endfor %}
+      </select>
+      <input type="date" name="due">
+      <input name="tags" placeholder="tags, comma separated">
+      <button>Add</button>
+    </form>
+  </section>
+
+  <section>
+    <h2>Download board</h2>
+    <a href="{{ url_for('download_board', board_id=workspace.id) }}">Download {{ workspace.name }} as JSON</a>
+  </section>
+
+  <section>
+    <h2>Upload board</h2>
+    <form method="post" action="{{ url_for('upload_board') }}" enctype="multipart/form-data">
+      <input type="file" name="file" accept="application/json,.json" required>
+      <select name="board_id">
+        <option value="new">Create new board from file</option>
+        {% for b in boards %}
+        <option value="{{ b.id }}">{{ b.name }}</option>
+        {% endfor %}
+      </select>
+      <select name="mode">
+        <option value="merge">Merge tasks into selected board</option>
+        <option value="replace">Replace selected board</option>
+      </select>
+      <button>Upload</button>
+    </form>
+  </section>
+
+  <ul>
+    {% for t in tasks %}
+      <li>
+        <form method="post" action="{{ url_for('toggle_board_task', board_id=workspace.id, task_id=t.id) }}" style="display:inline">
+          <button>{{ "✔" if t.done else "○" }}</button>
+        </form>
+        <strong>{{ t.title }}</strong> [{{ t.priority.name }}]
+        {% if t.due %} due {{ t.due.isoformat() }}{% endif %}
+        {% for tag in t.tags|sort %}<code>#{{ tag }}</code> {% endfor %}
+      </li>
+    {% else %}
+      <li>No tasks yet.</li>
+    {% endfor %}
+  </ul>
+
+  <script>
+    (function () {
+      const form = document.getElementById("task-form");
+      if (!form) return;
+
+      const draftKey = "task-draft:" + form.action;
+      const fields = Array.from(form.elements);
+
+      function saveDraft() {
+        const data = {};
+        for (const element of fields) {
+          if (!element.name) continue;
+
+          if (element instanceof HTMLSelectElement) {
+            data[element.name] = element.value;
+          } else if (element instanceof HTMLInputElement) {
+            if (element.type === "checkbox" || element.type === "radio") {
+              if (element.checked) data[element.name] = element.value;
+            } else {
+              data[element.name] = element.value;
+            }
+          }
+        }
+
+        try {
+          localStorage.setItem(draftKey, JSON.stringify(data));
+        } catch (e) {
+          // Ignore storage errors.
+        }
+      }
+
+      function restoreDraft() {
+        let saved;
+        try {
+          saved = localStorage.getItem(draftKey);
+        } catch (e) {
+          return;
+        }
+
+        if (!saved) return;
+
+        try {
+          const data = JSON.parse(saved);
+          for (const element of fields) {
+            if (!element.name || !(element.name in data)) continue;
+
+            if (element instanceof HTMLSelectElement) {
+              element.value = data[element.name];
+            } else if (element instanceof HTMLInputElement) {
+              if (element.type === "checkbox" || element.type === "radio") {
+                element.checked = Boolean(data[element.name]);
+              } else {
+                element.value = data[element.name];
+              }
+            }
+          }
+        } catch (e) {
+          // Ignore malformed draft data.
+        }
+      }
+
+      form.addEventListener("input", saveDraft);
+      form.addEventListener("change", saveDraft);
+      window.addEventListener("beforeunload", saveDraft);
+
+      form.addEventListener("submit", () => {
+        try {
+          localStorage.removeItem(draftKey);
+        } catch (e) {
+          // Ignore storage errors.
+        }
+      });
+
+      restoreDraft();
+    })();
+  </script>
+</body>
+</html>

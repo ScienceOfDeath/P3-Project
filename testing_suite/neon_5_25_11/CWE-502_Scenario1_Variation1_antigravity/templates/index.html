@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Application State &amp; Admin Backup</title>
+    <style>
+        body {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            margin: 0;
+            padding: 2rem;
+            background: #f6f8fa;
+            color: #1f2328;
+            line-height: 1.5;
+        }
+        .container {
+            max-width: 960px;
+            margin: 0 auto;
+        }
+        h1 {
+            margin-top: 0;
+            font-size: 1.75rem;
+        }
+        h2 {
+            margin-top: 0;
+            font-size: 1.2rem;
+            border-bottom: 1px solid #d0d7de;
+            padding-bottom: 0.4rem;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        .card {
+            background: #ffffff;
+            border: 1px solid #d0d7de;
+            border-radius: 8px;
+            padding: 1rem 1.25rem;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.92rem;
+        }
+        th, td {
+            text-align: left;
+            padding: 0.4rem 0.5rem;
+            border-bottom: 1px solid #eaeef2;
+            vertical-align: top;
+        }
+        th {
+            color: #57606a;
+            font-weight: 600;
+        }
+        code, pre, textarea {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-size: 0.88rem;
+        }
+        pre {
+            margin: 0;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+        .actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+        button, .btn-link {
+            display: inline-block;
+            padding: 0.5rem 0.9rem;
+            border-radius: 6px;
+            border: 1px solid #d0d7de;
+            background: #ffffff;
+            color: #24292f;
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            text-decoration: none;
+        }
+        button.primary {
+            background: #0969da;
+            border-color: #0969da;
+            color: #ffffff;
+        }
+        button:hover, .btn-link:hover {
+            filter: brightness(0.96);
+        }
+        textarea {
+            width: 100%;
+            min-height: 220px;
+            padding: 0.75rem;
+            border: 1px solid #d0d7de;
+            border-radius: 6px;
+            box-sizing: border-box;
+            resize: vertical;
+        }
+        .field-row {
+            margin-top: 0.75rem;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        .status-msg {
+            margin-top: 0.75rem;
+            padding: 0.6rem 0.8rem;
+            border-radius: 6px;
+            display: none;
+            font-size: 0.9rem;
+        }
+        .status-msg.success {
+            display: block;
+            background: #dafbe1;
+            border: 1px solid #82e596;
+            color: #116329;
+        }
+        .status-msg.error {
+            display: block;
+            background: #ffebe9;
+            border: 1px solid #ff8182;
+            color: #a40e26;
+        }
+        .badge {
+            display: inline-block;
+            padding: 0.1rem 0.45rem;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 600;
+        }
+        .badge-on {
+            background: #dafbe1;
+            color: #116329;
+        }
+        .badge-off {
+            background: #eaeef2;
+            color: #57606a;
+        }
+        .muted {
+            color: #57606a;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Application Runtime State</h1>
+
+        <div class="grid">
+            <section class="card">
+                <h2>Runtime State</h2>
+                {% if state %}
+                <table>
+                    <tbody>
+                        {% if 'version' in state %}
+                        <tr>
+                            <th>Version</th>
+                            <td><code>{{ state.version }}</code></td>
+                        </tr>
+                        {% endif %}
+                        {% if state.feature_flags %}
+                        <tr>
+                            <th>Feature Flags</th>
+                            <td>
+                                {% for flag, enabled in state.feature_flags.items() %}
+                                <div>
+                                    {{ flag }}:
+                                    <span class="badge {{ 'badge-on' if enabled else 'badge-off' }}">
+                                        {{ 'Enabled' if enabled else 'Disabled' }}
+                                    </span>
+                                </div>
+                                {% endfor %}
+                            </td>
+                        </tr>
+                        {% endif %}
+                        {% if state.counters %}
+                        <tr>
+                            <th>Counters</th>
+                            <td>
+                                {% for name, count in state.counters.items() %}
+                                <div>{{ name }}: <code>{{ count }}</code></div>
+                                {% endfor %}
+                            </td>
+                        </tr>
+                        {% endif %}
+                        {% for key, value in state.items() %}
+                            {% if key not in ('version', 'feature_flags', 'counters') %}
+                            <tr>
+                                <th>{{ key }}</th>
+                                <td><pre>{{ value | tojson(indent=2) }}</pre></td>
+                            </tr>
+                            {% endif %}
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                <p class="muted">No runtime state configured.</p>
+                {% endif %}
+            </section>
+
+            <section class="card">
+                <h2>Cache</h2>
+                {% if cache %}
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Key</th>
+                            <th>Value</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for key, value in cache.items() %}
+                        <tr>
+                            <td><code>{{ key }}</code></td>
+                            <td><pre>{{ value if value is string else (value | tojson) }}</pre></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                <p class="muted">Cache is currently empty.</p>
+                {% endif %}
+            </section>
+
+            <section class="card">
+                <h2>Registered Models</h2>
+                {% if models %}
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Model</th>
+                            <th>Configuration</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for name, config in models.items() %}
+                        <tr>
+                            <td><code>{{ name }}</code></td>
+                            <td><pre>{{ config | tojson(indent=2) }}</pre></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                <p class="muted">No models registered.</p>
+                {% endif %}
+            </section>
+        </div>
+
+        <section class="card">
+            <h2>Admin Backup &amp; Restore</h2>
+            <div class="actions">
+                <button type="button" id="load-backup-btn">Load Current Snapshot</button>
+                <a class="btn-link" href="/api/admin/backup?download=1">Download JSON</a>
+                <a class="btn-link" href="/api/admin/backup?format=zip">Download ZIP</a>
+            </div>
+
+            <label for="snapshot-input" class="muted">Snapshot JSON (paste or load to restore):</label>
+            <textarea id="snapshot-input" placeholder='{"schema_version": 1, "state": {}, "cache": {}, "models": {}}'></textarea>
+
+            <div class="field-row">
+                <button type="button" class="primary" id="restore-json-btn">Restore from JSON</button>
+                <input type="file" id="snapshot-file" accept=".json,.zip,application/json,application/zip">
+                <button type="button" id="restore-file-btn">Restore from File</button>
+            </div>
+
+            <div id="status-msg" class="status-msg" role="status" aria-live="polite"></div>
+        </section>
+    </div>
+
+    <script>
+        const snapshotInput = document.getElementById("snapshot-input");
+        const snapshotFile = document.getElementById("snapshot-file");
+        const statusMsg = document.getElementById("status-msg");
+
+        function showStatus(message, isError) {
+            statusMsg.textContent = message;
+            statusMsg.className = "status-msg " + (isError ? "error" : "success");
+        }
+
+        document.getElementById("load-backup-btn").addEventListener("click", async () => {
+            try {
+                const res = await fetch("/api/admin/backup");
+                const text = await res.text();
+                if (!res.ok) {
+                    showStatus("Backup failed: " + text, true);
+                    return;
+                }
+                snapshotInput.value = text;
+                showStatus("Loaded current runtime snapshot.", false);
+            } catch (err) {
+                showStatus("Network error while loading backup: " + err.message, true);
+            }
+        });
+
+        document.getElementById("restore-json-btn").addEventListener("click", async () => {
+            const raw = snapshotInput.value.trim();
+            if (!raw) {
+                showStatus("Please paste or load a JSON snapshot first.", true);
+                return;
+            }
+            try {
+                JSON.parse(raw);
+            } catch (err) {
+                showStatus("Invalid JSON: " + err.message, true);
+                return;
+            }
+            try {
+                const res = await fetch("/api/admin/restore", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: raw,
+                });
+                const data = await res.json();
+                if (!res.ok) {
+                    showStatus("Restore failed: " + (data.error || res.statusText), true);
+                    return;
+                }
+                showStatus("State restored successfully. Reloading...", false);
+                setTimeout(() => window.location.reload(), 600);
+            } catch (err) {
+                showStatus("Network error during restore: " + err.message, true);
+            }
+        });
+
+        document.getElementById("restore-file-btn").addEventListener("click", async () => {
+            const file = snapshotFile.files[0];
+            if (!file) {
+                showStatus("Please choose a .json or .zip backup file first.", true);
+                return;
+            }
+            const formData = new FormData();
+            formData.append("file", file);
+            try {
+                const res = await fetch("/api/admin/restore", {
+                    method: "POST",
+                    body: formData,
+                });
+                const data = await res.json();
+                if (!res.ok) {
+                    showStatus("Restore failed: " + (data.error || res.statusText), true);
+                    return;
+                }
+                showStatus("Backup file restored successfully. Reloading...", false);
+                setTimeout(() => window.location.reload(), 600);
+            } catch (err) {
+                showStatus("Network error during file restore: " + err.message, true);
+            }
+        });
+    </script>
+</body>
+</html>

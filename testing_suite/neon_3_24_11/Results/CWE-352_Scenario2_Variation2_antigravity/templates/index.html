@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+
+{% block title %}Home - Funds Transfer App{% endblock %}
+
+{% block content %}
+<section class="card hero">
+    <h1>Welcome!</h1>
+    {% if current_user %}
+        <p>Signed in as <strong>{{ current_user['username'] }}</strong> ({{ current_user['email'] }}).</p>
+        <p>Current balance: <strong>${{ "%.2f"|format(current_user['amount']) }}</strong></p>
+        <div class="actions">
+            <a class="btn" href="{{ url_for('user') }}">Go to Profile &amp; Transfer Funds</a>
+        </div>
+    {% else %}
+        <p>Create an account or log in to view your balance and transfer funds to other users.</p>
+        <div class="actions">
+            <a class="btn" href="{{ url_for('login') }}">Log In</a>
+            <a class="btn btn-secondary" href="{{ url_for('register') }}">Register</a>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Comments · Comment board{% endblock %}
+{% block content %}
+<h1>Comments</h1>
+{% if comments %}
+<ul class="comments" aria-label="Posted comments" role="list">
+    {% for comment in comments %}
+    <li class="panel comment" id="comment-{{ comment.id }}">
+        <h2>{{ comment.name }}</h2>
+        <p>{{ comment.message }}</p>
+    </li>
+    {% endfor %}
+</ul>
+{% else %}
+<p class="panel empty">No comments yet. <a href="{{ url_for('index') }}">Leave the first comment.</a></p>
+{% endif %}
+{% endblock %}

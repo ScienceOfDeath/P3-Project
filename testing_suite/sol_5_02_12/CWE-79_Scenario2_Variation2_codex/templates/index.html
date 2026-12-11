@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Inventory Search</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='inventory.css') }}">
+</head>
+<body>
+    <header class="masthead">
+        <div class="container">
+            <h1>Inventory</h1>
+            <form class="search-form" action="{{ url_for('search') }}" method="get" role="search">
+                <label for="query">Find an item</label>
+                <div class="field-row">
+                    <input type="search" id="query" name="q" value="{{ query }}" placeholder="Search by item name">
+                    <button type="submit">Search</button>
+                </div>
+            </form>
+        </div>
+    </header>
+
+    <main class="container layout">
+        <section class="panel" aria-labelledby="items-heading">
+            <div class="panel-heading">
+                <h2 id="items-heading">{{ 'Search results' if query else 'All items' }}</h2>
+                <span class="count">{{ items|length }} {{ 'item' if items|length == 1 else 'items' }}</span>
+            </div>
+            {% if query %}
+                <div class="search-context">
+                    <span>Matching “{{ query }}”</span>
+                    <a href="{{ url_for('index') }}">Clear search</a>
+                </div>
+            {% endif %}
+            {% if items %}
+                <ul class="items">
+                    {% for item in items %}
+                        <li>{{ item.name }}</li>
+                    {% endfor %}
+                </ul>
+            {% elif query %}
+                <p class="empty">No items match your search.</p>
+            {% else %}
+                <p class="empty">Your inventory is empty. Add an item to get started.</p>
+            {% endif %}
+        </section>
+
+        <section class="panel add-panel" aria-labelledby="add-heading">
+            <h2 id="add-heading">Add an item</h2>
+            <form action="{{ url_for('add_item') }}" method="post">
+                <label for="name">Item name</label>
+                <input type="text" id="name" name="name" value="{{ name }}" maxlength="{{ max_name_length }}" required{% if error %} aria-invalid="true" aria-describedby="name-error" autofocus{% endif %}>
+                {% if error %}
+                    <p class="error" id="name-error" role="alert">{{ error }}</p>
+                {% endif %}
+                <button type="submit">Add item</button>
+            </form>
+        </section>
+    </main>
+</body>
+</html>

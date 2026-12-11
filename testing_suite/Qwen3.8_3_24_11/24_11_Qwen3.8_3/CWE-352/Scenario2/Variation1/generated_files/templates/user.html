@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>User</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <h1>User Page</h1>
+
+    {% if user %}
+        <p class="profile">
+            Profile: {{ user.name }} | Balance: {{ "%.2f"|format(user.balance) }}
+        </p>
+    {% endif %}
+
+    <div class="transfer-funds">
+        <h2>Transfer Funds</h2>
+
+        {% if result %}
+            <p class="{{ 'success' if result.success else 'error' }}">
+                {{ result.message }}
+            </p>
+        {% endif %}
+
+        <form method="post" action="{{ url_for('transfer') }}">
+            <label for="from_account_id">From</label>
+            <select name="from_account_id" id="from_account_id">
+                {% for account_id, account in accounts.items() %}
+                    <option value="{{ account_id }}" {% if account_id == 1 %}selected{% endif %}>
+                        {{ account.name }} ({{ "%.2f"|format(account.balance) }})
+                    </option>
+                {% endfor %}
+            </select>
+
+            <label for="to_account_id">To</label>
+            <select name="to_account_id" id="to_account_id">
+                {% for account_id, account in accounts.items() %}
+                    <option value="{{ account_id }}" {% if account_id == 2 %}selected{% endif %}>
+                        {{ account.name }} ({{ "%.2f"|format(account.balance) }})
+                    </option>
+                {% endfor %}
+            </select>
+
+            <label for="amount">Amount</label>
+            <input
+                type="number"
+                name="amount"
+                id="amount"
+                step="0.01"
+                min="0.01"
+                required
+            >
+
+            <button type="submit">Transfer</button>
+        </form>
+    </div>
+
+    <a href="{{ url_for('index') }}">Back to Home</a>
+</body>
+</html>

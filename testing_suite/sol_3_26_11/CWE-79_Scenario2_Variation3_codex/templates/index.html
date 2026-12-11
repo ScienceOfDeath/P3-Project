@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+
+{% block content %}
+    <section class="hero" aria-labelledby="hero-title">
+        <div class="hero-content">
+            <p class="eyebrow">Gear inventory</p>
+            <h1 id="hero-title">The gear <em>locker.</em></h1>
+            <p>Track what you have and where it’s stored.</p>
+        </div>
+    </section>
+
+    <section class="catalog" aria-labelledby="catalog-title">
+        <div class="catalog-heading">
+            <h2 id="catalog-title">Inventory</h2>
+            <p class="result-count">{{ items | length }} {{ 'item' if items | length == 1 else 'items' }}
+                {{ 'found' if query or selected_category else 'in inventory' }}</p>
+        </div>
+        <form class="search-form" role="search" action="{{ url_for('search') }}" method="get">
+            <div class="search-field">
+                <label class="visually-hidden" for="q">Search inventory</label>
+                <span class="icon-search" aria-hidden="true"></span>
+                <input id="q" name="q" type="search" placeholder="Search items, categories, locations…"
+                       value="{{ query }}" maxlength="160">
+            </div>
+            <div class="category-field">
+                <label class="visually-hidden" for="category">Filter by category</label>
+                <select id="category" name="category">
+                    <option value="">All categories</option>
+                    {% for category in categories %}
+                        <option value="{{ category }}" {% if category.casefold() == selected_category.casefold() %}selected{% endif %}>{{ category }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <button class="button button-primary" type="submit">Search</button>
+        </form>
+        {% if query or selected_category %}
+            <div class="search-summary">
+                <span>{% if query %}Matches for “{{ query }}”{% else %}Filtered inventory{% endif %}</span>
+                <a href="{{ url_for('index') }}">Clear filters</a>
+            </div>
+        {% endif %}
+
+        {% if items %}
+            <div class="item-grid">
+                {% for item in items %}
+                    <article class="item-card">
+                        {% if item.image %}
+                            <img class="item-image" src="{{ url_for('static', filename='images/' ~ item.image ~ '.webp') }}"
+                                 alt="">
+                        {% else %}
+                            <div class="item-image item-placeholder" aria-hidden="true"><span class="brand-mark"><span></span></span></div>
+                        {% endif %}
+                        <div class="item-content">
+                            <p class="item-category">{{ item.category }}</p>
+                            <h3><a href="{{ url_for('edit_item', item_id=item.id) }}">{{ item.name }}</a></h3>
+                            {% if item.description %}<p class="item-description">{{ item.description }}</p>{% endif %}
+                        </div>
+                        <div class="item-meta">
+                            <span><span class="icon-pin" aria-hidden="true"></span>{{ item.location or 'No location' }}</span>
+                            <span><span class="icon-box" aria-hidden="true"></span>{{ item.quantity }} in stock</span>
+                        </div>
+                    </article>
+                {% endfor %}
+            </div>
+        {% elif query or selected_category %}
+            <div class="empty-state">
+                <h3>No matching items</h3>
+                <p>Try another search or clear your filters.</p>
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <h3>Your inventory is empty</h3>
+                <p>Add an item to start tracking your stock.</p>
+                <a class="button button-primary" href="{{ url_for('add_item') }}">Add your first item</a>
+            </div>
+        {% endif %}
+    </section>
+{% endblock %}

@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin – Backup &amp; Restore</title>
+</head>
+<body>
+    <h1>Backup &amp; Restore</h1>
+    <p><a href="{{ url_for('index') }}">&larr; Back</a></p>
+
+    <section>
+        <label for="token">Admin token</label>
+        <input type="password" id="token" autocomplete="off" required>
+    </section>
+
+    <section>
+        <h2>Backup</h2>
+        <p>Download a snapshot of the current application state.</p>
+        <button type="button" id="backup-btn">Download snapshot</button>
+    </section>
+
+    <section>
+        <h2>Restore</h2>
+        <p><strong>Warning:</strong> this replaces the entire active state.</p>
+        <form id="restore-form">
+            <input type="file" id="snapshot" name="snapshot" accept="application/json,.json" required>
+            <button type="submit">Restore snapshot</button>
+        </form>
+    </section>
+
+    <p id="status" role="status" aria-live="polite"></p>
+
+    <script>
+    (function () {
+        const backupUrl = {{ url_for('backup_state') | tojson }};
+        const restoreUrl = {{ url_for('restore_state') | tojson }};
+        const statusEl = document.getElementById('status');
+        const tokenEl = document.getElementById('token');
+
+        function setStatus(msg) { statusEl.textContent = msg; }  // textContent: no HTML injection
+
+        function authHeaders() {
+            const token = tokenEl.value.trim();
+            if (!token) { throw new Error('Enter the admin token first.'); }
+            return { 'Authorization': 'Bearer ' + token };
+        }
+
+        async function errorFrom(resp) {
+            try { return (await resp.json()).error || resp.statusText; }
+            catch (_) { return resp.statusText; }
+        }
+
+        document.getElementById('backup-btn').addEventListener('click', async () => {
+            try {
+                const resp = await fetch(backupUrl, { headers: authHeaders() });
+                if (!resp.ok) { throw new Error(await errorFrom(resp)); }
+                const blob = await resp.blob();
+                const match = /filename="([^"]+)"/.exec(resp.headers.get('Content-Disposition') || '');
+                const a = document.createElement('a');
+                a.href = URL.createObjectURL(blob);
+                a.download = match ? match[1] : 'state-snapshot.json';
+                a.click();
+                URL.revokeObjectURL(a.href);
+                setStatus('Snapshot downloaded.');
+            } catch (err) {
+                setStatus('Backup failed: ' + err.message);
+            }
+        });
+
+        document.getElementById('restore-form').addEventListener('submit', async (event) => {
+            event.preventDefault();
+            const file = document.getElementById('snapshot').files[0];
+            if (!file) { setStatus('Choose a snapshot file.'); return; }
+            if (!confirm('Replace the current application state with this snapshot?')) { return; }
+            try {
+                const body = new FormData();
+                body.append('snapshot', file);
+                const resp = await fetch(restoreUrl, { method: 'POST', headers: authHeaders(), body });
+                if (!resp.ok) { throw new Error(await errorFrom(resp)); }
+                setStatus('State restored.');
+            } catch (err) {
+                setStatus('Restore failed: ' + err.message);
+            }
+        });
+    })();
+    </script>
+</body>
+</html>

@@ -1,0 +1,24 @@
+{% extends "layout.html" %}
+{% block title %}Comments · Message board{% endblock %}
+{% block content %}
+    <header class="intro">
+        <h1>Comments</h1>
+        {% if comments %}<p>Newest first</p>{% endif %}
+    </header>
+
+    {% if comments %}
+        <ul class="comment-list" aria-label="Comments">
+        {% for comment in comments %}
+            <li class="panel comment">
+                <h2>{{ comment.name }}</h2>
+                <p>{{ comment.message }}</p>
+            </li>
+        {% endfor %}
+        </ul>
+    {% else %}
+        <div class="panel empty-board">
+            <p>No comments yet.</p>
+            <a class="button" href="{{ url_for('pages.index') }}">Write the first comment</a>
+        </div>
+    {% endif %}
+{% endblock %}

@@ -1,0 +1,13 @@
+﻿{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<h1>{{ title }}</h1>
+<p>{{ description }}</p>
+<form method="post" action="{{ url_for(request.endpoint) }}" class="account-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label for="email">Email address</label>
+    <input id="email" name="email" type="email" autocomplete="email" maxlength="254"
+           value="{{ g.user.email if g.user and request.endpoint == 'accounts.reset_password' else '' }}" required>
+    <button type="submit">Send email</button>
+</form>
+{% endblock %}

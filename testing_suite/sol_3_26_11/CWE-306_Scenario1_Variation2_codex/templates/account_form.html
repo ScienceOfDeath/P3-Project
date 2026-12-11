@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block content %}
+    <form action="{{ url_for(request.endpoint) }}" method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <label for="username">{% block username_label %}Username{% endblock %}</label>
+        <input id="username" name="username" value="{{ username|default('') }}"
+               autocomplete="{{ 'off' if g.account and g.account.role == 'admin' else 'username' }}"
+               autocapitalize="none" spellcheck="false" minlength="3" maxlength="32"
+               aria-describedby="username-help" required>
+        <small id="username-help">3–32 letters, numbers, underscores, periods, or hyphens.</small>
+        <label for="password">{% block password_label %}Password{% endblock %}</label>
+        <input id="password" name="password" type="password" autocomplete="new-password"
+               minlength="{{ min_password_length }}" maxlength="{{ max_password_length }}"
+               aria-describedby="password-help" required>
+        <small id="password-help">Use {{ min_password_length }}–{{ max_password_length }} characters.</small>
+        <label for="confirm_password">Confirm password</label>
+        <input id="confirm_password" name="confirm_password" type="password" autocomplete="new-password"
+               minlength="{{ min_password_length }}" maxlength="{{ max_password_length }}" required>
+        <button type="submit">{% block submit_label %}{% endblock %}</button>
+    </form>
+{% endblock %}

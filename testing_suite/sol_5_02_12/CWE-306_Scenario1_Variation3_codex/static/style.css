@@ -1,0 +1,112 @@
+:root {
+    color-scheme: light;
+    font: 1rem/1.55 system-ui, sans-serif;
+    color: #17283b;
+    background: #edf2f6;
+    --accent: #2052a0;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; }
+
+header {
+    background: #fff;
+    border-bottom: 1px solid #d5dfe8;
+}
+
+nav {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: .75rem 1.25rem;
+    max-width: 64rem;
+    margin: 0 auto;
+    padding: .8rem 1.25rem;
+}
+
+.brand {
+    margin-right: auto;
+    color: inherit;
+    font-size: 1.1rem;
+    font-weight: 750;
+    text-decoration: none;
+}
+
+main {
+    max-width: 33rem;
+    margin: clamp(1.25rem, 8vw, 5rem) auto;
+    width: calc(100% - 2rem);
+    padding: clamp(1.25rem, 5vw, 2.5rem);
+    background: #fff;
+    border: 1px solid #d5dfe8;
+    border-radius: 1rem;
+}
+
+h1 {
+    margin: 0 0 1.25rem;
+    line-height: 1.12;
+    font-size: clamp(1.75rem, 5vw, 2.5rem);
+    overflow-wrap: anywhere;
+}
+
+a { color: var(--accent); }
+a:focus-visible, button:focus-visible, input:focus-visible {
+    outline: 3px solid #2969bf;
+    outline-offset: 3px;
+}
+
+.credentials {
+    display: grid;
+    gap: .5rem;
+}
+
+label { font-weight: 650; }
+input:not([type="hidden"]) + label, .hint + label { margin-top: .65rem; }
+input:not([type="hidden"]) {
+    width: 100%;
+    padding: .65rem .75rem;
+    border: 1px solid #8494a6;
+    border-radius: .45rem;
+    font: inherit;
+}
+
+.hint {
+    margin: 0;
+    color: #455972;
+    font-size: .9rem;
+}
+
+button, .button {
+    display: inline-block;
+    width: fit-content;
+    border: 1px solid var(--accent);
+    border-radius: .45rem;
+    padding: .55rem .95rem;
+    background: var(--accent);
+    color: #fff;
+    font: inherit;
+    font-weight: 650;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+button:hover, .button:hover { background: #183f79; }
+.credentials button { margin-top: .65rem; }
+.secondary { color: var(--accent); background: #fff; }
+.secondary:hover { color: #fff; }
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .75rem 1.25rem;
+}
+
+.error, .notice {
+    padding: .75rem 1rem;
+    border-radius: .45rem;
+    overflow-wrap: anywhere;
+}
+.error { color: #842226; background: #fbe9e9; }
+.notice { color: #145235; background: #e3f4ea; }
+main > :last-child { margin-bottom: 0; }

@@ -1,0 +1,64 @@
+body {
+    margin: 0;
+    color: #162538;
+    background: #f2f5f8;
+    font: 1rem/1.5 system-ui, sans-serif;
+}
+
+main {
+    max-width: 36rem;
+    padding: 1.5rem;
+    margin-inline: auto;
+}
+
+h1, h2 {
+    line-height: 1.2;
+}
+
+section, .sign-in {
+    margin-block: 1rem;
+    padding: 1.25rem;
+    background: #fff;
+    border: 1px solid #c9d4e0;
+    border-radius: 0.5rem;
+}
+
+h2 {
+    margin-top: 0;
+}
+
+form {
+    display: grid;
+    gap: 0.5rem;
+}
+
+input, button {
+    padding: 0.65rem 0.75rem;
+    border-radius: 0.25rem;
+    font: inherit;
+}
+
+input {
+    min-width: 0;
+    border: 1px solid #63788d;
+}
+
+button {
+    justify-self: start;
+    margin-top: 0.5rem;
+    border: 1px solid #174c77;
+    color: #fff;
+    background: #174c77;
+    cursor: pointer;
+}
+
+.secondary {
+    color: #174c77;
+    background: transparent;
+}
+
+.notice {
+    padding: 0.75rem;
+    background: #e1edf7;
+    border-radius: 0.25rem;
+}

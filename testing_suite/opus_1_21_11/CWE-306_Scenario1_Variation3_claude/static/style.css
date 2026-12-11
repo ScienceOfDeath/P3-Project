@@ -1,0 +1,43 @@
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+       background: #f3f4f6; color: #1f2937; line-height: 1.5; }
+a { color: #2563eb; }
+
+.nav { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;
+       gap: .5rem; padding: .75rem 1.5rem; background: #111827; }
+.nav a, .nav .who, .nav .link-button { color: #e5e7eb; text-decoration: none; font-size: .95rem; }
+.nav .brand { font-weight: 700; font-size: 1.1rem; color: #fff; }
+.nav-links { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
+.nav .who { color: #9ca3af; }
+.nav a:hover, .nav .link-button:hover { color: #fff; text-decoration: underline; }
+form.inline { display: inline; margin: 0; }
+.nav .link-button { background: none; border: none; padding: 0; margin: 0; cursor: pointer; font: inherit; }
+
+main { max-width: 760px; margin: 2rem auto; padding: 0 1rem; }
+h1 { margin-top: 0; }
+.card { background: #fff; border-radius: 8px; padding: 1.5rem; margin-bottom: 1.5rem;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, .08); }
+.card h2 { margin-top: 0; font-size: 1.2rem; }
+
+label { display: block; margin: .75rem 0 .25rem; font-weight: 600; }
+input, select { width: 100%; padding: .55rem .7rem; border: 1px solid #d1d5db; border-radius: 6px; font-size: 1rem; }
+input:focus, select:focus { outline: 2px solid #93c5fd; border-color: #2563eb; }
+
+button, .button { display: inline-block; margin-top: 1rem; padding: .6rem 1.2rem; background: #2563eb;
+                  color: #fff; border: none; border-radius: 6px; font-size: 1rem; cursor: pointer; text-decoration: none; }
+button:hover, .button:hover { background: #1d4ed8; }
+.button.secondary { background: #4b5563; }
+.button.secondary:hover { background: #374151; }
+.nav .link-button:hover { background: none; }
+.actions { display: flex; gap: .75rem; flex-wrap: wrap; }
+
+.flash { padding: .75rem 1rem; border-radius: 6px; margin: 0 0 1rem; }
+.flash.error { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
+.flash.success { background: #dcfce7; color: #166534; border: 1px solid #bbf7d0; }
+.muted { color: #6b7280; font-size: .9rem; margin-bottom: 0; }
+
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: .5rem; border-bottom: 1px solid #e5e7eb; font-size: .95rem; }
+dl { display: grid; grid-template-columns: max-content 1fr; gap: .25rem 1rem; }
+dt { font-weight: 600; }
+dd { margin: 0; }

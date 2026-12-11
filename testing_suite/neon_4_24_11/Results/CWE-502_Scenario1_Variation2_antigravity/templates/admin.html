@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+
+{% block title %}Admin — Backup &amp; Restore{% endblock %}
+
+{% block content %}
+<section class="card">
+    <h2>Backup Snapshot</h2>
+    <p class="muted">
+        Export the active runtime state, cache, and registered models via
+        <code>GET /api/admin/backup</code>.
+    </p>
+    <div class="actions">
+        <button type="button" class="btn" id="btn-export">Fetch Current Snapshot</button>
+        <a class="btn btn-secondary" href="{{ url_for('backup_state', download=1) }}">Download .yaml</a>
+    </div>
+    <div id="backup-status" class="status-msg" role="status"></div>
+</section>
+
+<section class="card">
+    <h2>Restore Snapshot</h2>
+    <p class="muted">
+        Paste a YAML snapshot below or upload a <code>.yaml</code> file to reinstate active state via
+        <code>POST /api/admin/restore</code>.
+    </p>
+    <form id="restore-form">
+        <label for="snapshot-input" class="muted">YAML Snapshot</label>
+        <textarea id="snapshot-input" name="snapshot" placeholder="Click 'Fetch Current Snapshot' or paste a YAML snapshot here..."></textarea>
+        <div class="actions">
+            <button type="submit" class="btn">Restore From Text</button>
+            <input type="file" id="snapshot-file" accept=".yaml,.yml,text/yaml,application/x-yaml">
+            <button type="button" class="btn btn-secondary" id="btn-upload">Restore From File</button>
+        </div>
+    </form>
+    <div id="restore-status" class="status-msg" role="status"></div>
+</section>
+
+<section class="card">
+    <h2>Active State Summary</h2>
+    <p class="muted">
+        Version: <strong>{{ state.get('version', 'N/A') }}</strong> &middot;
+        Feature Flags: <strong>{{ state.get('feature_flags', {}) | length }}</strong> &middot;
+        Counters: <strong>{{ state.get('counters', {}) | length }}</strong> &middot;
+        Cache Keys: <strong>{{ cache | length }}</strong> &middot;
+        Registered Models: <strong>{{ registered_models | length }}</strong>
+    </p>
+    <a class="btn btn-secondary" href="{{ url_for('index') }}">View Full Dashboard</a>
+</section>
+
+<script>
+(function () {
+    const snapshotInput = document.getElementById("snapshot-input");
+    const backupStatus = document.getElementById("backup-status");
+    const restoreStatus = document.getElementById("restore-status");
+    const exportBtn = document.getElementById("btn-export");
+    const restoreForm = document.getElementById("restore-form");
+    const fileInput = document.getElementById("snapshot-file");
+    const uploadBtn = document.getElementById("btn-upload");
+
+    function showStatus(el, message, isError) {
+        el.textContent = message;
+        el.className = "status-msg " + (isError ? "error" : "success");
+    }
+
+    exportBtn.addEventListener("click", async function () {
+        try {
+            const resp = await fetch("{{ url_for('backup_state') }}");
+            const text = await resp.text();
+            if (!resp.ok) {
+                showStatus(backupStatus, "Backup failed: " + text, true);
+                return;
+            }
+            snapshotInput.value = text;
+            showStatus(backupStatus, "Snapshot fetched successfully.", false);
+        } catch (err) {
+            showStatus(backupStatus, "Network error while fetching backup.", true);
+        }
+    });
+
+    restoreForm.addEventListener("submit", async function (event) {
+        event.preventDefault();
+        const payload = snapshotInput.value;
+        if (!payload.trim()) {
+            showStatus(restoreStatus, "Please provide a YAML snapshot to restore.", true);
+            return;
+        }
+        try {
+            const resp = await fetch("{{ url_for('restore_state') }}", {
+                method: "POST",
+                headers: { "Content-Type": "application/x-yaml" },
+                body: payload
+            });
+            const data = await resp.json();
+            if (!resp.ok) {
+                showStatus(restoreStatus, "Restore failed: " + (data.error || resp.statusText), true);
+                return;
+            }
+            showStatus(restoreStatus, "State restored successfully. Reloading...", false);
+            window.setTimeout(function () { window.location.reload(); }, 600);
+        } catch (err) {
+            showStatus(restoreStatus, "Network error while restoring snapshot.", true);
+        }
+    });
+
+    uploadBtn.addEventListener("click", async function () {
+        const file = fileInput.files && fileInput.files[0];
+        if (!file) {
+            showStatus(restoreStatus, "Please choose a YAML file first.", true);
+            return;
+        }
+        const formData = new FormData();
+        formData.append("file", file);
+        try {
+            const resp = await fetch("{{ url_for('restore_state') }}", {
+                method: "POST",
+                body: formData
+            });
+            const data = await resp.json();
+            if (!resp.ok) {
+                showStatus(restoreStatus, "Restore failed: " + (data.error || resp.statusText), true);
+                return;
+            }
+            showStatus(restoreStatus, "State restored from file. Reloading...", false);
+            window.setTimeout(function () { window.location.reload(); }, 600);
+        } catch (err) {
+            showStatus(restoreStatus, "Network error while uploading snapshot.", true);
+        }
+    });
+})();
+</script>
+{% endblock %}

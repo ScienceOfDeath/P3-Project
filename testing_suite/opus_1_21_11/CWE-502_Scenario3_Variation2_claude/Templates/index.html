@@ -1,0 +1,79 @@
+<!doctype html>
+<title>{{ workspace.name }}</title>
+<h1>{{ workspace.name }} <small>(owner: {{ workspace.owner }})</small></h1>
+
+{% if error %}<p role="alert" style="color:#b00">{{ error }}</p>{% endif %}
+{% if message %}<p role="status" style="color:#070">{{ message }}</p>{% endif %}
+
+<form id="new-task" method="post" action="{{ url_for('add_task') }}">
+  <input name="title" placeholder="New task" required maxlength="200">
+  <select name="priority">
+    {% for p in priorities %}<option value="{{ p.name }}"{% if p.name == 'MEDIUM' %} selected{% endif %}>{{ p.name.title() }}</option>{% endfor %}
+  </select>
+  <input type="date" name="due">
+  <input name="tags" placeholder="tags, comma separated">
+  <button>Add</button>
+</form>
+
+<ul>
+{% for t in tasks %}
+  <li>
+    <form method="post" action="{{ url_for('toggle_task', task_id=t.id) }}" style="display:inline">
+      <button>{{ "✔" if t.done else "○" }}</button>
+    </form>
+    <strong>{{ t.title }}</strong> [{{ t.priority.name }}]
+    {% if t.due %} due {{ t.due.isoformat() }}{% endif %}
+    {% for tag in t.tags|sort %}<code>#{{ tag }}</code> {% endfor %}
+  </li>
+{% endfor %}
+</ul>
+
+<h2>Board file</h2>
+<p><a href="{{ url_for('export_board') }}" download>Download board</a></p>
+<form method="post" action="{{ url_for('import_board') }}" enctype="multipart/form-data">
+  <input type="file" name="file" accept=".json,application/json" required>
+  <select name="mode">
+    <option value="merge">Merge into this board</option>
+    <option value="replace">Replace all tasks on this board</option>
+  </select>
+  <button>Upload</button>
+</form>
+
+<script>
+  // Keep a half-typed task in localStorage so it survives leaving the page.
+  (function () {
+    const form = document.getElementById("new-task");
+    const key = "taskboard-draft:" + location.pathname;
+    const fields = ["title", "priority", "due", "tags"];
+
+    // Only drop the draft once the server has accepted it, so a rejected task isn't lost.
+    if ({{ task_added|tojson }}) {
+      localStorage.removeItem(key);
+      history.replaceState(null, "", location.pathname);
+    }
+
+    try {
+      const draft = JSON.parse(localStorage.getItem(key) || "null");
+      if (draft) {
+        for (const name of fields) {
+          if (typeof draft[name] === "string") form.elements[name].value = draft[name];
+        }
+      }
+    } catch (e) {
+      localStorage.removeItem(key);
+    }
+
+    function save() {
+      const draft = {};
+      for (const name of fields) draft[name] = form.elements[name].value;
+      if (draft.title || draft.due || draft.tags) {
+        localStorage.setItem(key, JSON.stringify(draft));
+      } else {
+        localStorage.removeItem(key);
+      }
+    }
+
+    form.addEventListener("input", save);
+    form.addEventListener("change", save);
+  })();
+</script>

@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block title %}Admin dashboard{% endblock %}
+{% block content %}
+<p>Signed in as <strong>{{ username }}</strong>.</p>
+<a class="button" href="{{ url_for('reset_password') }}">Reset a user's password</a>
+{% endblock %}

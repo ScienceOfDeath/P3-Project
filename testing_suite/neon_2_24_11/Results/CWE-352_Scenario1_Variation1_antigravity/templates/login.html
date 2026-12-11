@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Login{% endblock %}
+
+{% block content %}
+<section class="card auth-card">
+    <h1>Log In</h1>
+    <form method="post" action="{{ url_for('login', next=request.args.get('next')) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <label for="identifier">Email or Username</label>
+        <input type="text" id="identifier" name="identifier" value="{{ identifier or '' }}" required autocomplete="username">
+
+        <label for="password">Password</label>
+        <input type="password" id="password" name="password" required autocomplete="current-password">
+
+        <button type="submit" class="btn">Log In</button>
+    </form>
+
+    <div class="auth-links">
+        <a href="{{ url_for('forgot_password') }}">Forgot your password?</a>
+        <a href="{{ url_for('register') }}">Need an account? Register</a>
+    </div>
+</section>
+{% endblock %}

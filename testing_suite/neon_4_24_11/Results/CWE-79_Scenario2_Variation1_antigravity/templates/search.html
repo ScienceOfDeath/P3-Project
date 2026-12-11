@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+
+{% block title %}
+  {% if query %}Search: {{ query }} - Inventory Catalog{% else %}Search - Inventory Catalog{% endif %}
+{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <h1>
+    {% if query %}
+      Search Results for: &ldquo;{{ query }}&rdquo;
+    {% else %}
+      Search Inventory
+    {% endif %}
+  </h1>
+  <p class="subtitle">Filter items by name, category, SKU, or description.</p>
+
+  <form class="search-form" action="{{ url_for('search') }}" method="get" role="search">
+    <input
+      class="search-input"
+      type="search"
+      name="q"
+      value="{{ query }}"
+      placeholder="Search items..."
+      aria-label="Search inventory items"
+    >
+    <button class="btn btn-primary" type="submit">Search</button>
+    {% if query %}
+      <a class="btn btn-secondary" href="{{ url_for('search') }}">Clear</a>
+    {% endif %}
+  </form>
+</section>
+
+<section aria-labelledby="results-heading">
+  <div class="section-header">
+    <h2 id="results-heading">
+      {% if query %}Matching Items{% else %}All Items{% endif %}
+    </h2>
+    <span class="count-badge">{{ results|length }} {{ 'result' if results|length == 1 else 'results' }}</span>
+  </div>
+
+  {% if results %}
+    <ul class="item-grid">
+      {% for item in results %}
+        <li class="item-card">
+          <div class="item-card-header">
+            <h3 class="item-title">
+              <a href="{{ url_for('item_detail', item_id=item.id) }}">{{ item.name }}</a>
+            </h3>
+            <span class="item-category">{{ item.category }}</span>
+          </div>
+          <p class="item-desc">{{ item.description }}</p>
+          <div class="item-meta">
+            <span>SKU: {{ item.sku }}</span>
+            <span>In stock: {{ item.quantity }}</span>
+          </div>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <div class="empty-state">
+      <p>No matching items found for &ldquo;{{ query }}&rdquo;.</p>
+      <a class="btn btn-secondary" href="{{ url_for('index') }}">View All Items</a>
+    </div>
+  {% endif %}
+
+  <div class="actions">
+    <a class="btn btn-secondary" href="{{ url_for('index') }}">Back to Front Page</a>
+  </div>
+</section>
+{% endblock %}

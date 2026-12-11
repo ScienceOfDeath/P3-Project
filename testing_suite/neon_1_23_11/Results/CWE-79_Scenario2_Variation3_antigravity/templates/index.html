@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+
+{% block title %}
+    {% if query %}Search: {{ query }} &mdash; Item Catalog{% else %}Item Catalog{% endif %}
+{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <div class="hero-text">
+        <h1>Browse &amp; Search Items</h1>
+        <p class="subtitle">Manage your stored inventory, filter by category, or search across names and descriptions.</p>
+    </div>
+
+    <form class="search-bar" action="{{ url_for('search') }}" method="get" role="search">
+        <div class="search-field">
+            <label for="search-query" class="sr-only">Search items</label>
+            <input
+                id="search-query"
+                type="search"
+                name="q"
+                value="{{ query }}"
+                placeholder="Search by name, category, or description..."
+                autocomplete="off"
+            >
+        </div>
+
+        <div class="filter-field">
+            <label for="category-filter" class="sr-only">Category</label>
+            <select id="category-filter" name="category">
+                <option value="">All Categories</option>
+                {% for cat in categories %}
+                    <option value="{{ cat }}" {% if selected_category.lower() == cat.lower() %}selected{% endif %}>
+                        {{ cat }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="filter-field">
+            <label for="sort-select" class="sr-only">Sort by</label>
+            <select id="sort-select" name="sort">
+                {% for value, label in sort_options %}
+                    <option value="{{ value }}" {% if selected_sort == value %}selected{% endif %}>
+                        {{ label }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Search</button>
+    </form>
+</section>
+
+<section class="results-bar">
+    <p class="results-summary">
+        {% if is_search and query %}
+            Showing <strong>{{ items|length }}</strong> result{{ '' if items|length == 1 else 's' }}
+            for <strong>&ldquo;{{ query }}&rdquo;</strong>
+            {% if selected_category %} in <strong>{{ selected_category }}</strong>{% endif %}.
+        {% elif selected_category %}
+            Showing <strong>{{ items|length }}</strong> item{{ '' if items|length == 1 else 's' }}
+            in <strong>{{ selected_category }}</strong>.
+        {% else %}
+            Showing <strong>{{ items|length }}</strong> stored item{{ '' if items|length == 1 else 's' }}.
+        {% endif %}
+    </p>
+
+    {% if query or selected_category or selected_sort != 'newest' %}
+        <a class="clear-link" href="{{ url_for('index') }}">Reset filters</a>
+    {% endif %}
+</section>
+
+{% if items %}
+    <section class="item-grid" aria-label="Items list">
+        {% for item in items %}
+            <article class="item-card">
+                <div class="item-card-header">
+                    <span class="badge">{{ item.category }}</span>
+                    <span class="stock-pill {% if item.quantity == 0 %}stock-out{% elif item.quantity <= 5 %}stock-low{% endif %}">
+                        {% if item.quantity == 0 %}
+                            Out of stock
+                        {% else %}
+                            {{ item.quantity }} in stock
+                        {% endif %}
+                    </span>
+                </div>
+
+                <h2 class="item-title">
+                    <a href="{{ url_for('item_detail', item_id=item.id) }}">{{ item.name }}</a>
+                </h2>
+
+                <p class="item-description">{{ item.description }}</p>
+
+                <div class="item-card-footer">
+                    <span class="item-price">${{ "%.2f"|format(item.price) }}</span>
+                    <div class="card-actions">
+                        <a class="btn btn-secondary btn-sm" href="{{ url_for('edit_item', item_id=item.id) }}">Edit</a>
+                        <form
+                            action="{{ url_for('delete_item_route', item_id=item.id) }}"
+                            method="post"
+                            class="inline-form"
+                            onsubmit="return confirm('Delete this item?');"
+                        >
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                        </form>
+                    </div>
+                </div>
+            </article>
+        {% endfor %}
+    </section>
+{% else %}
+    <section class="empty-state">
+        <h2>No items found</h2>
+        {% if query or selected_category %}
+            <p>Try adjusting your search terms or clearing the active filters.</p>
+            <a class="btn btn-secondary" href="{{ url_for('index') }}">View All Items</a>
+        {% else %}
+            <p>Your catalog is currently empty. Add your first item to get started.</p>
+            <a class="btn btn-primary" href="{{ url_for('add_item') }}">+ Add First Item</a>
+        {% endif %}
+    </section>
+{% endif %}
+{% endblock %}

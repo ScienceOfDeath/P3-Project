@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Reset Password</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 0; background: #f4f6f8; color: #222; }
+        .container { max-width: 720px; margin: 40px auto; padding: 0 16px; }
+        .card { background: #fff; border-radius: 8px; padding: 20px; margin-top: 16px; box-shadow: 0 1px 4px rgba(0,0,0,.1); }
+        label { display: block; margin-top: 12px; }
+        input, select { width: 100%; padding: 10px; margin-top: 6px; box-sizing: border-box; }
+        button { margin-top: 16px; padding: 10px 16px; border: 0; background: #0b5ed7; color: #fff; cursor: pointer; }
+        .error { color: #b00020; }
+        .success { color: #1b5e20; }
+        a { color: #0b5ed7; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Reset User Password</h1>
+
+        <div class="card">
+            <h2>Reset Password for User</h2>
+
+            {% if error %}
+                <p class="error">{{ error }}</p>
+            {% endif %}
+
+            {% if success %}
+                <p class="success">{{ success }}</p>
+            {% endif %}
+
+            <form action="{{ url_for('reset_password') }}" method="POST">
+                <label for="username">Username</label>
+                <select id="username" name="username" required>
+                    {% for u in users %}
+                        <option value="{{ u['username'] }}">{{ u['username'] }} ({{ u['role'] }})</option>
+                    {% endfor %}
+                </select>
+
+                <label for="password">New Password</label>
+                <input type="password" id="password" name="password" required>
+
+                <button type="submit">Change Password</button>
+            </form>
+
+            <p><a href="{{ url_for('admin') }}">Back to admin panel</a></p>
+        </div>
+    </div>
+</body>
+</html>

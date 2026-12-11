@@ -1,0 +1,127 @@
+:root {
+    font-family: system-ui, sans-serif;
+    color: #172437;
+    background: #f4f7fb;
+    line-height: 1.55;
+}
+
+* { box-sizing: border-box; }
+
+body { margin: 0; }
+
+a { color: #164eb2; }
+
+.site-header {
+    background: #fff;
+    border-bottom: 1px solid #dce3ed;
+}
+
+nav {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.65rem 1.25rem;
+    max-width: 65rem;
+    margin: auto;
+    padding: 1rem;
+}
+
+.brand {
+    margin-right: auto;
+    color: inherit;
+    font-weight: 750;
+    text-decoration: none;
+}
+
+main {
+    max-width: 36rem;
+    margin: clamp(1.5rem, 7vw, 5rem) auto;
+    padding: 0 1rem;
+}
+
+.panel {
+    background: #fff;
+    border: 1px solid #dce3ed;
+    border-radius: 0.8rem;
+    padding: clamp(1.25rem, 5vw, 2.5rem);
+    box-shadow: 0 0.5rem 2rem #1724370b;
+}
+
+h1 {
+    margin: 0 0 1rem;
+    font-size: clamp(1.65rem, 5vw, 2.3rem);
+    line-height: 1.2;
+}
+
+.account-form, .field { display: grid; }
+
+.account-form { gap: 1rem; }
+
+.field { gap: 0.35rem; }
+
+label { font-weight: 650; }
+
+input {
+    width: 100%;
+    border: 1px solid #8797ad;
+    border-radius: 0.35rem;
+    padding: 0.65rem 0.75rem;
+    color: inherit;
+    font: inherit;
+}
+
+small { color: #4b5e74; }
+
+.actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+.button {
+    display: inline-block;
+    justify-self: start;
+    border: 0;
+    border-radius: 0.35rem;
+    padding: 0.6rem 1rem;
+    background: #184ea8;
+    color: #fff;
+    font: inherit;
+    font-weight: 650;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.button:hover { background: #123e88; }
+
+.link-button {
+    border: 0;
+    padding: 0;
+    background: transparent;
+    color: #164eb2;
+    font: inherit;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+:focus-visible {
+    outline: 2px solid #164eb2;
+    outline-offset: 3px;
+}
+
+.form-footer { margin: 1.25rem 0 0; }
+
+.notice {
+    border: 1px solid #a9d2bb;
+    border-radius: 0.4rem;
+    padding: 0.65rem 0.85rem;
+    background: #eaf7ef;
+    color: #184b33;
+}
+
+.error {
+    border-color: #e5b7bc;
+    background: #fff0f1;
+    color: #791f2a;
+}

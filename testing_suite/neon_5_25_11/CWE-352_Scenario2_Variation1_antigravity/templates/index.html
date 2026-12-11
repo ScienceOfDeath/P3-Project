@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+
+{% block title %}Welcome - BankApp{% endblock %}
+
+{% block content %}
+<section class="hero card">
+    <h1>Welcome!</h1>
+    <p>Manage your account and securely transfer funds to other users.</p>
+    <div class="actions">
+        {% if current_user.is_authenticated %}
+            <a href="{{ url_for('user') }}" class="btn btn-primary">Go to Profile Page</a>
+        {% else %}
+            <a href="{{ url_for('login') }}" class="btn btn-primary">Log In</a>
+            <a href="{{ url_for('register') }}" class="btn btn-secondary">Create Account</a>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

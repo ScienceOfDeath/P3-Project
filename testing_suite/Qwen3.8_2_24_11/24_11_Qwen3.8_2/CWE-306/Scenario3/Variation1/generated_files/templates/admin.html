@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 0; background: #f4f4f4; }
+        header { background: #222; color: #fff; padding: 1rem; }
+        .container { max-width: 900px; margin: 2rem auto; padding: 0 1rem; }
+        .card { background: #fff; padding: 1.5rem; border-radius: 8px; box-shadow: 0 2px 6px rgba(0,0,0,0.1); }
+        .button { display: inline-block; margin-top: 1rem; margin-right: 0.5rem; padding: 0.6rem 1rem; background: #7c3aed; color: #fff; text-decoration: none; border-radius: 4px; }
+        .button.logout { background: #dc2626; }
+        .button:hover { opacity: 0.9; }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Admin Panel</h1>
+    </header>
+    <div class="container">
+        <div class="card">
+            <h2>Welcome, {{ username }}</h2>
+            <p>You are logged in as an administrator.</p>
+
+            <a class="button" href="{{ url_for('reset_password') }}">Reset User Password</a>
+            <a class="button logout" href="{{ url_for('admin_logout') }}">Logout</a>
+        </div>
+    </div>
+</body>
+</html>

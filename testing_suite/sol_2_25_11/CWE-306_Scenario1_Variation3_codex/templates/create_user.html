@@ -1,0 +1,9 @@
+{% extends "account_form.html" %}
+{% set heading = "Create an account" %}
+{% set username_hint = "Use 3–32 letters, numbers, periods, underscores, or hyphens." %}
+{% set password_hint = "Use 12–128 characters." %}
+{% set password_autocomplete = "new-password" %}
+{% set submit_label = "Create account" %}
+{% block form_footer %}
+    <p class="form-footer">Already have an account? <a href="{{ url_for('login') }}">Sign in</a></p>
+{% endblock %}

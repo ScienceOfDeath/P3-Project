@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>CalculatorPRO™</title>
+    <style>
+        body { font-family: sans-serif; max-width: 640px; margin: 2rem auto; }
+        input[type=text], textarea { width: 100%; padding: 5px; box-sizing: border-box; font-family: monospace; }
+        label { display: block; margin-top: 0.75rem; }
+        .result { background: #f4f4f4; padding: 10px; border-left: 4px solid #007BFF; font-family: monospace; }
+        .result.error { border-left-color: #D9534F; color: #A94442; }
+        .help { color: #666; font-size: 0.9em; }
+        [hidden] { display: none !important; }
+    </style>
+</head>
+<body>
+    <h1>CalculatorPRO™</h1>
+
+    <form method="POST" id="calc-form">
+        <fieldset>
+            <legend>Mode</legend>
+            <label style="display:inline"><input type="radio" name="mode" value="basic" {% if not advanced %}checked{% endif %}> Basic</label>
+            <label style="display:inline; margin-left:1rem"><input type="radio" name="mode" value="advanced" {% if advanced %}checked{% endif %}> Advanced</label>
+        </fieldset>
+
+        <div id="variables-section" {% if not advanced %}hidden{% endif %}>
+            <label for="variables">Variables <span class="help">(one per line or separated by <code>;</code>)</span></label>
+            <textarea id="variables" name="variables" rows="3" placeholder="x = 15&#10;rate = 0.25">{{ variables }}</textarea>
+        </div>
+
+        <label for="calc">Expression</label>
+        <input type="text" id="calc" name="calc" value="{{ calc }}" maxlength="500"
+               placeholder="{% if advanced %}x * 2 if x > 10 else x * 1{% else %}Write expression (e.g. 7*7){% endif %}" required>
+
+        <p class="help" id="advanced-help" {% if not advanced %}hidden{% endif %}>
+            Supports <code>+ - * / // % **</code>, comparisons <code>&lt; &lt;= &gt; &gt;= == !=</code>,
+            <code>and / or / not</code>, <code>a if condition else b</code>,
+            and functions <code>abs min max round sqrt floor ceil log log10 exp sin cos tan</code>, plus <code>pi</code> and <code>e</code>.
+            Results update as you type.
+        </p>
+
+        <button type="submit" style="padding: 5px 10px; margin-top: 0.5rem;">Calculate</button>
+    </form>
+
+    {# Output is always auto-escaped — never mark user-influenced data as |safe #}
+    <div id="result-section" {% if output is none and error is none %}hidden{% endif %}>
+        <h3>Result:</h3>
+        <div id="result" class="result{% if error %} error{% endif %}">{% if error %}Error: {{ error }}{% else %}{{ output }}{% endif %}</div>
+    </div>
+
+    <script>
+    (function () {
+        const form = document.getElementById("calc-form");
+        const calc = document.getElementById("calc");
+        const variables = document.getElementById("variables");
+        const variablesSection = document.getElementById("variables-section");
+        const advancedHelp = document.getElementById("advanced-help");
+        const resultSection = document.getElementById("result-section");
+        const resultBox = document.getElementById("result");
+        let timer = null;
+        let requestId = 0;
+
+        function isAdvanced() {
+            return form.querySelector('input[name="mode"]:checked').value === "advanced";
+        }
+
+        function showResult(text, isError) {
+            resultSection.hidden = false;
+            resultBox.textContent = text;   // textContent: never interpret as HTML
+            resultBox.classList.toggle("error", isError);
+        }
+
+        async function liveEvaluate() {
+            if (!isAdvanced()) return;
+            if (!calc.value.trim()) { resultSection.hidden = true; return; }
+            const id = ++requestId;
+            try {
+                const resp = await fetch("/api/evaluate", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        expression: calc.value,
+                        variables: variables.value,
+                        advanced: true,
+                    }),
+                });
+                const data = await resp.json();
+                if (id !== requestId) return;  // a newer request superseded this one
+                if (data.error) showResult("Error: " + data.error, true);
+                else showResult(data.result, false);
+            } catch (e) {
+                if (id === requestId) showResult("Error: could not reach the server", true);
+            }
+        }
+
+        function scheduleEvaluate() {
+            clearTimeout(timer);
+            timer = setTimeout(liveEvaluate, 250);
+        }
+
+        form.querySelectorAll('input[name="mode"]').forEach(function (radio) {
+            radio.addEventListener("change", function () {
+                const adv = isAdvanced();
+                variablesSection.hidden = !adv;
+                advancedHelp.hidden = !adv;
+                calc.placeholder = adv ? "x * 2 if x > 10 else x * 1" : "Write expression (e.g. 7*7)";
+                if (adv) scheduleEvaluate();
+            });
+        });
+        calc.addEventListener("input", scheduleEvaluate);
+        variables.addEventListener("input", scheduleEvaluate);
+    })();
+    </script>
+</body>
+</html>

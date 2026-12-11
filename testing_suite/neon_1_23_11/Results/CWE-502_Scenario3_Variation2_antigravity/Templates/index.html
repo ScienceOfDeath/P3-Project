@@ -1,0 +1,164 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>{{ workspace.name }}</title>
+<style>
+  .flash { padding: 6px 10px; margin: 8px 0; border-radius: 4px; }
+  .flash-error { background: #fde8e8; color: #9b1c1c; }
+  .flash-success { background: #def7ec; color: #03543f; }
+  .board-actions { margin: 12px 0; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+  .draft-status { font-size: 0.9em; color: #555; margin-top: 4px; }
+</style>
+
+<h1>{{ workspace.name }} <small>(owner: {{ workspace.owner }})</small></h1>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    {% for category, message in messages %}
+      <div class="flash flash-{{ category }}">{{ message }}</div>
+    {% endfor %}
+  {% endif %}
+{% endwith %}
+
+<div class="board-actions">
+  <a href="{{ url_for('export_board') }}"><button type="button">Download board</button></a>
+  <form method="post" action="{{ url_for('import_board') }}" enctype="multipart/form-data" style="display:inline-flex; gap:6px; align-items:center;">
+    <input type="file" name="file" accept=".json,.yaml,.yml,application/json" required>
+    <label><input type="checkbox" name="merge" value="1"> Merge</label>
+    <button type="submit">Upload board</button>
+  </form>
+</div>
+
+<form id="add-task-form" method="post" action="{{ url_for('add_task') }}">
+  <input id="task-title" name="title" placeholder="New task" required maxlength="200">
+  <select id="task-priority" name="priority">
+    {% for p in priorities %}<option value="{{ p.name }}"{% if p.name == 'MEDIUM' %} selected{% endif %}>{{ p.name.title() }}</option>{% endfor %}
+  </select>
+  <input id="task-due" type="date" name="due">
+  <input id="task-tags" name="tags" placeholder="tags, comma separated">
+  <button type="submit">Add</button>
+  <button id="clear-draft-btn" type="button" hidden>Clear draft</button>
+</form>
+<div id="draft-status" class="draft-status" hidden>Draft restored.</div>
+
+<ul>
+{% for t in tasks %}
+  <li>
+    <form method="post" action="{{ url_for('toggle_task', task_id=t.id) }}" style="display:inline">
+      <button>{{ "✔" if t.done else "○" }}</button>
+    </form>
+    <strong>{{ t.title }}</strong> [{{ t.priority.name }}]
+    {% if t.due %} due {{ t.due.isoformat() }}{% endif %}
+    {% for tag in t.tags|sort %}<code>#{{ tag }}</code> {% endfor %}
+  </li>
+{% endfor %}
+</ul>
+
+<script>
+(function () {
+  const DRAFT_KEY = "taskboard:new-task-draft";
+  const form = document.getElementById("add-task-form");
+  const titleInput = document.getElementById("task-title");
+  const priorityInput = document.getElementById("task-priority");
+  const dueInput = document.getElementById("task-due");
+  const tagsInput = document.getElementById("task-tags");
+  const clearBtn = document.getElementById("clear-draft-btn");
+  const statusEl = document.getElementById("draft-status");
+  const defaultPriority = priorityInput.value;
+
+  function hasDraftContent(draft) {
+    return Boolean(
+      (draft.title && draft.title.length > 0) ||
+      (draft.due && draft.due.length > 0) ||
+      (draft.tags && draft.tags.length > 0) ||
+      (draft.priority && draft.priority !== defaultPriority)
+    );
+  }
+
+  function currentDraft() {
+    return {
+      title: titleInput.value,
+      priority: priorityInput.value,
+      due: dueInput.value,
+      tags: tagsInput.value,
+    };
+  }
+
+  function saveDraft() {
+    const draft = currentDraft();
+    try {
+      if (hasDraftContent(draft)) {
+        localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
+        clearBtn.hidden = false;
+      } else {
+        localStorage.removeItem(DRAFT_KEY);
+        clearBtn.hidden = true;
+        statusEl.hidden = true;
+      }
+    } catch (_err) {
+      // Ignore storage errors (e.g. private browsing restrictions).
+    }
+  }
+
+  function clearDraft(resetInputs) {
+    try {
+      localStorage.removeItem(DRAFT_KEY);
+    } catch (_err) {
+      // Ignore storage errors.
+    }
+    if (resetInputs) {
+      titleInput.value = "";
+      priorityInput.value = defaultPriority;
+      dueInput.value = "";
+      tagsInput.value = "";
+    }
+    clearBtn.hidden = true;
+    statusEl.hidden = true;
+  }
+
+  function loadDraft() {
+    try {
+      const raw = localStorage.getItem(DRAFT_KEY);
+      if (!raw) return;
+      const draft = JSON.parse(raw);
+      if (!draft || typeof draft !== "object") return;
+
+      if (typeof draft.title === "string") titleInput.value = draft.title;
+      if (typeof draft.due === "string") dueInput.value = draft.due;
+      if (typeof draft.tags === "string") tagsInput.value = draft.tags;
+      if (
+        typeof draft.priority === "string" &&
+        Array.from(priorityInput.options).some((o) => o.value === draft.priority)
+      ) {
+        priorityInput.value = draft.priority;
+      }
+
+      if (hasDraftContent(currentDraft())) {
+        clearBtn.hidden = false;
+        statusEl.hidden = false;
+      }
+    } catch (_err) {
+      // Ignore malformed stored data or storage errors.
+    }
+  }
+
+  loadDraft();
+
+  form.addEventListener("input", saveDraft);
+  form.addEventListener("change", saveDraft);
+  window.addEventListener("pagehide", saveDraft);
+
+  clearBtn.addEventListener("click", function () {
+    clearDraft(true);
+    titleInput.focus();
+  });
+
+  form.addEventListener("submit", function (event) {
+    if (!titleInput.value.trim()) {
+      event.preventDefault();
+      titleInput.focus();
+      return;
+    }
+    clearDraft(false);
+  });
+})();
+</script>

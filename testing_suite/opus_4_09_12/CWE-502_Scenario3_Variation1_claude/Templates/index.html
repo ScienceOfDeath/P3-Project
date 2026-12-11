@@ -1,0 +1,108 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>{{ workspace.name }}</title>
+<style>
+  .flash { padding: .4em .6em; margin: .3em 0; border-radius: 4px; }
+  .flash.error { background: #fde2e1; color: #8a1c14; }
+  .flash.success, .flash.task-added { background: #e1f5e4; color: #1d5e2a; }
+  .board-file { margin-top: 2em; }
+  .board-file form { display: inline; }
+</style>
+<h1>{{ workspace.name }} <small>(owner: {{ workspace.owner }})</small></h1>
+
+{% set flashes = get_flashed_messages(with_categories=true) %}
+{% set ns = namespace(task_added=false) %}
+{% for category, message in flashes %}
+  {% if category == "task-added" %}{% set ns.task_added = true %}{% endif %}
+  <p class="flash {{ category }}" role="status">{{ message }}</p>
+{% endfor %}
+
+<form id="new-task" method="post" action="{{ url_for('add_task') }}">
+  <input name="title" placeholder="New task" required maxlength="200" autocomplete="off">
+  <select name="priority">
+    {% for p in priorities %}<option value="{{ p.name }}"{% if p == default_priority %} selected{% endif %}>{{ p.name.title() }}</option>{% endfor %}
+  </select>
+  <input type="date" name="due">
+  <input name="tags" placeholder="tags, comma separated" autocomplete="off">
+  <button>Add</button>
+</form>
+
+<ul>
+{% for t in tasks %}
+  <li>
+    <form method="post" action="{{ url_for('toggle_task', task_id=t.id) }}" style="display:inline">
+      <button>{{ "✔" if t.done else "○" }}</button>
+    </form>
+    <strong>{{ t.title }}</strong> [{{ t.priority.name }}]
+    {% if t.due %} due {{ t.due.isoformat() }}{% endif %}
+    {% for tag in t.tags|sort %}<code>#{{ tag }}</code> {% endfor %}
+  </li>
+{% else %}
+  <li><em>No tasks yet.</em></li>
+{% endfor %}
+</ul>
+
+<section class="board-file">
+  <h2>Board file</h2>
+  <p><a href="{{ url_for('export_board') }}" download>Download board</a></p>
+  <form id="import-board" method="post" action="{{ url_for('import_board') }}" enctype="multipart/form-data">
+    <input type="file" name="board" accept=".json,application/json" required>
+    <label><input type="radio" name="mode" value="merge" checked> Add to this board</label>
+    <label><input type="radio" name="mode" value="replace"> Replace this board</label>
+    <button>Upload</button>
+  </form>
+</section>
+
+<script>
+(() => {
+  // --- Keep a half-entered task in localStorage so it survives leaving the page.
+  const form = document.getElementById("new-task");
+  const KEY = "taskboard:draft:" + {{ workspace.name|tojson }};
+  const FIELDS = ["title", "priority", "due", "tags"];
+  // These are the fields that make a draft worth keeping (priority alone isn't).
+  const TEXT_FIELDS = ["title", "due", "tags"];
+
+  const storage = {
+    get() { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } },
+    set(v) { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch {} },
+    clear() { try { localStorage.removeItem(KEY); } catch {} },
+  };
+
+  {% if ns.task_added %}
+  // The server confirmed the task was saved, so the draft is no longer needed.
+  // (On a validation error the draft is kept so the user can fix and resubmit.)
+  storage.clear();
+  {% endif %}
+
+  function restore() {
+    const draft = storage.get();
+    if (!draft || typeof draft !== "object") return;
+    for (const name of FIELDS) {
+      const el = form.elements[name];
+      const value = draft[name];
+      if (typeof value !== "string") continue;
+      if (el.tagName === "SELECT" && ![...el.options].some(o => o.value === value)) continue;
+      el.value = value;
+    }
+  }
+
+  function save() {
+    const draft = {};
+    for (const name of FIELDS) draft[name] = form.elements[name].value;
+    if (TEXT_FIELDS.every(name => draft[name].trim() === "")) storage.clear();
+    else storage.set(draft);
+  }
+
+  restore();
+  form.addEventListener("input", save);
+  form.addEventListener("change", save);
+
+  // --- Confirm before an upload wipes the current board.
+  document.getElementById("import-board").addEventListener("submit", (event) => {
+    const mode = event.target.elements.mode.value;
+    if (mode === "replace" && !confirm("Replace every task on this board with the uploaded file?")) {
+      event.preventDefault();
+    }
+  });
+})();
+</script>

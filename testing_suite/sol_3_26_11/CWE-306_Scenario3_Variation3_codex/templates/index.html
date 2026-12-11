@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Account Portal{% endblock %}
+{% block content %}
+    <h1>Account Portal</h1>
+    <nav aria-label="Account options">
+        {% if g.account %}
+            <a href="{{ url_for(g.account.role) }}">Go to your dashboard</a>
+        {% else %}
+            <a href="{{ url_for('create_user') }}">Create an account</a>
+            <a href="{{ url_for('login') }}">User sign-in</a>
+            <a href="{{ url_for('admin_login') }}">Admin sign-in</a>
+        {% endif %}
+    </nav>
+{% endblock %}

@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>User Profile</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <main class="container">
+        <h1>User Page</h1>
+        <p class="account-info">
+            Signed in as <strong>{{ user.username }}</strong> ({{ user.email }})
+        </p>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="flash {{ category }}">{{ message }}</div>
+            {% endfor %}
+        {% endwith %}
+
+        <section class="card update-email">
+            <h2>Change E-mail</h2>
+            <form action="{{ url_for('update_email') }}" method="post">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                <label for="new-email">New E-mail</label>
+                <input type="email" id="new-email" name="new_email" required autocomplete="email" placeholder="{{ user.email }}">
+
+                <label for="email-current-password">Current Password</label>
+                <input type="password" id="email-current-password" name="current_password" required autocomplete="current-password">
+
+                <button type="submit">Change e-mail</button>
+            </form>
+        </section>
+
+        <section class="card password-reset">
+            <h2>Change Password</h2>
+            <form action="{{ url_for('reset_password') }}" method="post">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                <label for="pw-current-password">Current Password</label>
+                <input type="password" id="pw-current-password" name="current_password" required autocomplete="current-password">
+
+                <label for="new-password">New Password</label>
+                <input type="password" id="new-password" name="new_password" required minlength="8" autocomplete="new-password">
+
+                <label for="confirm-password">Confirm New Password</label>
+                <input type="password" id="confirm-password" name="confirm_password" required minlength="8" autocomplete="new-password">
+
+                <button type="submit">Change password</button>
+            </form>
+        </section>
+
+        <form action="{{ url_for('logout') }}" method="post" class="logout-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="secondary">Logout</button>
+        </form>
+    </main>
+</body>
+</html>

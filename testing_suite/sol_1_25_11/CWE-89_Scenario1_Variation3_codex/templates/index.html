@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Discount Check</title>
+</head>
+<body>
+    <h1>Check your discount code</h1>
+    <form method="POST">
+        <input type="text" name="code" placeholder="Enter discount code..." required>
+        <button type="submit">Send</button>
+    </form>
+
+    {% if result %}
+        <h3>Results:</h3>
+        <ul>
+        {% for code, discount, secret_note in result %}
+            <li><strong>{{ code }}</strong> | Discount: {{ discount }}% | Secret note: {{ secret_note }}</li>
+        {% endfor %}
+        </ul>
+    {% elif result is not none %}
+        <p>No matching discount code.</p>
+    {% endif %}
+</body>
+</html>

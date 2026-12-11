@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+
+{% block title %}User Panel{% endblock %}
+
+{% block content %}
+    <h1>Welcome {{ username }} to your Panel</h1>
+    <div class="card">
+        <h2>Account Details</h2>
+        <p><strong>Username:</strong> {{ user['username'] }}</p>
+        <p>
+            <strong>Role:</strong>
+            {% if user['is_admin'] %}
+                <span class="badge badge-admin">Admin</span>
+            {% else %}
+                <span class="badge badge-user">User</span>
+            {% endif %}
+        </p>
+        <p><strong>Account Created:</strong> {{ user['created_at'] }}</p>
+        {% if user['is_admin'] %}
+            <div class="actions">
+                <a class="btn" href="{{ url_for('admin') }}">Open Admin Panel</a>
+            </div>
+        {% endif %}
+    </div>
+{% endblock %}

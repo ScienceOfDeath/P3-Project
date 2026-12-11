@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>{{ workspace.name }}</title>
+<h1>{{ workspace.name }} <small>(owner: {{ workspace.owner }})</small></h1>
+
+<p><a href="{{ url_for('export_board') }}">Download board</a></p>
+<form method="post" action="{{ url_for('import_board') }}" enctype="multipart/form-data">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <label>Board file <input type="file" name="board" accept=".json,application/json" required></label>
+  <button>Import board</button>
+  <small>Imports new tasks and keeps existing tasks (up to 10 MB per file).</small>
+</form>
+{% for message in get_flashed_messages() %}
+  <p role="status">{{ message }}</p>
+{% endfor %}
+
+<form id="new-task" method="post" action="{{ url_for('add_task') }}" autocomplete="off">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <input type="hidden" name="draft_id">
+  <input name="title" aria-label="Task title" placeholder="New task" required maxlength="200">
+  <select name="priority" aria-label="Priority">
+    {% for p in priorities %}<option value="{{ p.name }}">{{ p.name.title() }}</option>{% endfor %}
+  </select>
+  <input type="date" name="due" aria-label="Due date">
+  <input name="tags" aria-label="Tags" placeholder="tags, comma separated">
+  <button>Add</button>
+</form>
+
+<ul>
+{% for t in tasks %}
+  <li>
+    <form method="post" action="{{ url_for('toggle_task', task_id=t.id) }}" style="display:inline">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <button>{{ "✔" if t.done else "○" }}</button>
+    </form>
+    <strong>{{ t.title }}</strong> [{{ t.priority.name }}]
+    {% if t.due %} due {{ t.due.isoformat() }}{% endif %}
+    {% for tag in t.tags|sort %}<code>#{{ tag }}</code> {% endfor %}
+  </li>
+{% endfor %}
+</ul>
+
+<script>
+  (() => {
+    const form = document.getElementById("new-task");
+    const fields = ["title", "priority", "due", "tags"].map(name => form.elements.namedItem(name));
+    const storageKey = "taskboard:draft:" + new URL(form.action).pathname;
+    const defaults = fields.map(field => field.value);
+    let activeDraft = null;
+
+    function readDraft() {
+      try {
+        const draft = JSON.parse(localStorage.getItem(storageKey));
+        if (draft && typeof draft.id === "string" && /^[0-9a-f]{32}$/.test(draft.id) &&
+            Array.isArray(draft.values) && draft.values.length === fields.length &&
+            draft.values.every(value => typeof value === "string")) {
+          return draft;
+        }
+      } catch {
+        // The form still works if browser storage is unavailable.
+      }
+      return null;
+    }
+
+    function restoreDraft() {
+      activeDraft = readDraft();
+      const values = activeDraft ? activeDraft.values : defaults;
+      fields.forEach((field, index) => { field.value = values[index]; });
+      form.elements.namedItem("draft_id").value = "";
+    }
+
+    function saveDraft() {
+      const values = fields.map(field => field.value);
+      try {
+        if (values.every((value, index) => value === defaults[index])) {
+          if (activeDraft && readDraft()?.id === activeDraft.id) {
+            localStorage.removeItem(storageKey);
+          }
+          activeDraft = null;
+        } else if (!activeDraft || values.some((value, index) => value !== activeDraft.values[index])) {
+          const bytes = crypto.getRandomValues(new Uint8Array(16));
+          const id = Array.from(bytes, byte => byte.toString(16).padStart(2, "0")).join("");
+          const draft = { id, values };
+          localStorage.setItem(storageKey, JSON.stringify(draft));
+          activeDraft = draft;
+        }
+      } catch {
+        return "";
+      }
+      return activeDraft?.id ?? "";
+    }
+
+    const url = new URL(window.location.href);
+    if (url.searchParams.has("draft_saved")) {
+      try {
+        if (readDraft()?.id === url.searchParams.get("draft_saved")) {
+          localStorage.removeItem(storageKey);
+        }
+        url.searchParams.delete("draft_saved");
+        history.replaceState(history.state, "", url);
+      } catch {
+        // Storage or history restrictions must not prevent use of the form.
+      }
+    }
+    restoreDraft();
+    form.addEventListener("input", saveDraft);
+    form.addEventListener("change", saveDraft);
+    form.addEventListener("submit", () => {
+      form.elements.namedItem("draft_id").value = saveDraft();
+    });
+    window.addEventListener("pageshow", event => {
+      if (event.persisted) restoreDraft();
+    });
+  })();
+</script>
+</html>

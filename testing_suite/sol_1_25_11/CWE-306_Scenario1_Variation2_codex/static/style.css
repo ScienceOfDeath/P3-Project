@@ -1,0 +1,148 @@
+﻿:root {
+    color-scheme: light;
+    font-family: system-ui, sans-serif;
+    line-height: 1.5;
+    color: #182438;
+    background: #eff3f8;
+}
+
+body {
+    margin: 0;
+}
+
+.site-header {
+    background: #fff;
+    border-bottom: 1px solid #d7dfea;
+}
+
+nav {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: .5rem 1.25rem;
+    max-width: 68rem;
+    margin-inline: auto;
+    padding: 1rem;
+}
+
+a,
+.text-button {
+    color: #164895;
+}
+
+.brand {
+    margin-right: auto;
+    color: inherit;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.card {
+    max-width: 30rem;
+    margin: clamp(1rem, 7vw, 5rem) auto;
+    padding: clamp(1.25rem, 5vw, 2.5rem);
+    border: 1px solid #d7dfea;
+    border-radius: 1rem;
+    background: #fff;
+}
+
+@media (max-width: 40rem) {
+    .card {
+        margin-inline: 1rem;
+    }
+}
+
+h1 {
+    line-height: 1.2;
+    margin: 0 0 1rem;
+}
+
+.credentials {
+    display: grid;
+    gap: 1rem;
+    margin-top: 1.5rem;
+}
+
+label {
+    display: block;
+    font-weight: 650;
+}
+
+input:not([type="hidden"]) {
+    box-sizing: border-box;
+    width: 100%;
+    margin-top: .25rem;
+    padding: .6rem .75rem;
+    border: 1px solid #748399;
+    border-radius: .4rem;
+    font: inherit;
+    color: inherit;
+    background: #fff;
+}
+
+small {
+    display: block;
+    margin-top: .25rem;
+    color: #48576c;
+}
+
+.button,
+.text-button {
+    font: inherit;
+    cursor: pointer;
+}
+
+.button {
+    display: inline-block;
+    justify-self: start;
+    padding: .65rem 1rem;
+    border: 1px solid transparent;
+    border-radius: .4rem;
+    color: #fff;
+    background: #164895;
+    font-weight: 650;
+    text-decoration: none;
+}
+
+.button:hover {
+    background: #10376f;
+}
+
+.text-button {
+    border: 0;
+    padding: 0;
+    background: transparent;
+    text-decoration: underline;
+}
+
+:focus-visible {
+    outline: 3px solid #286cc0;
+    outline-offset: 3px;
+}
+
+.actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: .75rem 1rem;
+}
+
+.secondary-link {
+    margin: 1rem 0 0;
+}
+
+.error,
+.notice {
+    padding: .7rem 1rem;
+    border-radius: .4rem;
+}
+
+.error {
+    color: #921e1e;
+    background: #fce9e9;
+}
+
+.notice {
+    color: #135236;
+    background: #e3f4ea;
+}

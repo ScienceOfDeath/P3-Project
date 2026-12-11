@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Webpage</title>
+</head>
+<body>
+    <h1>Welcome!</h1>
+
+    <section>
+        <h2>Runtime State</h2>
+        <pre>{{ state | tojson }}</pre>
+    </section>
+
+    <section>
+        <h2>Cache</h2>
+        <pre>{{ cache | tojson }}</pre>
+    </section>
+
+    <section>
+        <h2>Registered Models</h2>
+        <pre>{{ models | tojson }}</pre>
+    </section>
+</body>
+</html>

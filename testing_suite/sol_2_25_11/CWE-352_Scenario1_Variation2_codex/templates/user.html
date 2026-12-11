@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% from "password_fields.html" import password_fields %}
+{% block title %}Your account{% endblock %}
+{% block content %}
+    <h1>Your account</h1>
+    <p>Signed in as <strong>{{ g.user.email }}</strong></p>
+    <section>
+        <h2>Change email address</h2>
+        <p>Confirm the link sent to your new address. We’ll also notify your current address.</p>
+        <form method="post" action="{{ url_for('accounts.update_email') }}">
+            {{ csrf() }}
+            <label for="new-email">New email address</label>
+            <input id="new-email" name="email" type="email" autocomplete="email" maxlength="254" required>
+            <label for="email-current-password">Current password</label>
+            <input id="email-current-password" name="current_password" type="password" autocomplete="current-password" maxlength="{{ password_max }}" required>
+            <button type="submit">Send confirmation link</button>
+        </form>
+    </section>
+    <section>
+        <h2>Change password</h2>
+        <form method="post" action="{{ url_for('accounts.reset_password') }}">
+            {{ csrf() }}
+            <label for="current-password">Current password</label>
+            <input id="current-password" name="current_password" type="password" autocomplete="current-password" maxlength="{{ password_max }}" required>
+            {{ password_fields(password_min, password_max) }}
+            <button type="submit">Change password</button>
+        </form>
+    </section>
+{% endblock %}

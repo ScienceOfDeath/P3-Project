@@ -1,0 +1,140 @@
+:root {
+  color-scheme: light;
+  font-family: system-ui, sans-serif;
+  color: #1e2a25;
+  background: #f4f6f1;
+  line-height: 1.5;
+}
+
+* { box-sizing: border-box; }
+
+body { margin: 0; }
+
+.shell {
+  max-width: 46rem;
+  width: calc(100% - 2rem);
+  margin-inline: auto;
+}
+
+.site-header {
+  background: #fff;
+  border-bottom: 1px solid #d9e0d9;
+}
+
+.header-layout, .board-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.header-layout { padding-block: 1rem; }
+
+.brand {
+  color: inherit;
+  font-weight: 750;
+  text-decoration: none;
+}
+
+nav {
+  display: flex;
+  gap: 1rem;
+}
+
+nav a { color: #385749; }
+
+nav a[aria-current="page"] {
+  font-weight: 700;
+  text-underline-offset: 0.3em;
+}
+
+main { padding-block: clamp(2rem, 6vw, 4rem); }
+
+h1 {
+  font-family: Georgia, serif;
+  font-size: clamp(2.25rem, 7vw, 3.5rem);
+  line-height: 1.1;
+  letter-spacing: -0.035em;
+}
+
+h1, .board-heading { margin: 0 0 1.5rem; }
+.board-heading h1 { margin: 0; }
+
+.panel {
+  background: #fff;
+  border: 1px solid #d9e0d9;
+  border-radius: 0.85rem;
+  padding: clamp(1rem, 4vw, 1.75rem);
+}
+
+.field { margin-bottom: 1.25rem; }
+
+label {
+  display: block;
+  margin-bottom: 0.4rem;
+  font-weight: 650;
+}
+
+input, textarea {
+  display: block;
+  width: 100%;
+  padding: 0.7rem 0.8rem;
+  border: 1px solid #82938a;
+  border-radius: 0.45rem;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+}
+
+textarea { resize: vertical; }
+
+:focus-visible {
+  outline: 2px solid #205c46;
+  outline-offset: 3px;
+}
+
+.hint, .error {
+  margin-block: 0.4rem 0;
+  font-size: 0.9rem;
+}
+
+.hint { color: #495e53; }
+.error { color: #a02323; }
+form > .error { margin: 0 0 1.25rem; }
+[aria-invalid="true"] { border-color: #a02323; }
+
+.button {
+  display: inline-block;
+  padding: 0.7rem 1rem;
+  border: 1px solid transparent;
+  border-radius: 0.45rem;
+  background: #205c46;
+  color: #fff;
+  font: inherit;
+  font-weight: 650;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.button:hover { background: #174534; }
+
+.comments {
+  display: grid;
+  gap: 0.75rem;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.comments h2 {
+  font-size: 1.05rem;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.message {
+  margin: 0.35rem 0 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

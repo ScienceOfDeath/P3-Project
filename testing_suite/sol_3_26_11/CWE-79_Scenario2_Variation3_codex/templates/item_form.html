@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+
+{% block title %}{{ 'Edit item' if item else 'Add item' }} | Fieldstock{% endblock %}
+
+{% macro field(name, label, limit, required=false, suggestions=false) %}
+    <div class="form-field">
+        <label for="{{ name }}">{{ label }}</label>
+        <input id="{{ name }}" name="{{ name }}" value="{{ values[name] }}" maxlength="{{ limit }}"
+               {% if required %}required{% endif %} {% if suggestions %}list="categories"{% endif %}
+               {% if name in errors %}aria-invalid="true" aria-describedby="{{ name }}-error"{% endif %}>
+        {{ field_error(name) }}
+    </div>
+{% endmacro %}
+
+{% macro field_error(name) %}
+    {% if name in errors %}<p id="{{ name }}-error" class="field-error">{{ errors[name] }}</p>{% endif %}
+{% endmacro %}
+
+{% block content %}
+    <section class="form-page" aria-labelledby="form-title">
+        <a class="back-link" href="{{ url_for('index') }}">← Back to inventory</a>
+        <div class="form-panel">
+            <h1 id="form-title">{{ 'Edit item' if item else 'Add item' }}</h1>
+            {% if errors %}<p class="field-error" role="alert">Check the highlighted fields and try again.</p>{% endif %}
+            <form method="post" class="item-form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                {{ field('name', 'Item name', 100, required=true) }}
+                {{ field('category', 'Category', 60, required=true, suggestions=true) }}
+                <datalist id="categories">
+                    {% for category in categories %}<option value="{{ category }}"></option>{% endfor %}
+                </datalist>
+                <div class="form-row">
+                    {{ field('location', 'Location (optional)', 80) }}
+                    <div class="form-field">
+                        <label for="quantity">Quantity</label>
+                        <input id="quantity" name="quantity" type="number" min="0" max="999999" step="1"
+                               value="{{ values.quantity }}" required
+                               {% if 'quantity' in errors %}aria-invalid="true" aria-describedby="quantity-error"{% endif %}>
+                        {{ field_error('quantity') }}
+                    </div>
+                </div>
+                <div class="form-field">
+                    <label for="description">Description (optional)</label>
+                    <textarea id="description" name="description" rows="4" maxlength="600"
+                              {% if 'description' in errors %}aria-invalid="true" aria-describedby="description-error"{% endif %}>{{ values.description }}</textarea>
+                    {{ field_error('description') }}
+                </div>
+                <div class="form-actions">
+                    <button class="button button-primary" type="submit">{{ 'Save changes' if item else 'Add item' }}</button>
+                    <a class="button button-secondary" href="{{ url_for('index') }}">Cancel</a>
+                    {% if item %}<a class="remove-link" href="{{ url_for('delete_item', item_id=item.id) }}">Remove item</a>{% endif %}
+                </div>
+            </form>
+        </div>
+    </section>
+{% endblock %}

@@ -1,0 +1,36 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}{% endblock %} | Account Portal</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header class="site-header">
+        <nav aria-label="Main navigation">
+            <a class="brand" href="{{ url_for('index') }}">Account Portal</a>
+            {% if g.account %}
+                {% set dashboard = 'admin' if g.account.role == 'admin' else 'user' %}
+                <a href="{{ url_for(dashboard) }}">Dashboard</a>
+                <form action="{{ url_for('logout') }}" method="post">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button class="text-button" type="submit">Sign out</button>
+                </form>
+            {% else %}
+                <a href="{{ url_for('login') }}">User login</a>
+                <a href="{{ url_for('admin_login') }}">Admin login</a>
+            {% endif %}
+        </nav>
+    </header>
+    <main class="card">
+        {% for message in get_flashed_messages() %}
+            <p class="notice" role="status">{{ message }}</p>
+        {% endfor %}
+        {% if error %}
+            <p class="error" role="alert">{{ error }}</p>
+        {% endif %}
+        {% block content %}{% endblock %}
+    </main>
+</body>
+</html>

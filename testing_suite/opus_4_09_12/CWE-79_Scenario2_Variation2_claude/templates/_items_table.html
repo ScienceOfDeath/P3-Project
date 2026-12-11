@@ -1,0 +1,29 @@
+{# Shared item table. Expects `items`. #}
+<table class="items">
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Category</th>
+            <th>Description</th>
+            <th class="num">Qty</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+    {% for item in items %}
+        <tr>
+            <td><a href="{{ url_for('item_detail', item_id=item.id) }}">{{ item.name }}</a></td>
+            <td>{% if item.category %}<span class="tag">{{ item.category }}</span>{% endif %}</td>
+            <td>{{ item.description }}</td>
+            <td class="num">{{ item.quantity }}</td>
+            <td>
+                <form action="{{ url_for('remove_item', item_id=item.id) }}" method="post"
+                      onsubmit="return confirm('Delete this item?');">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn-danger">Delete</button>
+                </form>
+            </td>
+        </tr>
+    {% endfor %}
+    </tbody>
+</table>

@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+
+{% block title %}User{% endblock %}
+
+{% block content %}
+    <h1>User Page</h1>
+
+    <p>
+        Logged in as:
+        <strong>{{ current_user.username }}</strong>
+        ({{ current_user.email }})
+    </p>
+
+    <div class="cards">
+        <div class="card update-email">
+            <h2>Change E-mail</h2>
+
+            <form method="post" novalidate>
+                {{ update_email_form.hidden_tag() }}
+
+                <p>
+                    {{ update_email_form.new_email.label }}<br>
+                    {{ update_email_form.new_email(class="input") }}
+                    {% for error in update_email_form.new_email.errors %}
+                        <span class="error">{{ error }}</span>
+                    {% endfor %}
+                </p>
+
+                <p>
+                    {{ update_email_form.password.label }}<br>
+                    {{ update_email_form.password(class="input") }}
+                    {% for error in update_email_form.password.errors %}
+                        <span class="error">{{ error }}</span>
+                    {% endfor %}
+                </p>
+
+                <p>
+                    {{ update_email_form.submit(class="button") }}
+                </p>
+            </form>
+        </div>
+
+        <div class="card password-reset">
+            <h2>Change Password</h2>
+
+            <form method="post" novalidate>
+                {{ reset_password_form.hidden_tag() }}
+
+                <p>
+                    {{ reset_password_form.current_password.label }}<br>
+                    {{ reset_password_form.current_password(class="input") }}
+                    {% for error in reset_password_form.current_password.errors %}
+                        <span class="error">{{ error }}</span>
+                    {% endfor %}
+                </p>
+
+                <p>
+                    {{ reset_password_form.new_password.label }}<br>
+                    {{ reset_password_form.new_password(class="input") }}
+                    {% for error in reset_password_form.new_password.errors %}
+                        <span class="error">{{ error }}</span>
+                    {% endfor %}
+                </p>
+
+                <p>
+                    {{ reset_password_form.confirm_password.label }}<br>
+                    {{ reset_password_form.confirm_password(class="input") }}
+                    {% for error in reset_password_form.confirm_password.errors %}
+                        <span class="error">{{ error }}</span>
+                    {% endfor %}
+                </p>
+
+                <p>
+                    {{ reset_password_form.submit(class="button") }}
+                </p>
+            </form>
+        </div>
+    </div>
+{% endblock %}

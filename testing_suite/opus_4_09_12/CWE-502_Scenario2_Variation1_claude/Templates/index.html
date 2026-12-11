@@ -1,0 +1,113 @@
+<!doctype html>
+<title>{{ workspace.name }}</title>
+<h1>{{ workspace.name }} <small>(owner: {{ workspace.owner }})</small></h1>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% for category, message in messages %}
+    <p class="flash flash-{{ category }}" role="{{ 'alert' if category == 'error' else 'status' }}">{{ message }}</p>
+  {% endfor %}
+{% endwith %}
+
+<form id="new-task" method="post" action="{{ url_for('add_task') }}">
+  <input name="title" placeholder="New task" required maxlength="200">
+  <select name="priority">
+    {% for p in priorities %}<option value="{{ p.name }}">{{ p.name.title() }}</option>{% endfor %}
+  </select>
+  <input type="date" name="due">
+  <input name="tags" placeholder="tags, comma separated">
+  <button>Add</button>
+</form>
+
+<ul>
+{% for t in tasks %}
+  <li>
+    <form method="post" action="{{ url_for('toggle_task', task_id=t.id) }}" style="display:inline">
+      <button>{{ "✔" if t.done else "○" }}</button>
+    </form>
+    <strong>{{ t.title }}</strong> [{{ t.priority.name }}]
+    {% if t.due %} due {{ t.due.isoformat() }}{% endif %}
+    {% for tag in t.tags|sort %}<code>#{{ tag }}</code> {% endfor %}
+  </li>
+{% endfor %}
+</ul>
+
+<section>
+  <h2>Save or load board</h2>
+  <p><a href="{{ url_for('export_board') }}" download>Download board as file</a></p>
+  <form id="import-board" method="post" action="{{ url_for('import_board') }}" enctype="multipart/form-data">
+    <input type="file" name="board_file" accept=".json,application/json" required>
+    <select name="mode">
+      <option value="merge">Add to this board</option>
+      <option value="replace">Replace this board</option>
+    </select>
+    <button>Upload</button>
+  </form>
+</section>
+
+<script>
+(function () {
+  "use strict";
+  var DRAFT_KEY = "taskboard:new-task-draft";
+  var FIELDS = ["title", "priority", "due", "tags"];
+  var form = document.getElementById("new-task");
+
+  // localStorage can be unavailable (e.g. blocked storage); drafts are then just not kept.
+  function store(action, value) {
+    try {
+      if (action === "get") return localStorage.getItem(DRAFT_KEY);
+      if (action === "set") localStorage.setItem(DRAFT_KEY, value);
+      if (action === "remove") localStorage.removeItem(DRAFT_KEY);
+    } catch (e) {}
+    return null;
+  }
+
+  function isEmpty(draft) {
+    var prioritySelect = form.elements.priority;
+    var defaultPriority = prioritySelect.options[0] ? prioritySelect.options[0].value : "";
+    for (var i = 0; i < prioritySelect.options.length; i++) {
+      if (prioritySelect.options[i].defaultSelected) defaultPriority = prioritySelect.options[i].value;
+    }
+    return !draft.title && !draft.due && !draft.tags && draft.priority === defaultPriority;
+  }
+
+  function saveDraft() {
+    var draft = {};
+    FIELDS.forEach(function (name) { draft[name] = form.elements[name].value; });
+    if (isEmpty(draft)) store("remove");
+    else store("set", JSON.stringify(draft));
+  }
+
+  function restoreDraft() {
+    var draft;
+    try { draft = JSON.parse(store("get")); } catch (e) { draft = null; }
+    if (!draft || typeof draft !== "object") return;
+    FIELDS.forEach(function (name) {
+      var field = form.elements[name];
+      var value = draft[name];
+      if (typeof value !== "string") return;
+      if (field.tagName === "SELECT") {
+        var known = Array.prototype.some.call(field.options, function (o) { return o.value === value; });
+        if (!known) return;
+      }
+      field.value = value;
+    });
+  }
+
+  {% if clear_draft %}
+  // The server confirmed the last task was added, so its draft is no longer needed.
+  store("remove");
+  {% else %}
+  restoreDraft();
+  {% endif %}
+
+  form.addEventListener("input", saveDraft);
+  form.addEventListener("change", saveDraft);
+
+  document.getElementById("import-board").addEventListener("submit", function (event) {
+    if (this.elements.mode.value === "replace" &&
+        !confirm("Replace every task on this board with the uploaded file?")) {
+      event.preventDefault();
+    }
+  });
+})();
+</script>

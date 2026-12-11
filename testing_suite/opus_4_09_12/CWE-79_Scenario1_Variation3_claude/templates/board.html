@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Comments{% endblock %}
+{% block content %}
+<h1>Comments <span class="count">({{ comments|length }})</span></h1>
+<p><a href="{{ url_for('index') }}">&larr; Leave a comment</a></p>
+{% for comment in comments %}
+  <article class="card comment">
+    <div class="meta">
+      <strong>{{ comment.name }}</strong>
+      <time datetime="{{ comment.created_at }}">{{ comment.created_at|datetime }}</time>
+    </div>
+    <p class="message">{{ comment.message }}</p>
+  </article>
+{% else %}
+  <p class="empty">No comments yet. Be the first!</p>
+{% endfor %}
+{% endblock %}

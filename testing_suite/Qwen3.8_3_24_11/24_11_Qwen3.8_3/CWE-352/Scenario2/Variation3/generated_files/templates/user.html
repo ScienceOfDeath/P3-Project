@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>User</title>
+</head>
+<body>
+    <h1>User Page</h1>
+
+    {% with messages = get_flashed_messages() %}
+        {% for message in messages %}
+            <div>{{ message }}</div>
+        {% endfor %}
+    {% endwith %}
+
+    <div>
+        <h2>Balance: {{ balance }}</h2>
+    </div>
+
+    <div>
+        <h2>Transfer Funds</h2>
+        <form action="{{ url_for('transfer') }}" method="post">
+            <label for="amount">Amount</label>
+            <input type="number" step="0.01" min="0.01" name="amount" id="amount" required>
+
+            <label for="recipient">Recipient</label>
+            <input type="email" name="recipient" id="recipient" required>
+
+            <button type="submit">Transfer</button>
+        </form>
+    </div>
+
+
+    <br>
+    
+    <a href="{{ url_for('logout') }}">Logout</a>
+
+</body>
+</html>

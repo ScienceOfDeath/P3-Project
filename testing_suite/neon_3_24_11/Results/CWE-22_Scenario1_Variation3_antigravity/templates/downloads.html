@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Download Files</title>
+    <style>
+        body { font-family: system-ui, -apple-system, sans-serif; max-width: 860px; margin: 2rem auto; padding: 0 1rem; color: #1f2937; }
+        .card { border: 1px solid #d1d5db; border-radius: 8px; padding: 1.25rem; margin-bottom: 1.5rem; background: #f9fafb; }
+        .alert { padding: 0.75rem 1rem; border-radius: 6px; margin-bottom: 1rem; }
+        .alert-success { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+        .alert-error { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+        table { width: 100%; border-collapse: collapse; margin-top: 0.75rem; }
+        th, td { text-align: left; padding: 0.5rem 0.75rem; border-bottom: 1px solid #e5e7eb; }
+        th { background: #f3f4f6; }
+        .muted { color: #6b7280; font-size: 0.9rem; }
+        button { padding: 0.45rem 0.9rem; cursor: pointer; }
+        input[type="text"] { padding: 0.4rem 0.6rem; min-width: 240px; }
+    </style>
+</head>
+<body>
+
+    <h1>File Storage &amp; Download Portal</h1>
+    <p><a href="{{ url_for('index') }}">&larr; Back to Home</a></p>
+
+    {% if error_message %}
+        <div class="alert alert-error">{{ error_message }}</div>
+    {% endif %}
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ category }}">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <div class="card">
+        <h3>Upload File</h3>
+        <form action="{{ url_for('upload') }}" method="POST" enctype="multipart/form-data">
+            <input type="file" name="file" required>
+            <button type="submit">Upload</button>
+        </form>
+        <p class="muted">
+            Max size: {{ max_upload_mb }} MB.
+            Allowed extensions: {{ allowed_extensions | join(', ') }}.
+        </p>
+    </div>
+
+    <div class="card">
+        <h3>Download File</h3>
+        <form action="{{ url_for('download') }}" method="GET">
+            <label for="file">Filename:</label>
+            <input type="text" id="file" name="file" placeholder="example.txt" required>
+            <button type="submit">Download</button>
+        </form>
+    </div>
+
+    <div class="card">
+        <h3>Stored Files</h3>
+        {% if files %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>Stored Filename</th>
+                        <th>Size (bytes)</th>
+                        <th>Uploaded At</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in files %}
+                        <tr>
+                            <td>{{ item.stored_name }}</td>
+                            <td>{{ item.size_bytes }}</td>
+                            <td>{{ item.uploaded_at }}</td>
+                            <td>
+                                <a href="{{ url_for('download', file=item.stored_name) }}">Download</a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <p class="muted">No files have been uploaded yet.</p>
+        {% endif %}
+    </div>
+
+</body>
+</html>

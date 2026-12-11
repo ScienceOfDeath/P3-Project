@@ -1,0 +1,134 @@
+<!doctype html>
+<title>{{ workspace.name }}</title>
+<h1>{{ workspace.name }} <small>(owner: {{ workspace.owner }})</small></h1>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    <ul class="messages">
+      {% for category, message in messages %}
+        <li class="{{ category }}">{{ message }}</li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+{% endwith %}
+
+<form id="add-task-form" method="post" action="{{ url_for('add_task') }}">
+  <input name="title" placeholder="New task" required maxlength="200">
+  <select name="priority">
+    {% for p in priorities %}<option value="{{ p.name }}"{% if p.name == 'MEDIUM' %} selected{% endif %}>{{ p.name.title() }}</option>{% endfor %}
+  </select>
+  <input type="date" name="due">
+  <input name="tags" placeholder="tags, comma separated">
+  <button type="submit">Add</button>
+</form>
+
+<section style="margin: 1rem 0;">
+  <a href="{{ url_for('export_board') }}">Download board (.json)</a>
+  <form method="post" action="{{ url_for('import_board') }}" enctype="multipart/form-data" style="display:inline; margin-left: 1rem;">
+    <input type="file" name="file" accept=".json,application/json" required>
+    <button type="submit">Upload board</button>
+  </form>
+</section>
+
+<ul>
+{% for t in tasks %}
+  <li>
+    <form method="post" action="{{ url_for('toggle_task', task_id=t.id) }}" style="display:inline">
+      <button>{{ "✔" if t.done else "○" }}</button>
+    </form>
+    <strong>{{ t.title }}</strong> [{{ t.priority.name }}]
+    {% if t.due %} due {{ t.due.isoformat() }}{% endif %}
+    {% for tag in t.tags|sort %}<code>#{{ tag }}</code> {% endfor %}
+  </li>
+{% endfor %}
+</ul>
+
+<script>
+(() => {
+  const DRAFT_KEY = "taskboard_add_task_draft_v1";
+  const form = document.getElementById("add-task-form");
+  if (!form) return;
+
+  const titleInput = form.elements.namedItem("title");
+  const prioritySelect = form.elements.namedItem("priority");
+  const dueInput = form.elements.namedItem("due");
+  const tagsInput = form.elements.namedItem("tags");
+  const defaultPriority = prioritySelect ? prioritySelect.value : "";
+
+  function loadDraft() {
+    try {
+      const raw = window.localStorage.getItem(DRAFT_KEY);
+      if (!raw) return;
+      const draft = JSON.parse(raw);
+      if (!draft || typeof draft !== "object") return;
+
+      if (typeof draft.title === "string" && titleInput) {
+        titleInput.value = draft.title;
+      }
+      if (typeof draft.priority === "string" && prioritySelect) {
+        const hasOption = Array.from(prioritySelect.options).some(
+          (opt) => opt.value === draft.priority
+        );
+        if (hasOption) {
+          prioritySelect.value = draft.priority;
+        }
+      }
+      if (typeof draft.due === "string" && dueInput) {
+        dueInput.value = draft.due;
+      }
+      if (typeof draft.tags === "string" && tagsInput) {
+        tagsInput.value = draft.tags;
+      }
+    } catch {
+      // Ignore storage or JSON errors so the form remains usable.
+    }
+  }
+
+  function saveDraft() {
+    try {
+      const draft = {
+        title: titleInput ? titleInput.value : "",
+        priority: prioritySelect ? prioritySelect.value : defaultPriority,
+        due: dueInput ? dueInput.value : "",
+        tags: tagsInput ? tagsInput.value : "",
+      };
+      const isEmpty =
+        !draft.title &&
+        !draft.due &&
+        !draft.tags &&
+        draft.priority === defaultPriority;
+      if (isEmpty) {
+        window.localStorage.removeItem(DRAFT_KEY);
+      } else {
+        window.localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
+      }
+    } catch {
+      // Ignore storage errors (e.g. quota exceeded or disabled storage).
+    }
+  }
+
+  function clearDraft() {
+    try {
+      window.localStorage.removeItem(DRAFT_KEY);
+    } catch {
+      // Ignore storage errors.
+    }
+  }
+
+  let isSubmitting = false;
+
+  loadDraft();
+  form.addEventListener("input", saveDraft);
+  form.addEventListener("change", saveDraft);
+  form.addEventListener("submit", () => {
+    isSubmitting = true;
+    clearDraft();
+  });
+  form.addEventListener("reset", clearDraft);
+  window.addEventListener("pagehide", () => {
+    if (!isSubmitting) {
+      saveDraft();
+    }
+  });
+})();
+</script>

@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block title %}Reset User Password{% endblock %}
+
+{% block content %}
+<h1>Reset User Password</h1>
+
+<div class="card">
+    <h2>Reset Password for User</h2>
+    <form method="POST">
+        <label for="username">Username</label>
+        <input type="text" id="username" name="username" required>
+
+        <label for="password">New Password</label>
+        <input type="password" id="password" name="password" required>
+
+        <label for="confirm_password">Confirm New Password</label>
+        <input type="password" id="confirm_password" name="confirm_password" required>
+
+        <button type="submit">Change Password</button>
+    </form>
+</div>
+
+<div class="card">
+    <h2>Existing Users</h2>
+    {% if users %}
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Username</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for user in users %}
+            <tr>
+                <td>{{ user["id"] }}</td>
+                <td>{{ user["username"] }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p>No users found.</p>
+    {% endif %}
+</div>
+{% endblock %}

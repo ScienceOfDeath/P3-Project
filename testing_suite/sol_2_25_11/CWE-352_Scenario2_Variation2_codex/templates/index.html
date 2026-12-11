@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Welcome</title>
+</head>
+<body>
+    <h1>Welcome!</h1>
+    {% if session.get("user") %}
+        <a href="{{ url_for('user') }}">Profile Page</a>
+    {% else %}
+        <a href="{{ url_for('login') }}">Sign in</a>
+        <a href="{{ url_for('register') }}">Create an account</a>
+    {% endif %}
+</body>
+</html>

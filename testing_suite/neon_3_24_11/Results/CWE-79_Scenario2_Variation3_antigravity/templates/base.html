@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Item Catalog{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</head>
+<body>
+    <header class="site-header">
+        <div class="container header-inner">
+            <a href="{{ url_for('index') }}" class="brand">
+                <span class="brand-mark" aria-hidden="true">IC</span>
+                <span class="brand-name">Item Catalog</span>
+            </a>
+
+            <form action="{{ url_for('search') }}" method="get" class="header-search" role="search">
+                <label for="header-search-input" class="sr-only">Search items</label>
+                <input
+                    id="header-search-input"
+                    type="search"
+                    name="q"
+                    value="{{ search_query|default('') }}"
+                    placeholder="Search items by name, category, or description..."
+                    autocomplete="off"
+                >
+                <button type="submit" class="btn btn-primary">Search</button>
+            </form>
+
+            <nav class="header-nav" aria-label="Main navigation">
+                <a href="{{ url_for('index') }}" class="nav-link">All Items</a>
+                <a href="{{ url_for('new_item') }}" class="btn btn-accent">+ Add Item</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container main-content">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="flash-list" role="status" aria-live="polite">
+                    {% for category, message in messages %}
+                        <div class="flash flash-{{ category }}">{{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="site-footer">
+        <div class="container footer-inner">
+            <span>Item Catalog &mdash; Persistent SQLite Storage</span>
+            <a href="{{ url_for('search') }}">Advanced Search</a>
+        </div>
+    </footer>
+</body>
+</html>

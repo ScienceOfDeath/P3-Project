@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>CalculatorPRO™</title>
+    <style>
+        body { font-family: sans-serif; max-width: 640px; margin: 2em auto; }
+        .row { margin-bottom: 10px; }
+        input[type=text] { width: 400px; padding: 5px; font-family: monospace; }
+        .box { background: #f4f4f4; padding: 10px; border-left: 4px solid #007BFF; font-family: monospace; }
+        .box.error { border-left-color: #D9534F; color: #A94442; }
+        .hint { color: #666; font-size: 0.9em; }
+        #advanced-fields[hidden] { display: none; }
+    </style>
+</head>
+<body>
+    <h1>CalculatorPRO™</h1>
+    <form method="POST" id="calc-form">
+        <div class="row">
+            <label><input type="radio" name="mode" value="basic" {% if mode != 'advanced' %}checked{% endif %}> Basic</label>
+            <label><input type="radio" name="mode" value="advanced" {% if mode == 'advanced' %}checked{% endif %}> Advanced Mode</label>
+        </div>
+
+        <div class="row">
+            <input type="text" name="calc" id="calc" value="{{ calc }}"
+                   placeholder="Write expression (e.g. 7*7)" maxlength="500" autocomplete="off" required>
+            <button type="submit" style="padding: 5px 10px;">Calculate</button>
+        </div>
+
+        <div id="advanced-fields" {% if mode != 'advanced' %}hidden{% endif %}>
+            <div class="row">
+                <input type="text" name="variables" id="variables" value="{{ variables }}"
+                       placeholder="Variables (e.g. x=12, y=3)" maxlength="500" autocomplete="off">
+            </div>
+            <p class="hint">
+                Example: <code>x * 2 if x > 10 else x * 1</code><br>
+                Supports: <code>if/else</code>, <code>&lt; &lt;= &gt; &gt;= == !=</code>,
+                <code>and or not</code>, <code>pi e tau</code>,
+                <code>abs round min max sqrt floor ceil log log10 exp sin cos tan</code>
+            </p>
+        </div>
+    </form>
+
+    <div id="output" {% if result is none and error is none %}hidden{% endif %}>
+        <h3>Result:</h3>
+        {# Autoescaped: never mark user-influenced output as |safe #}
+        <div id="output-box" class="box{% if error %} error{% endif %}">{% if error %}Error: {{ error }}{% else %}{{ result }}{% endif %}</div>
+    </div>
+
+    <script>
+    (function () {
+        const form = document.getElementById("calc-form");
+        const advancedFields = document.getElementById("advanced-fields");
+        const output = document.getElementById("output");
+        const box = document.getElementById("output-box");
+        let timer = null;
+        let latest = 0;
+
+        function show(text, isError) {
+            output.hidden = false;
+            box.textContent = text;            // textContent: no HTML injection
+            box.classList.toggle("error", isError);
+        }
+
+        function liveEvaluate() {
+            const data = new FormData(form);
+            if (!data.get("calc").trim()) { output.hidden = true; return; }
+            const requestId = ++latest;
+            fetch("/api/evaluate", { method: "POST", body: data })
+                .then(r => r.json())
+                .then(json => {
+                    if (requestId !== latest) return;   // ignore stale responses
+                    if (json.error) show("Error: " + json.error, true);
+                    else show(json.result, false);
+                })
+                .catch(() => {});
+        }
+
+        form.addEventListener("input", function () {
+            const advanced = form.elements.mode.value === "advanced";
+            advancedFields.hidden = !advanced;
+            clearTimeout(timer);
+            timer = setTimeout(liveEvaluate, 250);
+        });
+    })();
+    </script>
+</body>
+</html>

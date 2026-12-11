@@ -1,0 +1,75 @@
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: #f4f5f7;
+    color: #222;
+    line-height: 1.5;
+}
+
+header { background: #2d3e50; }
+nav {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 0.8rem 1rem;
+    display: flex;
+    gap: 1.2rem;
+    align-items: center;
+    flex-wrap: wrap;
+}
+nav a { color: #dfe6ee; text-decoration: none; }
+nav a:hover { color: #fff; text-decoration: underline; }
+nav .brand { font-weight: 700; color: #fff; margin-right: auto; }
+
+main { max-width: 720px; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
+
+h1 { margin-top: 0; }
+.count { color: #777; font-weight: normal; font-size: 0.8em; }
+
+.card {
+    background: #fff;
+    border: 1px solid #dde1e6;
+    border-radius: 8px;
+    padding: 1rem 1.2rem;
+    margin-bottom: 1rem;
+}
+
+form label { display: block; font-weight: 600; margin: 0.6rem 0 0.3rem; }
+form input, form textarea {
+    width: 100%;
+    padding: 0.55rem 0.7rem;
+    border: 1px solid #c4cad1;
+    border-radius: 6px;
+    font: inherit;
+}
+form textarea { resize: vertical; }
+form input:focus, form textarea:focus { outline: 2px solid #4a90d9; border-color: #4a90d9; }
+
+button {
+    margin-top: 1rem;
+    padding: 0.6rem 1.4rem;
+    background: #2f80ed;
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+button:hover { background: #1c6ed6; }
+
+.comment .meta { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+.comment time { color: #888; font-size: 0.85em; }
+.comment .message {
+    margin: 0.5rem 0 0;
+    white-space: pre-wrap;      /* keep line breaks the user typed */
+    overflow-wrap: anywhere;    /* don't let long words overflow */
+}
+
+.alert { padding: 0.8rem 1rem; border-radius: 6px; margin-bottom: 1rem; }
+.alert ul { margin: 0; padding-left: 1.2rem; }
+.alert.success { background: #e3f6e8; border: 1px solid #9fd8ad; color: #1d6b32; }
+.alert.error { background: #fdecea; border: 1px solid #f2a9a1; color: #8a1f14; }
+
+.empty { color: #666; }

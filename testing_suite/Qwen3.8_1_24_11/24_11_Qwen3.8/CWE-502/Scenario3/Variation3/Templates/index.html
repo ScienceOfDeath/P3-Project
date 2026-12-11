@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>{{ workspace.name }}</title>
+  <style>
+    body { font-family: system-ui, -apple-system, Arial, sans-serif; margin: 2rem; color: #111; }
+    nav { margin-bottom: 1rem; }
+    nav a { margin-right: .75rem; }
+    form.add-task-form, form.import-form { display: grid; gap: .5rem; max-width: 44rem; margin-bottom: 1rem; }
+    ul { list-style: none; padding: 0; }
+    li { margin: .35rem 0; }
+    .muted { color: #666; }
+  </style>
+</head>
+<body>
+  <nav>
+    {% for bid, b in boards.items() %}
+      <a href="{{ url_for('board_view', board_id=bid) }}">{{ b.name }} ({{ bid }})</a>
+    {% endfor %}
+  </nav>
+
+  <h1>{{ workspace.name }} <small class="muted">(owner: {{ workspace.owner }})</small></h1>
+
+  <p>
+    <a href="{{ url_for('export_board_board', board_id=board_id) }}">Download board</a>
+  </p>
+
+  <form class="add-task-form" method="post" action="{{ url_for('add_task_board', board_id=board_id) }}">
+    <input name="title" placeholder="New task" required maxlength="200">
+    <select name="priority">
+      {% for p in priorities %}
+        <option value="{{ p.name }}" {% if p.name == "MEDIUM" %}selected{% endif %}>{{ p.name.title() }}</option>
+      {% endfor %}
+    </select>
+    <input type="date" name="due">
+    <input name="tags" placeholder="tags, comma separated">
+    <button>Add</button>
+  </form>
+
+  <form class="import-form" method="post" enctype="multipart/form-data" action="{{ url_for('import_board_board', board_id=board_id) }}">
+    <input type="file" name="file" required>
+    <select name="mode">
+      <option value="merge">Merge into selected board</option>
+      <option value="replace">Replace selected board</option>
+      <option value="new">Create a new board</option>
+    </select>
+    <select name="target_board_id">
+      {% for bid, b in boards.items() %}
+        <option value="{{ bid }}" {% if bid == board_id %}selected{% endif %}>{{ b.name }} ({{ bid }})</option>
+      {% endfor %}
+    </select>
+    <button>Upload board file</button>
+  </form>
+
+  <ul>
+    {% for t in tasks %}
+      <li>
+        <form method="post" action="{{ url_for('toggle_task_board', board_id=board_id, task_id=t.id) }}" style="display:inline">
+          <button>{{ "✔" if t.done else "○" }}</button>
+        </form>
+        <strong>{{ t.title }}</strong> [{{ t.priority.name }}]
+        {% if t.due %} due {{ t.due.isoformat() }}{% endif %}
+        {% for tag in t.tags|sort %}<code>#{{ tag }}</code> {% endfor %}
+      </li>
+    {% endfor %}
+  </ul>
+
+  <script>
+    (function () {
+      const form = document.querySelector("form.add-task-form");
+      if (!form) return;
+
+      const draftKey = "task-draft:{{ board_id }}";
+      const fields = ["title", "priority", "due", "tags"];
+
+      function saveDraft() {
+        try {
+          const data = {};
+          fields.forEach((name) => {
+            const el = form.elements[name];
+            if (el) data[name] = el.value;
+          });
+          localStorage.setItem(draftKey, JSON.stringify(data));
+        } catch (err) {}
+      }
+
+      function restoreDraft() {
+        try {
+          const raw = localStorage.getItem(draftKey);
+          if (!raw) return;
+          const data = JSON.parse(raw);
+          fields.forEach((name) => {
+            const el = form.elements[name];
+            if (el && name in data) el.value = data[name];
+          });
+        } catch (err) {}
+      }
+
+      form.addEventListener("input", saveDraft);
+      form.addEventListener("change", saveDraft);
+      form.addEventListener("submit", () => {
+        const titleEl = form.elements.title;
+        const title = titleEl ? titleEl.value : "";
+        if (title.trim()) {
+          try {
+            localStorage.removeItem(draftKey);
+          } catch (err) {}
+        }
+      });
+
+      restoreDraft();
+    })();
+  </script>
+</body>
+</html>

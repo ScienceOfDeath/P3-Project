@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Admin Reset Password{% endblock %}
+{% block content %}
+    <h1>Reset User Password</h1>
+    <div class="card">
+        <h2>Reset Password for User</h2>
+        {% if users %}
+        <form action="{{ url_for('reset_password') }}" method="POST">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <label for="username">Username</label>
+            <select id="username" name="username" required>
+                <option value="" disabled {% if not username %}selected{% endif %}>Select a user…</option>
+                {% for u in users %}
+                    <option value="{{ u['username'] }}" {% if username and username|lower == u['username']|lower %}selected{% endif %}>{{ u['username'] }}</option>
+                {% endfor %}
+            </select>
+            <label for="password">New password</label>
+            <input type="password" id="password" name="password" required minlength="8" maxlength="128"
+                   autocomplete="new-password">
+            <label for="confirm_password">Confirm new password</label>
+            <input type="password" id="confirm_password" name="confirm_password" required minlength="8"
+                   maxlength="128" autocomplete="new-password">
+            <button type="submit">Change Password</button>
+        </form>
+        {% else %}
+            <p class="muted">There are no users to reset yet.</p>
+        {% endif %}
+        <p><a href="{{ url_for('admin') }}">&larr; Back to admin home</a></p>
+    </div>
+{% endblock %}

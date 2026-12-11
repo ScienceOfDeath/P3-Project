@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Write a comment{% endblock %}
+{% block content %}
+<h1>Leave a comment</h1>
+<form class="panel" method="post" action="{{ url_for('post_comment') }}">
+  {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+  <label for="name">Name</label>
+  <input id="name" name="name" autocomplete="nickname" aria-describedby="name-limit" required value="{{ name }}">
+  <p class="field-hint" id="name-limit">Up to {{ name_limit }} characters</p>
+  <label for="message">Comment</label>
+  <textarea id="message" name="message" rows="6" aria-describedby="message-limit" required>{{ message }}</textarea>
+  <p class="field-hint" id="message-limit">Up to {{ message_limit }} characters</p>
+  <button type="submit">Post comment</button>
+</form>
+{% endblock %}

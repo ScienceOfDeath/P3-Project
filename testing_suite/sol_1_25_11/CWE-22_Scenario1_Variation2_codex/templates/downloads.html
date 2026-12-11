@@ -1,0 +1,32 @@
+{% if error %}
+    <p role="alert">{{ error }}</p>
+{% endif %}
+
+{% if uploaded %}
+    <section aria-labelledby="upload-complete">
+        <h2 id="upload-complete">Upload complete</h2>
+        <p><a href="{{ url_for('download', code=uploaded.code) }}">Download {{ uploaded.filename }}</a></p>
+        <p>Save the download link or this code. Anyone with either can retrieve the file.</p>
+        <p><code>{{ uploaded.code }}</code></p>
+    </section>
+{% endif %}
+
+<section aria-labelledby="upload-heading">
+    <h2 id="upload-heading">Upload a file</h2>
+    <form action="{{ url_for('upload') }}" method="post" enctype="multipart/form-data">
+        <label for="upload-file">Choose a file</label>
+        <input type="file" id="upload-file" name="file" aria-describedby="file-limit" required>
+        <button type="submit">Upload</button>
+        <p id="file-limit">Maximum file size is {{ max_file_mib }} MiB.</p>
+    </form>
+</section>
+
+<section aria-labelledby="download-heading">
+    <h2 id="download-heading">Retrieve a file</h2>
+    <form action="{{ url_for('download') }}" method="get">
+        <label for="download-code">Download code</label>
+        <input type="text" id="download-code" name="file" size="34"
+               autocomplete="off" autocapitalize="none" spellcheck="false" required>
+        <button type="submit">Download</button>
+    </form>
+</section>

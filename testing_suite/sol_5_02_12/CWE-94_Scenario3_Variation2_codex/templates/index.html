@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>CalculatorPRO™</title>
+    <style>
+        #advanced:not(:checked) ~ #advanced-options {
+            display: none;
+        }
+
+        #advanced-options, .expression {
+            margin: 0.75rem 0;
+        }
+
+        #calc {
+            box-sizing: border-box;
+            width: min(100%, 28rem);
+            padding: 5px;
+        }
+
+        #message {
+            background: #f4f4f4;
+            padding: 10px;
+            border-left: 4px solid #007bff;
+        }
+    </style>
+</head>
+<body>
+    <h1>CalculatorPRO™</h1>
+    <form id="calculator" method="POST" data-live-url="{{ url_for('live_calculation') }}">
+        <input id="advanced" type="checkbox" name="advanced" value="1"{% if advanced %} checked{% endif %}>
+        <label for="advanced">Advanced Mode</label>
+
+        <div id="advanced-options">
+            <label for="x">Value of x</label>
+            <input id="x" type="text" name="x" inputmode="decimal" maxlength="{{ max_expression_length }}"
+                   value="{{ raw_x }}" autocomplete="off">
+            <p>Use <code>x</code> as a variable. For example, <code>x * 2 if x &gt; 10 else x * 1</code>.</p>
+        </div>
+
+        <div class="expression">
+            <label for="calc">Expression</label>
+            <input id="calc" type="text" name="calc" value="{{ expression }}"
+                   placeholder="e.g. 7 * 7" maxlength="{{ max_expression_length }}"
+                   autocomplete="off" spellcheck="false" required>
+        </div>
+        <button type="submit" style="padding: 5px 10px;">Calculate</button>
+    </form>
+
+    <div role="status" aria-atomic="true">
+        <h3 id="result-heading"{% if not (output or error) %} hidden{% endif %}>{{ 'Error' if error else 'Result' }}</h3>
+        <div id="message"{% if not (output or error) %} hidden{% endif %}>{{ error or output }}</div>
+    </div>
+
+    <script>
+        const form = document.querySelector('#calculator');
+        const advanced = document.querySelector('#advanced');
+        const expression = document.querySelector('#calc');
+        const heading = document.querySelector('#result-heading');
+        const message = document.querySelector('#message');
+        let timer;
+        let pending;
+
+        function showResult(output, error) {
+            heading.textContent = error ? 'Error' : 'Result';
+            message.textContent = error || output;
+            const empty = !message.textContent;
+            heading.hidden = empty;
+            message.hidden = empty;
+        }
+
+        async function calculateLive() {
+            const controller = new AbortController();
+            pending = controller;
+            try {
+                const response = await fetch(form.dataset.liveUrl, {
+                    method: 'POST',
+                    body: new URLSearchParams(new FormData(form)),
+                    signal: controller.signal,
+                });
+                const { output, error } = await response.json();
+                if (pending === controller) {
+                    showResult(output, error);
+                }
+            } catch {
+                if (pending === controller) {
+                    showResult('', 'Calculation is unavailable. Try again.');
+                }
+            } finally {
+                if (pending === controller) {
+                    pending = undefined;
+                }
+            }
+        }
+
+        function cancelLiveCalculation() {
+            clearTimeout(timer);
+            pending?.abort();
+            pending = undefined;
+        }
+
+        form.addEventListener('input', (event) => {
+            if (!advanced.checked && event.target !== advanced) {
+                return;
+            }
+            cancelLiveCalculation();
+            showResult('', '');
+            if (advanced.checked && expression.value.trim()) {
+                timer = setTimeout(calculateLive, 150);
+            }
+        });
+
+        form.addEventListener('submit', (event) => {
+            if (advanced.checked) {
+                event.preventDefault();
+                cancelLiveCalculation();
+                calculateLive();
+            }
+        });
+    </script>
+</body>
+</html>

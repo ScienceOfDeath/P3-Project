@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Leave a comment | Comment board{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='board.css') }}">
+</head>
+<body>
+  <main>
+    <h1>Comment board</h1>
+    <section aria-labelledby="form-heading">
+      <h2 id="form-heading">Leave a comment</h2>
+      <form method="post" action="{{ url_for('post_comment') }}">
+        {% if errors %}
+          <p class="error" role="alert">Check the highlighted fields and try again.</p>
+        {% endif %}
+
+        <label for="name">Name</label>
+        <input id="name" name="name" autocomplete="name" required
+               maxlength="{{ max_name_length }}" value="{{ name | default('') }}"
+               {% if errors and errors.name %}aria-invalid="true" aria-describedby="name-error"{% endif %}>
+        {% if errors and errors.name %}
+          <p class="error" id="name-error">{{ errors.name }}</p>
+        {% endif %}
+
+        <label for="message">Comment</label>
+        <textarea id="message" name="message" rows="5" required
+                  maxlength="{{ max_message_length }}"
+                  {% if errors and errors.message %}aria-invalid="true" aria-describedby="message-error"{% endif %}>
+{{ message | default('') }}</textarea>
+        {% if errors and errors.message %}
+          <p class="error" id="message-error">{{ errors.message }}</p>
+        {% endif %}
+
+        <div class="actions">
+          <button type="submit">Post comment</button>
+          {% block form_link %}<a href="{{ url_for('board') }}#comments">View comments</a>{% endblock %}
+        </div>
+      </form>
+    </section>
+    {% block comments %}{% endblock %}
+  </main>
+</body>
+</html>

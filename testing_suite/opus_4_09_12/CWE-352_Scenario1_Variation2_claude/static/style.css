@@ -1,0 +1,13 @@
+body { font-family: system-ui, sans-serif; margin: 0; background: #f6f7f9; color: #222; }
+nav { display: flex; gap: 1rem; align-items: center; padding: .75rem 1.5rem; background: #fff; border-bottom: 1px solid #ddd; }
+main { max-width: 32rem; margin: 2rem auto; padding: 0 1rem; }
+form { display: flex; flex-direction: column; gap: .75rem; }
+form.inline { display: inline; }
+label { display: flex; flex-direction: column; gap: .25rem; font-size: .9rem; }
+input { padding: .5rem; border: 1px solid #bbb; border-radius: 4px; font-size: 1rem; }
+button { padding: .55rem 1rem; border: 0; border-radius: 4px; background: #2563eb; color: #fff; font-size: 1rem; cursor: pointer; }
+button.link { background: none; color: #2563eb; padding: 0; font-size: inherit; }
+.update-email, .password-reset { background: #fff; border: 1px solid #ddd; border-radius: 6px; padding: 1rem 1.25rem; margin-bottom: 1.5rem; }
+.flash { padding: .6rem .9rem; border-radius: 4px; }
+.flash.success { background: #e7f6ec; color: #1b5e20; }
+.flash.error { background: #fdecea; color: #b71c1c; }

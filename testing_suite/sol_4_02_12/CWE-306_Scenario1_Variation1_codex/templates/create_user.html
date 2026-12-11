@@ -1,0 +1,6 @@
+{% extends "new_password_form.html" %}
+{% block title %}Create an account{% endblock %}
+{% block submit_label %}Create account{% endblock %}
+{% block related_link %}
+<p><a href="{{ url_for('login') }}">Sign in to an existing account</a></p>
+{% endblock %}

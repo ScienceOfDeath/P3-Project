@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Webpage{% endblock %}</title>
+    <style>
+        body { font-family: system-ui, sans-serif; max-width: 52rem; margin: 2rem auto; padding: 0 1rem; line-height: 1.5; }
+        nav a { margin-right: 1rem; }
+        table { border-collapse: collapse; margin-bottom: 1.5rem; }
+        th, td { border: 1px solid #ccc; padding: .3rem .8rem; text-align: left; }
+        textarea { width: 100%; min-height: 16rem; font-family: monospace; font-size: .85rem; }
+        fieldset { margin-bottom: 1.5rem; }
+        .status { white-space: pre-wrap; font-family: monospace; padding: .5rem; }
+        .ok { background: #e7f6e7; }
+        .err { background: #fbe9e9; }
+    </style>
+</head>
+<body>
+    <nav><a href="{{ url_for('index') }}">Home</a><a href="{{ url_for('admin') }}">Admin</a></nav>
+    {% block content %}{% endblock %}
+    {% block scripts %}{% endblock %}
+</body>
+</html>

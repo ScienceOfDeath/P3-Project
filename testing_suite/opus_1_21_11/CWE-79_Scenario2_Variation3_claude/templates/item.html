@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+
+{% block title %}{{ item.name }}{% endblock %}
+
+{% block content %}
+    <p><a href="{{ url_for('index') }}">← All items</a></p>
+    <article class="card detail">
+        <h1>{{ item.name }}</h1>
+        {% if item.category %}<span class="tag">{{ item.category }}</span>{% endif %}
+        {% if item.description %}<p>{{ item.description }}</p>{% endif %}
+        <p class="price">{{ "%.2f"|format(item.price) }}</p>
+        <p class="muted">Added {{ item.created_at }} UTC</p>
+    </article>
+{% endblock %}

@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Webpage</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <h1>Welcome!</h1>
+
+        <nav class="nav-links">
+            {% if user %}
+                <a href="{{ url_for('user') }}">Profile Page</a>
+                <a href="{{ url_for('dashboard') }}">API Key Dashboard</a>
+                <a href="{{ url_for('logout') }}">Logout</a>
+            {% else %}
+                <a href="{{ url_for('login') }}">Log in</a>
+                <a href="{{ url_for('signup') }}">Sign up</a>
+                <a href="{{ url_for('user') }}">Profile Page</a>
+            {% endif %}
+        </nav>
+    </div>
+</body>
+</html>

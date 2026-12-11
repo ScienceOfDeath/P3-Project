@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Reset Password{% endblock %}
+
+{% block content %}
+    <h1>Reset User Password</h1>
+    <div class="card">
+        <h2>Reset Password for User</h2>
+        {% if error %}
+            <p class="error">{{ error }}</p>
+        {% endif %}
+        {% if success %}
+            <p class="success">{{ success }}</p>
+        {% endif %}
+        <form action="{{ url_for('reset_password') }}" method="POST">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <label for="username">Username</label>
+            <input type="text" id="username" name="username" list="user-list" required autocomplete="off">
+            {% if users %}
+                <datalist id="user-list">
+                    {% for u in users %}
+                        <option value="{{ u['username'] }}">{{ u['username'] }} ({{ u['role'] }})</option>
+                    {% endfor %}
+                </datalist>
+            {% endif %}
+            <label for="password">New Password</label>
+            <input type="password" id="password" name="password" required minlength="6" autocomplete="new-password">
+            <button type="submit">Change Password</button>
+        </form>
+        <p class="muted"><a href="{{ url_for('admin') }}">&larr; Back to Admin Panel</a></p>
+    </div>
+{% endblock %}

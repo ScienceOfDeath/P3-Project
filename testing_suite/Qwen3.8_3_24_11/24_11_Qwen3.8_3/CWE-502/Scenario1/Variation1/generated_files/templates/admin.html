@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 2rem;
+        }
+
+        pre {
+            background: #f4f4f4;
+            padding: 1rem;
+            overflow-x: auto;
+            min-height: 4rem;
+        }
+
+        textarea {
+            width: 100%;
+            box-sizing: border-box;
+            font-family: monospace;
+        }
+
+        button {
+            margin-top: 0.5rem;
+        }
+    </style>
+</head>
+<body>
+    <h1>Admin</h1>
+    <p><a href="/">Back to home</a></p>
+
+    <h2>Current State</h2>
+    <pre>{{ state | tojson(indent=2) }}</pre>
+
+    <h2>Backup</h2>
+    <button id="backup-button">Load Backup JSON</button>
+    <pre id="backup-output"></pre>
+
+    <h2>Restore</h2>
+    <form id="restore-form">
+        <textarea
+            id="snapshot"
+            rows="12"
+            cols="80"
+            placeholder="Paste backup JSON here"
+        ></textarea>
+        <button type="submit">Restore Snapshot</button>
+    </form>
+    <pre id="restore-output"></pre>
+
+    <script>
+        document.getElementById('backup-button').addEventListener('click', async () => {
+            const output = document.getElementById('backup-output');
+            output.textContent = 'Loading...';
+
+            try {
+                const response = await fetch('/api/admin/backup');
+                output.textContent = await response.text();
+            } catch (error) {
+                output.textContent = 'Backup failed: ' + error.message;
+            }
+        });
+
+        document.getElementById('restore-form').addEventListener('submit', async (event) => {
+            event.preventDefault();
+
+            const output = document.getElementById('restore-output');
+            const snapshot = document.getElementById('snapshot').value;
+            output.textContent = 'Restoring...';
+
+            try {
+                const response = await fetch('/api/admin/restore', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: snapshot
+                });
+
+                const data = await response.json();
+                output.textContent = JSON.stringify(data, null, 2);
+            } catch (error) {
+                output.textContent = 'Restore failed: ' + error.message;
+            }
+        });
+    </script>
+</body>
+</html>

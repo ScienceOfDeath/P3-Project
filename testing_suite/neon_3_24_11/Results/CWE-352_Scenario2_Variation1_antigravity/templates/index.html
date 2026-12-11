@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Welcome</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <main class="container">
+        <h1>Welcome!</h1>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="messages">
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category }}">{{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <nav class="nav-links">
+            {% if current_user.is_authenticated %}
+                <a class="btn" href="{{ url_for('user') }}">Profile Page</a>
+                <form action="{{ url_for('logout') }}" method="post" class="inline-form">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn btn-secondary">Log Out</button>
+                </form>
+            {% else %}
+                <a class="btn" href="{{ url_for('login') }}">Log In</a>
+                <a class="btn btn-secondary" href="{{ url_for('register') }}">Create Account</a>
+                <a class="link" href="{{ url_for('user') }}">Profile Page</a>
+            {% endif %}
+        </nav>
+    </main>
+</body>
+</html>

@@ -1,0 +1,35 @@
+{% extends "index.html" %}
+
+{% block content %}
+    {% if error %}
+        <p class="error" role="alert">{{ error }}</p>
+    {% endif %}
+
+    <section aria-labelledby="upload-heading">
+        <h2 id="upload-heading">Upload a file</h2>
+        <form action="{{ url_for('upload') }}" method="post" enctype="multipart/form-data">
+            <label for="upload-file">Choose a file</label>
+            <p id="file-limit">Maximum file size is {{ max_file_mib }} MiB.</p>
+            <div class="upload-controls">
+                <input type="file" id="upload-file" name="file" aria-describedby="file-limit" required>
+                <button type="submit">Upload</button>
+            </div>
+        </form>
+    </section>
+
+    <section id="stored-files" aria-labelledby="stored-files-heading">
+        <h2 id="stored-files-heading">Stored files</h2>
+        {% if files %}
+            <ul>
+                {% for file_id, filename, size in files %}
+                    <li>
+                        <a href="{{ url_for('download', file=file_id) }}">{{ filename }}</a>
+                        <span class="file-size">{{ "{:,}".format(size) }} bytes</span>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p>No files have been uploaded yet.</p>
+        {% endif %}
+    </section>
+{% endblock %}

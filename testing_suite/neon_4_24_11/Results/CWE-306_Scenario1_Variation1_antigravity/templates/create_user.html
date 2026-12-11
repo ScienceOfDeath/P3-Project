@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+
+{% block title %}Create User{% endblock %}
+
+{% block content %}
+    <h1>User Creation Panel</h1>
+    <div class="card">
+        <h2>Create a New User</h2>
+        {% if error %}
+            <p class="error">{{ error }}</p>
+        {% endif %}
+        <form action="{{ url_for('create_user') }}" method="POST">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="form-group">
+                <label for="username">Username</label>
+                <input type="text" id="username" name="username" value="{{ username or '' }}" minlength="3" maxlength="50" required autofocus>
+                <p class="muted">3-50 characters: letters, numbers, '.', '_', or '-'.</p>
+            </div>
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" minlength="8" required>
+                <p class="muted">Minimum 8 characters.</p>
+            </div>
+            <div class="form-group">
+                <label for="confirm_password">Confirm Password</label>
+                <input type="password" id="confirm_password" name="confirm_password" minlength="8" required>
+            </div>
+            <div class="form-group">
+                <label class="checkbox-label">
+                    <input type="checkbox" name="is_admin" {% if is_admin %}checked{% endif %}>
+                    Grant admin privileges
+                </label>
+            </div>
+            <div class="actions">
+                <button type="submit" class="btn">Create User</button>
+                <a class="btn btn-secondary" href="{{ url_for('admin') }}">Back to Admin Panel</a>
+            </div>
+        </form>
+    </div>
+{% endblock %}

@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Home{% endblock %}
+{% block content %}
+    <h1 id="page-title">Welcome</h1>
+    {% if g.account %}
+    <p>You’re signed in as <strong>{{ g.account.username }}</strong>.</p>
+    <div class="actions">
+        <a class="primary" href="{{ url_for(g.account.role) }}">Open your panel</a>
+    </div>
+    {% else %}
+    <p>Sign in to your account or create one to get started.</p>
+    <div class="actions">
+        <a class="primary" href="{{ url_for('login') }}">User sign in</a>
+        <a class="secondary" href="{{ url_for('create_user') }}">Create an account</a>
+    </div>
+    <p class="related"><a href="{{ url_for('admin_login') }}">Admin sign in</a></p>
+    {% endif %}
+{% endblock %}

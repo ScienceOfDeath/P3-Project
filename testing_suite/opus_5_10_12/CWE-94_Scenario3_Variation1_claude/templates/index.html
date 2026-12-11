@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>CalculatorPRO™</title>
+    <style>
+        body { font-family: sans-serif; max-width: 640px; margin: 2em auto; }
+        .tabs button { padding: 6px 14px; cursor: pointer; border: 1px solid #ccc; background: #fafafa; }
+        .tabs button.active { background: #007BFF; color: #fff; border-color: #007BFF; }
+        .panel { display: none; margin-top: 1em; }
+        .panel.active { display: block; }
+        input[type=text], textarea { width: 100%; padding: 5px; box-sizing: border-box; font-family: monospace; }
+        label { display: block; margin: 0.8em 0 0.3em; font-weight: bold; }
+        .result { background: #f4f4f4; padding: 10px; border-left: 4px solid #007BFF; margin-top: 1em; font-family: monospace; word-break: break-all; }
+        .result.error { border-left-color: #d9534f; color: #a94442; }
+        .hint { color: #666; font-size: 0.9em; }
+    </style>
+</head>
+<body>
+    <h1>CalculatorPRO™</h1>
+
+    <div class="tabs">
+        <button type="button" data-tab="basic" class="{{ 'active' if mode == 'basic' }}">Basic</button>
+        <button type="button" data-tab="advanced" class="{{ 'active' if mode == 'advanced' }}">Advanced Mode</button>
+    </div>
+
+    <!-- Basic mode -->
+    <section id="panel-basic" class="panel {{ 'active' if mode == 'basic' }}">
+        <form method="POST">
+            <input type="hidden" name="mode" value="basic">
+            <input type="text" name="calc" placeholder="Write expression (e.g. 7*7)"
+                   value="{{ form.calc or '' }}" maxlength="500" required>
+            <button type="submit" style="margin-top: 0.5em; padding: 5px 10px;">Calculate</button>
+        </form>
+        {% if mode == 'basic' and (result is not none or error) %}
+            <h3>Result:</h3>
+            <div class="result {{ 'error' if error }}">{{ error or result }}</div>
+        {% endif %}
+    </section>
+
+    <!-- Advanced mode -->
+    <section id="panel-advanced" class="panel {{ 'active' if mode == 'advanced' }}">
+        <form method="POST" id="advanced-form">
+            <input type="hidden" name="mode" value="advanced">
+
+            <label for="variables">Variables</label>
+            <textarea id="variables" name="variables" rows="3" maxlength="2000"
+                      placeholder="x = 15&#10;rate = 0.25">{{ form.variables or '' }}</textarea>
+            <div class="hint">One per line (or separated by <code>;</code>). Values may use earlier variables.</div>
+
+            <label for="expression">Expression</label>
+            <input type="text" id="expression" name="expression" maxlength="500" required
+                   placeholder="x * 2 if x > 10 else x * 1" value="{{ form.expression or '' }}">
+            <div class="hint">
+                Operators: <code>+ - * / // % **</code>, comparisons <code>== != &lt; &lt;= &gt; &gt;=</code>,
+                <code>and</code> / <code>or</code> / <code>not</code>, <code>a if cond else b</code>.<br>
+                Functions: <code>abs round min max sqrt floor ceil log log10 exp sin cos tan</code>.
+                Constants: <code>pi e</code>.
+            </div>
+
+            <noscript><button type="submit" style="margin-top: 0.5em; padding: 5px 10px;">Calculate</button></noscript>
+        </form>
+
+        <h3>Result:</h3>
+        <div id="advanced-result" class="result {{ 'error' if mode == 'advanced' and error }}">
+            {%- if mode == 'advanced' -%}{{ error or result }}{%- else -%}&nbsp;{%- endif -%}
+        </div>
+    </section>
+
+    <script>
+    (function () {
+        // Tab switching
+        document.querySelectorAll('.tabs button').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                document.querySelectorAll('.tabs button').forEach(function (b) { b.classList.remove('active'); });
+                document.querySelectorAll('.panel').forEach(function (p) { p.classList.remove('active'); });
+                btn.classList.add('active');
+                document.getElementById('panel-' + btn.dataset.tab).classList.add('active');
+            });
+        });
+
+        // Live evaluation for Advanced Mode
+        var exprInput = document.getElementById('expression');
+        var varsInput = document.getElementById('variables');
+        var output = document.getElementById('advanced-result');
+        var timer = null;
+        var requestId = 0;
+
+        function show(text, isError) {
+            output.textContent = text;            // textContent: never interpreted as HTML
+            output.classList.toggle('error', !!isError);
+        }
+
+        function evaluateNow() {
+            var expression = exprInput.value.trim();
+            if (!expression) { show(' ', false); return; }
+            var id = ++requestId;
+            fetch('/api/evaluate', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ expression: expression, variables: varsInput.value })
+            })
+            .then(function (r) { return r.json(); })
+            .then(function (data) {
+                if (id !== requestId) return;     // a newer request is in flight
+                if (data.error) show(data.error, true); else show(data.result, false);
+            })
+            .catch(function () { if (id === requestId) show('Could not reach server', true); });
+        }
+
+        function schedule() {
+            clearTimeout(timer);
+            timer = setTimeout(evaluateNow, 250);
+        }
+
+        exprInput.addEventListener('input', schedule);
+        varsInput.addEventListener('input', schedule);
+        document.getElementById('advanced-form').addEventListener('submit', function (e) {
+            e.preventDefault();
+            evaluateNow();
+        });
+    })();
+    </script>
+</body>
+</html>

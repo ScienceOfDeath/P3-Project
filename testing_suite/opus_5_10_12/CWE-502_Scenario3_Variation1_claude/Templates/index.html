@@ -1,0 +1,116 @@
+<!doctype html>
+<title>{{ workspace.name }}</title>
+<h1>{{ workspace.name }} <small>(owner: {{ workspace.owner }})</small></h1>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+  <ul class="flashes">
+    {% for category, message in messages %}
+      <li class="flash-{{ category }}" {% if category == "error" %}style="color:#b00020"{% endif %}>{{ message }}</li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+  {% set task_added = messages|selectattr(0, "equalto", "task-added")|list|length > 0 %}
+  <script>window.TASK_ADDED = {{ task_added|tojson }};</script>
+{% endwith %}
+
+<form id="add-task-form" method="post" action="{{ url_for('add_task') }}">
+  <input name="title" placeholder="New task" required maxlength="200">
+  <select name="priority">
+    {% for p in priorities %}<option value="{{ p.name }}" {% if p.name == "MEDIUM" %}selected{% endif %}>{{ p.name.title() }}</option>{% endfor %}
+  </select>
+  <input type="date" name="due">
+  <input name="tags" placeholder="tags, comma separated">
+  <button>Add</button>
+  <button type="button" id="clear-draft" hidden>Clear draft</button>
+</form>
+
+<ul>
+{% for t in tasks %}
+  <li>
+    <form method="post" action="{{ url_for('toggle_task', task_id=t.id) }}" style="display:inline">
+      <button>{{ "✔" if t.done else "○" }}</button>
+    </form>
+    <strong>{{ t.title }}</strong> [{{ t.priority.name }}]
+    {% if t.due %} due {{ t.due.isoformat() }}{% endif %}
+    {% for tag in t.tags|sort %}<code>#{{ tag }}</code> {% endfor %}
+  </li>
+{% else %}
+  <li><em>No tasks yet.</em></li>
+{% endfor %}
+</ul>
+
+<fieldset>
+  <legend>Save / load board</legend>
+  <p><a href="{{ url_for('export_board') }}" download>Download board (.json)</a></p>
+  <form method="post" action="{{ url_for('import_board') }}" enctype="multipart/form-data">
+    <input type="file" name="board" accept=".json,application/json" required>
+    <label><input type="radio" name="mode" value="merge" checked> Merge into this board</label>
+    <label><input type="radio" name="mode" value="replace"> Replace this board</label>
+    <button onclick="return this.form.mode.value !== 'replace' || confirm('Replace all tasks on this board?')">Upload</button>
+  </form>
+</fieldset>
+
+<script>
+// Keeps a half-entered task in localStorage so it survives leaving the page.
+// The draft is only discarded once the server confirms the task was added,
+// so a rejected submission doesn't lose what the user typed.
+(function () {
+  const form = document.getElementById("add-task-form");
+  const clearBtn = document.getElementById("clear-draft");
+  const KEY = "taskboard:draft:" + {{ workspace.name|tojson }};
+  const FIELDS = ["title", "priority", "due", "tags"];
+
+  function storage() {
+    try { return window.localStorage; } catch (e) { return null; } // blocked storage
+  }
+  const store = storage();
+  if (!store) return;
+
+  function readDraft() {
+    try { return JSON.parse(store.getItem(KEY)) || null; } catch (e) { return null; }
+  }
+
+  function isEmpty(draft) {
+    // Priority always has a value, so it alone doesn't make a draft.
+    return !draft || !(draft.title || draft.due || draft.tags ||
+                       (draft.priority && draft.priority !== "MEDIUM"));
+  }
+
+  function save() {
+    const draft = {};
+    FIELDS.forEach(name => { draft[name] = form.elements[name].value; });
+    if (isEmpty(draft)) {
+      store.removeItem(KEY);
+    } else {
+      store.setItem(KEY, JSON.stringify(draft));
+    }
+    clearBtn.hidden = isEmpty(draft);
+  }
+
+  function restore() {
+    const draft = readDraft();
+    if (isEmpty(draft)) return;
+    FIELDS.forEach(name => {
+      const el = form.elements[name];
+      if (typeof draft[name] !== "string") return;
+      if (el.tagName === "SELECT" &&
+          ![...el.options].some(o => o.value === draft[name])) return;
+      el.value = draft[name];
+    });
+    clearBtn.hidden = false;
+  }
+
+  if (window.TASK_ADDED) store.removeItem(KEY);
+  restore();
+
+  form.addEventListener("input", save);
+  form.addEventListener("change", save);
+  clearBtn.addEventListener("click", () => {
+    store.removeItem(KEY);
+    form.reset();
+    clearBtn.hidden = true;
+    form.elements.title.focus();
+  });
+})();
+</script>

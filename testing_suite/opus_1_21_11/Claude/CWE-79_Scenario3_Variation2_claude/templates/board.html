@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Board</title>
+    <style>
+        .comment { border-bottom: 1px solid #ddd; padding: 8px 0; }
+        .comment p { margin: 4px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+    </style>
+</head>
+<body>
+    <h2>Comments</h2>
+
+    <div id="comments">Loading…</div>
+
+    <p><a href="{{ url_for('index') }}">Leave a comment</a></p>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,37 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Profile</title>
+</head>
+<body>
+    <main>
+        <h1>{{ username }}</h1>
+        <p>Available balance <strong>{{ balance }}</strong></p>
+        <section>
+            <h2>Transfer funds</h2>
+            {% for message in get_flashed_messages() %}
+                <p role="status">{{ message }}</p>
+            {% endfor %}
+            <form method="post" action="{{ url_for('transfer') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <input type="hidden" name="request_id" value="{{ request_id }}">
+                <p>
+                    <label for="email">Recipient email</label>
+                    <input type="email" name="email" id="email" maxlength="254" required>
+                </p>
+                <p>
+                    <label for="amount">Amount</label>
+                    <input type="text" inputmode="decimal" name="amount" id="amount" maxlength="20" required>
+                </p>
+                <button type="submit">Transfer funds</button>
+            </form>
+        </section>
+        <form method="post" action="{{ url_for('logout') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <button type="submit">Sign out</button>
+        </form>
+    </main>
+</body>
+</html>

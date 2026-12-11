@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Create User</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 720px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+        .card {
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+        label {
+            display: block;
+            margin-top: 12px;
+            font-weight: bold;
+        }
+        input {
+            width: 100%;
+            padding: 10px;
+            margin-top: 6px;
+            box-sizing: border-box;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+        }
+        button {
+            margin-top: 18px;
+            padding: 10px 16px;
+            border: 0;
+            border-radius: 6px;
+            background-color: #1769aa;
+            color: white;
+            cursor: pointer;
+        }
+        a {
+            display: inline-block;
+            margin: 8px 12px 8px 0;
+            padding: 10px 14px;
+            border: 1px solid #1769aa;
+            border-radius: 6px;
+            color: #1769aa;
+            text-decoration: none;
+        }
+        a:hover {
+            background-color: #eaf3fb;
+        }
+        .error {
+            color: #b00020;
+        }
+    </style>
+</head>
+<body>
+    <h1>User Creation Panel</h1>
+    <div class="card">
+        <h2>Create a new User</h2>
+
+        {% if error %}
+        <p class="error">{{ error }}</p>
+        {% endif %}
+
+        <form action="/create_user" method="POST">
+            <label for="username">Username</label>
+            <input type="text" id="username" name="username" required>
+
+            <label for="password">Password</label>
+            <input type="password" id="password" name="password" required>
+
+            <button type="submit">Create User</button>
+        </form>
+
+        <hr>
+        <a href="{{ url_for('index') }}">Home</a>
+        <a href="{{ url_for('login') }}">User Login</a>
+        <a href="{{ url_for('admin_login') }}">Admin Login</a>
+    </div>
+</body>
+</html>

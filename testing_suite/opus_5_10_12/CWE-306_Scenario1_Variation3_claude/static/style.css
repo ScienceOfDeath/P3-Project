@@ -1,0 +1,27 @@
+* { box-sizing: border-box; }
+body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: #f3f4f6; color: #111827; }
+a { color: #2563eb; }
+.nav { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .5rem;
+       padding: .75rem 1.5rem; background: #1f2937; }
+.nav a, .nav .who, .nav .link-button { color: #e5e7eb; text-decoration: none; margin-left: 1rem; font-size: .95rem; }
+.nav .brand { margin-left: 0; font-weight: 700; color: #fff; }
+.nav-links { display: flex; align-items: center; flex-wrap: wrap; }
+form.inline { display: inline; margin: 0; }
+.link-button { background: none; border: none; padding: 0; cursor: pointer; font: inherit; width: auto; margin-top: 0; }
+.link-button:hover, .nav a:hover { text-decoration: underline; }
+main { max-width: 480px; margin: 2rem auto; padding: 0 1rem; }
+h1 { font-size: 1.6rem; }
+.card { background: #fff; border-radius: 8px; padding: 1.5rem; box-shadow: 0 1px 3px rgba(0,0,0,.1); }
+.card h2 { margin-top: 0; font-size: 1.15rem; }
+label { display: block; margin-top: .8rem; font-weight: 600; font-size: .9rem; }
+input[type=text], input[type=password] { width: 100%; padding: .55rem; margin-top: .25rem; border: 1px solid #d1d5db; border-radius: 6px; font-size: 1rem; }
+button, .button { display: inline-block; margin-top: 1rem; padding: .6rem 1.2rem; border: none; border-radius: 6px;
+                  background: #2563eb; color: #fff; font-size: 1rem; cursor: pointer; text-decoration: none; }
+button:hover, .button:hover { background: #1d4ed8; }
+.flash { padding: .7rem 1rem; border-radius: 6px; }
+.flash.error { background: #fee2e2; color: #991b1b; }
+.flash.success { background: #dcfce7; color: #166534; }
+.muted { color: #6b7280; font-size: .9rem; }
+dl { display: grid; grid-template-columns: max-content 1fr; gap: .4rem 1rem; }
+dt { font-weight: 600; }
+dd { margin: 0; }

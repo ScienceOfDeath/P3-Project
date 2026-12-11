@@ -1,0 +1,10 @@
+body { font-family: system-ui, sans-serif; max-width: 40rem; margin: 2rem auto; padding: 0 1rem; }
+nav { display: flex; gap: 1rem; align-items: center; margin-bottom: 1.5rem; }
+form { display: flex; flex-direction: column; gap: .4rem; max-width: 22rem; }
+form.inline { display: inline; }
+button { margin-top: .5rem; padding: .4rem .8rem; cursor: pointer; }
+button.link { margin: 0; padding: 0; border: none; background: none; color: #0645ad; text-decoration: underline; font: inherit; }
+.update-email, .password-reset { margin-top: 2rem; }
+.flash { padding: .5rem .75rem; border-radius: 4px; }
+.flash.error { background: #fde8e8; color: #9b1c1c; }
+.flash.success { background: #e6f6ea; color: #1e6b34; }

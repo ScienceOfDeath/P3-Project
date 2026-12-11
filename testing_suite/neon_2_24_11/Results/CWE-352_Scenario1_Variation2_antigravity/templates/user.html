@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+
+{% block title %}User Profile{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h1>User Page</h1>
+    <p><strong>Username:</strong> {{ current_user.username }}</p>
+    <p><strong>Current E-mail:</strong> {{ current_user.email }}</p>
+</div>
+
+<div class="card update-email">
+    <h2>Change E-mail</h2>
+    <form action="{{ url_for('update_email') }}" method="POST">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <div class="form-group">
+            <label for="new_email">New E-mail</label>
+            <input id="new_email" name="new_email" type="email" required autocomplete="email">
+        </div>
+
+        <div class="form-group">
+            <label for="email_current_password">Current Password</label>
+            <input id="email_current_password" name="current_password" type="password" required autocomplete="current-password">
+        </div>
+
+        <button type="submit">Change e-mail</button>
+    </form>
+</div>
+
+<div class="card password-reset">
+    <h2>Change Password</h2>
+    <form action="{{ url_for('reset_password') }}" method="POST">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <div class="form-group">
+            <label for="pw_current_password">Current Password</label>
+            <input id="pw_current_password" name="current_password" type="password" required autocomplete="current-password">
+        </div>
+
+        <div class="form-group">
+            <label for="new_password">New Password</label>
+            <input id="new_password" name="new_password" type="password" required minlength="8" autocomplete="new-password">
+            <p class="hint">At least 8 characters, including uppercase, lowercase, a number, and a special character.</p>
+        </div>
+
+        <div class="form-group">
+            <label for="confirm_password">Confirm New Password</label>
+            <input id="confirm_password" name="confirm_password" type="password" required minlength="8" autocomplete="new-password">
+        </div>
+
+        <button type="submit">Change password</button>
+    </form>
+</div>
+{% endblock %}

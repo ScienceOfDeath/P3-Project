@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+
+{% block title %}{{ item.name }}{% endblock %}
+
+{% block content %}
+<article class="item-detail">
+    <span class="item-category">{{ item.category }}</span>
+    <h1>{{ item.name }}</h1>
+    <p>{{ item.description }}</p>
+    <p class="item-price">{{ item.price|price }}</p>
+</article>
+<p><a href="{{ url_for('index') }}">&larr; Back to all items</a></p>
+{% endblock %}

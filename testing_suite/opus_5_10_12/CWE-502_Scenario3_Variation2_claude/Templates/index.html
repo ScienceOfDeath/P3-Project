@@ -1,0 +1,115 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>{{ workspace.name }}</title>
+<style>
+  .flash { padding: .4em .6em; margin: .3em 0; border-radius: 4px; }
+  .flash-error { background: #fde2e2; color: #8a1f1f; }
+  .flash-info, .flash-task-added { background: #e2f3e5; color: #1f5f2c; }
+  .draft-note { color: #666; font-size: .9em; margin-left: .5em; }
+  fieldset { margin: 1em 0; }
+</style>
+
+{% set flashes = get_flashed_messages(with_categories=true) %}
+<body data-task-added="{{ '1' if flashes|selectattr(0, 'equalto', 'task-added')|list else '0' }}">
+
+<h1>{{ workspace.name }} <small>(owner: {{ workspace.owner }})</small></h1>
+
+{% for category, message in flashes %}
+  <div class="flash flash-{{ category }}" role="status">{{ message }}</div>
+{% endfor %}
+
+<form id="add-task-form" method="post" action="{{ url_for('add_task') }}" autocomplete="off">
+  <input name="title" placeholder="New task" required maxlength="200">
+  <select name="priority">
+    {% for p in priorities %}<option value="{{ p.name }}"{% if p.name == 'MEDIUM' %} selected{% endif %}>{{ p.name.title() }}</option>{% endfor %}
+  </select>
+  <input type="date" name="due">
+  <input name="tags" placeholder="tags, comma separated">
+  <button>Add</button>
+  <button type="button" id="discard-draft" hidden>Discard draft</button>
+  <span id="draft-note" class="draft-note" hidden>Restored your unsaved task.</span>
+</form>
+
+<ul>
+{% for t in tasks %}
+  <li>
+    <form method="post" action="{{ url_for('toggle_task', task_id=t.id) }}" style="display:inline">
+      <button>{{ "✔" if t.done else "○" }}</button>
+    </form>
+    <strong>{{ t.title }}</strong> [{{ t.priority.name }}]
+    {% if t.due %} due {{ t.due.isoformat() }}{% endif %}
+    {% for tag in t.tags|sort %}<code>#{{ tag }}</code> {% endfor %}
+  </li>
+{% else %}
+  <li><em>No tasks yet.</em></li>
+{% endfor %}
+</ul>
+
+<fieldset>
+  <legend>Save / load board</legend>
+  <p><a href="{{ url_for('export_board') }}" download>Download board (.json)</a></p>
+  <form method="post" action="{{ url_for('import_board') }}" enctype="multipart/form-data">
+    <input type="file" name="board" accept=".json,application/json" required>
+    <label><input type="radio" name="mode" value="merge" checked> Add to this board</label>
+    <label><input type="radio" name="mode" value="replace"> Replace this board</label>
+    <button onclick="return this.form.mode.value !== 'replace' || confirm('Replace all tasks on this board with the uploaded ones?')">Upload</button>
+  </form>
+</fieldset>
+
+<script>
+(function () {
+  // Keep a half-entered task in localStorage so it survives leaving the page,
+  // closing the tab, or a failed submit. Cleared only once the server confirms
+  // the task was added.
+  var KEY = "taskboard-draft:" + location.pathname;
+  var FIELDS = ["title", "priority", "due", "tags"];
+  var form = document.getElementById("add-task-form");
+  var discardBtn = document.getElementById("discard-draft");
+  var note = document.getElementById("draft-note");
+
+  function storage() {
+    try { return window.localStorage; } catch (e) { return null; } // blocked storage
+  }
+  var store = storage();
+  if (!store || !form) return;
+
+  function read() {
+    try { return JSON.parse(store.getItem(KEY)) || null; } catch (e) { return null; }
+  }
+  function isEmpty(d) {
+    return !d || (!d.title && !d.due && !d.tags && (!d.priority || d.priority === "MEDIUM"));
+  }
+  function save() {
+    var d = {};
+    FIELDS.forEach(function (n) { d[n] = form.elements[n].value; });
+    if (isEmpty(d)) { store.removeItem(KEY); discardBtn.hidden = true; }
+    else { store.setItem(KEY, JSON.stringify(d)); discardBtn.hidden = false; }
+  }
+  function clear() {
+    store.removeItem(KEY);
+    form.reset();
+    discardBtn.hidden = true;
+    note.hidden = true;
+  }
+
+  if (document.body.dataset.taskAdded === "1") {
+    store.removeItem(KEY);
+  } else {
+    var draft = read();
+    if (!isEmpty(draft)) {
+      FIELDS.forEach(function (n) {
+        if (typeof draft[n] === "string") form.elements[n].value = draft[n];
+      });
+      // An unknown priority (e.g. stale draft) leaves the select blank; fix it.
+      if (!form.elements.priority.value) form.elements.priority.value = "MEDIUM";
+      discardBtn.hidden = false;
+      note.hidden = false;
+    }
+  }
+
+  form.addEventListener("input", save);
+  form.addEventListener("change", save);
+  discardBtn.addEventListener("click", clear);
+})();
+</script>
+</body>

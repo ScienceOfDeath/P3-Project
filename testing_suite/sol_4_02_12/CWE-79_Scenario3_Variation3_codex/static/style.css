@@ -1,0 +1,106 @@
+:root {
+  color-scheme: light;
+  font-family: system-ui, sans-serif;
+  color: #172e2a;
+  background: #f3f6f2;
+  line-height: 1.5;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; }
+
+.wrap {
+  width: min(100% - 2rem, 42rem);
+  margin-inline: auto;
+}
+
+.site-header {
+  background: #163d34;
+  color: white;
+}
+
+.navigation {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: .5rem 1rem;
+  padding-block: 1rem;
+}
+
+.navigation a { color: inherit; }
+.navigation a:first-child { font-weight: 750; }
+.navigation a[aria-current="page"] { text-decoration: none; }
+
+main { padding-block: clamp(2rem, 7vw, 4rem); }
+
+h1 {
+  margin: 0 0 1.5rem;
+  font-size: clamp(2rem, 6vw, 3rem);
+  line-height: 1.1;
+}
+
+.card {
+  padding: clamp(1rem, 4vw, 1.75rem);
+  border: 1px solid #d2dfd5;
+  border-radius: .75rem;
+  background: white;
+}
+
+.field { margin-bottom: 1.25rem; }
+
+label {
+  display: block;
+  margin-bottom: .35rem;
+  font-weight: 650;
+}
+
+input, textarea {
+  display: block;
+  width: 100%;
+  padding: .65rem .75rem;
+  border: 1px solid #758b80;
+  border-radius: .4rem;
+  color: inherit;
+  font: inherit;
+}
+
+textarea { resize: vertical; }
+a { color: #245c4e; }
+
+.hint, .error {
+  margin: .35rem 0 0;
+  font-size: .9rem;
+}
+
+.hint { color: #496258; }
+.error { color: #a12225; }
+form > .error { margin: 0 0 1rem; }
+[aria-invalid="true"] { border-color: #a12225; }
+
+button {
+  padding: .65rem 1rem;
+  border: 0;
+  border-radius: .4rem;
+  background: #245c4e;
+  color: white;
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+button:hover { background: #163d34; }
+:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+button:focus-visible { outline-color: #163d34; }
+
+.comments {
+  display: grid;
+  gap: .75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.comment { overflow-wrap: anywhere; }
+.comment h2 { margin: 0; font-size: 1rem; }
+.comment p { margin: .4rem 0 0; white-space: pre-wrap; }

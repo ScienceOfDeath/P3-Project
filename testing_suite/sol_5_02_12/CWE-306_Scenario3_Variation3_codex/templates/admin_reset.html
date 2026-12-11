@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% from "account_form.html" import account_form %}
+{% block title %}Reset User Password{% endblock %}
+{% block heading %}Reset User Password{% endblock %}
+{% block content %}
+    {{ account_form('reset_password', 'Reset password', username|default(''), new_password=true,
+                    password_label='New password') }}
+{% endblock %}

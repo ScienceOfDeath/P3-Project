@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Load a text file</title>
+</head>
+<body>
+    <h1>Load a text file</h1>
+
+    {% if error %}
+        <p role="alert">{{ error }}</p>
+    {% endif %}
+
+    <form action="{{ url_for('view_file') }}" method="post">
+        <label for="file">File name</label>
+        <input type="text" id="file" name="file" aria-describedby="file-hint" required>
+        <button type="submit">Load File</button>
+        <p id="file-hint">Try <code>file.txt</code>.</p>
+    </form>
+</body>
+</html>

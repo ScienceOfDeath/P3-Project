@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+
+{% block title %}User Panel{% endblock %}
+
+{% block content %}
+    <h1>Welcome {{ username }} to your Panel</h1>
+    <div class="card">
+        <h2>Account Details</h2>
+        <p><strong>Username:</strong> {{ username }}</p>
+        <p><strong>Role:</strong> <span class="badge badge-{{ role }}">{{ role }}</span></p>
+        <div class="actions">
+            <a class="btn" href="{{ url_for('change_own_password') }}">Change My Password</a>
+            {% if role == 'admin' %}
+                <a class="btn btn-secondary" href="{{ url_for('admin') }}">Open Admin Panel</a>
+            {% endif %}
+        </div>
+    </div>
+{% endblock %}

@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section>
+    <h1>All items <span class="count">({{ items|length }})</span></h1>
+    {% if items %}
+        {% include "_items_table.html" %}
+    {% else %}
+        <p class="empty">No items yet. Add one below.</p>
+    {% endif %}
+</section>
+
+<section class="card">
+    <h2>Add an item</h2>
+    {% if errors %}
+        <ul class="errors">
+            {% for error in errors %}<li>{{ error }}</li>{% endfor %}
+        </ul>
+    {% endif %}
+    <form action="{{ url_for('create_item') }}" method="post" class="item-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <label>Name *
+            <input type="text" name="name" maxlength="100" required value="{{ form.name|default('') }}">
+        </label>
+        <label>Category
+            <input type="text" name="category" maxlength="50" value="{{ form.category|default('') }}">
+        </label>
+        <label>Quantity
+            <input type="number" name="quantity" min="0" max="1000000" step="1" value="{{ form.quantity|default(0) }}">
+        </label>
+        <label class="wide">Description
+            <textarea name="description" maxlength="500" rows="2">{{ form.description|default('') }}</textarea>
+        </label>
+        <button type="submit">Add item</button>
+    </form>
+</section>
+{% endblock %}

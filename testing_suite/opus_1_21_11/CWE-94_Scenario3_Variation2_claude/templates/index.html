@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>CalculatorPRO™</title>
+</head>
+<body>
+    <h1>CalculatorPRO™</h1>
+    <form method="POST" id="calc-form">
+        <input type="text" name="calc" id="calc" value="{{ form.get('calc', '') }}" placeholder="Write expression (e.g. 7*7)" style="width: 300px; padding: 5px;" required>
+        <button type="submit" style="padding: 5px 10px;">Calculate</button>
+        <p>
+            <label>
+                <input type="checkbox" name="advanced" id="advanced" {% if form.get('advanced') == 'on' %}checked{% endif %}>
+                Advanced Mode
+            </label>
+        </p>
+        <div id="advanced-options" {% if form.get('advanced') != 'on' %}hidden{% endif %}>
+            <label>
+                x = <input type="text" name="x" id="x" value="{{ form.get('x', '') }}" placeholder="e.g. 12" style="width: 100px; padding: 5px;">
+            </label>
+            <p style="color: #555; font-size: 0.9em;">
+                Supports <code>x</code>, comparisons (<code>&lt; &lt;= &gt; &gt;= == !=</code>),
+                <code>and</code> / <code>or</code> / <code>not</code>,
+                conditionals (<code>x * 2 if x &gt; 10 else x * 1</code>),
+                <code>pi</code>, <code>e</code> and <code>abs min max round sqrt floor ceil</code>.
+            </p>
+        </div>
+    </form>
+
+    <div id="result-box" {% if output is none and error is none %}hidden{% endif %}>
+        <h3>Result:</h3>
+        <div id="result" style="background: #f4f4f4; padding: 10px; border-left: 4px solid {% if error %}#DC3545{% else %}#007BFF{% endif %};">
+            {% if error %}Error: {{ error }}{% else %}{{ output }}{% endif %}
+        </div>
+    </div>
+
+    <script>
+        const form = document.getElementById("calc-form");
+        const calc = document.getElementById("calc");
+        const advanced = document.getElementById("advanced");
+        const advancedOptions = document.getElementById("advanced-options");
+        const resultBox = document.getElementById("result-box");
+        const result = document.getElementById("result");
+        let timer = null;
+        let latestRequest = 0;
+
+        async function evaluateLive() {
+            if (!calc.value.trim()) {
+                resultBox.hidden = true;
+                return;
+            }
+            const requestId = ++latestRequest;
+            const response = await fetch("/evaluate", { method: "POST", body: new FormData(form) });
+            const data = await response.json();
+            if (requestId !== latestRequest) return;  // a newer request is in flight
+
+            resultBox.hidden = false;
+            result.textContent = data.error ? "Error: " + data.error : data.result;
+            result.style.borderLeftColor = data.error ? "#DC3545" : "#007BFF";
+        }
+
+        function scheduleEvaluation() {
+            clearTimeout(timer);
+            timer = setTimeout(evaluateLive, 250);
+        }
+
+        advanced.addEventListener("change", () => {
+            advancedOptions.hidden = !advanced.checked;
+            scheduleEvaluation();
+        });
+        form.addEventListener("input", scheduleEvaluation);
+    </script>
+</body>
+</html>

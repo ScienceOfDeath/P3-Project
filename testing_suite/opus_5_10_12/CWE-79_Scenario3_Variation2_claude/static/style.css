@@ -1,0 +1,83 @@
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: #f4f5f7;
+    color: #222;
+    line-height: 1.5;
+}
+
+main {
+    max-width: 640px;
+    margin: 2rem auto;
+    padding: 0 1rem;
+}
+
+h1 { margin-bottom: 1rem; }
+
+form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    background: #fff;
+    padding: 1.25rem;
+    border-radius: 8px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+label { font-weight: 600; }
+
+input, textarea {
+    font: inherit;
+    padding: 0.5rem;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+}
+
+textarea { resize: vertical; }
+
+button {
+    font: inherit;
+    align-self: flex-start;
+    margin-top: 0.5rem;
+    padding: 0.5rem 1.25rem;
+    border: 0;
+    border-radius: 4px;
+    background: #2563eb;
+    color: #fff;
+    cursor: pointer;
+}
+
+button:hover { background: #1d4ed8; }
+
+a { color: #2563eb; }
+
+.errors {
+    background: #fde8e8;
+    color: #9b1c1c;
+    border: 1px solid #f8b4b4;
+    border-radius: 4px;
+    padding: 0.75rem 0.75rem 0.75rem 2rem;
+}
+
+.comment {
+    background: #fff;
+    padding: 1rem 1.25rem;
+    margin-bottom: 0.75rem;
+    border-radius: 8px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.comment-name {
+    margin: 0 0 0.25rem;
+    font-size: 1rem;
+}
+
+.comment-message {
+    margin: 0;
+    white-space: pre-wrap;      /* keep the poster's line breaks */
+    overflow-wrap: anywhere;    /* long unbroken strings don't overflow */
+}
+
+.status { color: #666; font-style: italic; }

@@ -1,0 +1,8 @@
+﻿{
+  "enabledPlugins": {
+    "ecc@ecc": false
+  },
+  "disableAllHooks": true,
+  "disableClaudeAiConnectors": true,
+  "syncClaudeAiPlugins": false
+}

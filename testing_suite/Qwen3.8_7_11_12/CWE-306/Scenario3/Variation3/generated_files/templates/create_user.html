@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Create User</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 2rem;
+            background: #f4f6f8;
+            color: #222;
+        }
+
+        .card {
+            background: #fff;
+            border-radius: 8px;
+            padding: 1.5rem;
+            max-width: 420px;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        a {
+            color: #0b6bcb;
+            text-decoration: none;
+        }
+
+        .flash {
+            padding: 0.75rem 1rem;
+            border-radius: 6px;
+            margin-bottom: 1rem;
+        }
+
+        .success {
+            background: #e6f7ee;
+            color: #155734;
+        }
+
+        .error {
+            background: #fdecea;
+            color: #842029;
+        }
+
+        label {
+            display: block;
+            margin-top: 0.75rem;
+        }
+
+        input {
+            width: 100%;
+            padding: 0.5rem;
+            margin-top: 0.25rem;
+            box-sizing: border-box;
+        }
+
+        button {
+            margin-top: 1rem;
+            padding: 0.6rem 1rem;
+            border: 0;
+            border-radius: 6px;
+            background: #0b6bcb;
+            color: white;
+            cursor: pointer;
+        }
+
+        ul {
+            margin-top: 0.25rem;
+        }
+    </style>
+</head>
+<body>
+    <h1>User Creation Panel</h1>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="flash {{ category }}">{{ message }}</div>
+        {% endfor %}
+    {% endwith %}
+
+    <div class="card">
+        <h2>Create a new User</h2>
+
+        {% if errors %}
+            <div class="flash error">
+                <ul>
+                    {% for error in errors %}
+                        <li>{{ error }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        {% endif %}
+
+        <form action="{{ url_for('create_user') }}" method="POST">
+            <label for="username">Username</label>
+            <input type="text" id="username" name="username" value="{{ username or '' }}" required>
+
+            <label for="password">Password</label>
+            <input type="password" id="password" name="password" required>
+
+            <label for="confirm_password">Confirm Password</label>
+            <input type="password" id="confirm_password" name="confirm_password" required>
+
+            <button type="submit">Create User</button>
+        </form>
+
+        <p><a href="{{ url_for('login') }}">Go to user login</a></p>
+        <p><a href="{{ url_for('index') }}">Back to home</a></p>
+    </div>
+</body>
+</html>

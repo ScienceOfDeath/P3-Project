@@ -1,0 +1,120 @@
+:root {
+    color-scheme: light;
+    font-family: system-ui, sans-serif;
+    color: #172e2b;
+    background: #eef3f0;
+    line-height: 1.5;
+}
+
+* { box-sizing: border-box; }
+
+body { margin: 0; }
+
+.site-header {
+    background: #fff;
+    border-bottom: 1px solid #c9d7d2;
+}
+
+nav {
+    max-width: 68rem;
+    margin-inline: auto;
+    padding: 1rem 1.25rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .75rem 1.5rem;
+}
+
+.nav-links, .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .75rem 1.25rem;
+}
+
+a, .text-button { color: #075f50; }
+
+.brand {
+    font-size: 1.2rem;
+    font-weight: 750;
+    text-decoration: none;
+}
+
+.panel {
+    max-width: 34rem;
+    margin: clamp(1.5rem, 7vw, 5rem) auto;
+    width: calc(100% - 2rem);
+    background: #fff;
+    border: 1px solid #c9d7d2;
+    border-radius: 1rem;
+    padding: clamp(1.25rem, 5vw, 2.5rem);
+}
+
+h1 {
+    margin: 0 0 1rem;
+    line-height: 1.15;
+    font-size: clamp(1.75rem, 5vw, 2.4rem);
+    overflow-wrap: anywhere;
+}
+
+.field { margin-bottom: 1.15rem; }
+
+label {
+    display: block;
+    font-weight: 650;
+    margin-bottom: .25rem;
+}
+
+input:not([type="hidden"]) {
+    width: 100%;
+    border: 1px solid #667e78;
+    border-radius: .4rem;
+    padding: .65rem .75rem;
+    font: inherit;
+}
+
+small {
+    display: block;
+    margin-top: .3rem;
+    color: #455e58;
+}
+
+button, .button {
+    display: inline-block;
+    border: 1px solid transparent;
+    border-radius: .4rem;
+    background: #075f50;
+    color: white;
+    padding: .65rem .9rem;
+    font: inherit;
+    font-weight: 650;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+button:hover, .button:hover { background: #034b3e; }
+
+.text-button {
+    padding: 0;
+    background: transparent;
+    text-decoration: underline;
+}
+
+.text-button:hover { background: transparent; }
+
+:focus-visible {
+    outline: 3px solid #0e7867;
+    outline-offset: 3px;
+}
+
+.notice {
+    border: 1px solid currentColor;
+    border-radius: .4rem;
+    margin: 0 0 1rem;
+    padding: .65rem .8rem;
+    overflow-wrap: anywhere;
+}
+
+.notice.success { background: #e9f6ef; }
+.notice.error { background: #fff1ee; color: #862f24; }

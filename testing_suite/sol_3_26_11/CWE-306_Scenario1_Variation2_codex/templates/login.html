@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}User sign in{% endblock %}
+{% block heading %}User sign in{% endblock %}
+{% block content %}
+    <form action="{{ url_for(request.endpoint) }}" method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <label for="username">Username</label>
+        <input id="username" name="username" value="{{ username|default('') }}"
+               autocomplete="username" maxlength="32" required>
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password"
+               autocomplete="current-password" maxlength="{{ max_password_length }}" required>
+        <button type="submit">Sign in</button>
+    </form>
+{% endblock %}

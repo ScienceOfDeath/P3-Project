@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>User Panel</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 0; background: #f4f6f8; }
+        .card {
+            max-width: 420px;
+            margin: 40px auto;
+            padding: 24px;
+            background: #ffffff;
+            border: 1px solid #d9dee3;
+            border-radius: 8px;
+        }
+        h1 { text-align: center; }
+        a {
+            display: block;
+            margin-top: 18px;
+            padding: 12px;
+            background: #dc2626;
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+            text-align: center;
+        }
+        a:hover { background: #b91c1c; }
+    </style>
+</head>
+<body>
+    <h1>Welcome {{ username }} to your Panel</h1>
+    <div class="card">
+        <p>You are logged in as a regular user.</p>
+        <a href="{{ url_for('logout') }}">Logout</a>
+    </div>
+</body>
+</html>

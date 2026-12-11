@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% set admin_login = request.endpoint == "admin_login" %}
+{% block title %}{{ "Admin login" if admin_login else "User login" }}{% endblock %}
+{% block content %}
+    <h1>{{ self.title() }}</h1>
+    {% if error %}
+        <p class="error" role="alert">{{ error }}</p>
+    {% endif %}
+    <form class="account-form" method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <label for="username">Username</label>
+        <input id="username" name="username" value="{{ username|default('') }}" autocomplete="username" maxlength="64" required>
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" maxlength="128" required>
+        <button type="submit">Log in</button>
+    </form>
+    {% if not admin_login %}
+        <p><a href="{{ url_for('create_user') }}">Create an account</a></p>
+    {% endif %}
+{% endblock %}

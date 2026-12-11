@@ -1,0 +1,11 @@
+﻿{% extends "base.html" %}
+{% block title %}Welcome{% endblock %}
+{% block content %}
+    <h1>Welcome</h1>
+    {% if g.user %}
+        <p><a href="{{ url_for('accounts.user') }}">Profile page</a></p>
+    {% else %}
+        <p><a href="{{ url_for('accounts.login') }}">Sign in</a></p>
+        <p><a href="{{ url_for('accounts.forgot_password') }}">Forgot your password?</a></p>
+    {% endif %}
+{% endblock %}

@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Board</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <h1>Leave a comment</h1>
+
+    {% with messages = get_flashed_messages() %}
+      {% if messages %}
+        <ul class="errors">
+          {% for message in messages %}<li>{{ message }}</li>{% endfor %}
+        </ul>
+      {% endif %}
+    {% endwith %}
+
+    <form method="POST" action="{{ url_for('post_comment') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <label for="name">Name</label>
+        <input id="name" name="name" placeholder="Name" required maxlength="{{ max_name_len }}">
+
+        <label for="message">Message</label>
+        <textarea id="message" name="message" placeholder="Message" rows="5" required maxlength="{{ max_message_len }}"></textarea>
+
+        <button type="submit">Post</button>
+    </form>
+
+    <p><a href="{{ url_for('board') }}">View comments</a></p>
+</body>
+</html>

@@ -1,0 +1,109 @@
+<!doctype html>
+<title>{{ workspace.name }}</title>
+<h1>{{ workspace.name }} <small>(owner: {{ workspace.owner }})</small></h1>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% for category, message in messages %}
+    <p class="flash flash-{{ category }}" role="status"
+       style="color: {{ 'firebrick' if category == 'error' else 'darkgreen' }}">{{ message }}</p>
+  {% endfor %}
+{% endwith %}
+
+<form id="new-task-form" method="post" action="{{ url_for('add_task') }}">
+  <input name="title" placeholder="New task" required maxlength="200">
+  <select name="priority">
+    {% for p in priorities %}<option value="{{ p.name }}"{% if p.name == 'MEDIUM' %} selected{% endif %}>{{ p.name.title() }}</option>{% endfor %}
+  </select>
+  <input type="date" name="due">
+  <input name="tags" placeholder="tags, comma separated">
+  <button>Add</button>
+</form>
+
+<ul>
+{% for t in tasks %}
+  <li>
+    <form method="post" action="{{ url_for('toggle_task', task_id=t.id) }}" style="display:inline">
+      <button>{{ "✔" if t.done else "○" }}</button>
+    </form>
+    <strong>{{ t.title }}</strong> [{{ t.priority.name }}]
+    {% if t.due %} due {{ t.due.isoformat() }}{% endif %}
+    {% for tag in t.tags|sort %}<code>#{{ tag }}</code> {% endfor %}
+  </li>
+{% endfor %}
+</ul>
+
+<fieldset>
+  <legend>Save or load board</legend>
+  <p><a href="{{ url_for('export_board') }}" download>Download board as file</a></p>
+  <form id="import-form" method="post" action="{{ url_for('import_board') }}" enctype="multipart/form-data">
+    <input type="file" name="file" accept=".json,application/json" required>
+    <select name="mode">
+      <option value="merge" selected>Add to this board</option>
+      <option value="replace">Replace this board</option>
+    </select>
+    <button>Upload</button>
+  </form>
+</fieldset>
+
+<script>
+(function () {
+  // Keep a half-entered task in localStorage so it survives leaving the page.
+  var DRAFT_KEY = "taskboard:new-task-draft";
+  var form = document.getElementById("new-task-form");
+  var fields = ["title", "priority", "due", "tags"];
+  var defaultPriority = Array.prototype.filter.call(
+    form.elements.priority.options, function (o) { return o.defaultSelected; }
+  ).map(function (o) { return o.value; })[0];
+
+  function readDraft() {
+    try { return JSON.parse(localStorage.getItem(DRAFT_KEY)) || null; }
+    catch (e) { return null; }
+  }
+
+  function saveDraft() {
+    var draft = {};
+    fields.forEach(function (name) {
+      draft[name] = form.elements[name].value;
+    });
+    // Only store something if the user actually typed or picked anything.
+    var hasContent =draft.title.trim() || draft.due || draft.tags.trim() ||
+                 draft.priority !== defaultPriority;
+    try {
+      if (hasContent) localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
+      else localStorage.removeItem(DRAFT_KEY);
+    } catch (e) { /* storage unavailable (private mode, quota) - ignore */ }
+  }
+
+  function restoreDraft() {
+    var draft = readDraft();
+    if (!draft) return;
+    fields.forEach(function (name) {
+      var el = form.elements[name];
+      if (typeof draft[name] !== "string") return;
+      if (el.tagName === "SELECT") {
+        // Ignore values that are not a current option.
+        for (var i = 0; i < el.options.length; i++) {
+          if (el.options[i].value === draft[name]) { el.value = draft[name]; break; }
+        }
+      } else {
+        el.value = draft[name];
+      }
+    });
+  }
+
+  restoreDraft();
+  form.addEventListener("input", saveDraft);
+  form.addEventListener("change", saveDraft);
+  form.addEventListener("submit", function () {
+    try { localStorage.removeItem(DRAFT_KEY); } catch (e) {}
+  });
+
+  // Confirm before an upload wipes the current board.
+  document.getElementById("import-form").addEventListener("submit", function (ev) {
+    if (this.elements.mode.value === "replace" &&
+        !confirm("Replace all tasks on this board with the uploaded file?")) {
+      ev.preventDefault();
+    }
+  });
+})();
+</script>

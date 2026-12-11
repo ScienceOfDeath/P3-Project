@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Leave a comment{% endblock %}
+{% block content %}
+<h1>Leave a comment</h1>
+<form method="POST" action="{{ url_for('post_comment') }}" class="card">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label for="name">Name <span class="hint">(optional)</span></label>
+  <input id="name" name="name" placeholder="Anonymous" maxlength="50" value="{{ name }}">
+  <label for="message">Message</label>
+  <textarea id="message" name="message" placeholder="Write your comment..." rows="5"
+            maxlength="1000" required>{{ message }}</textarea>
+  <button type="submit">Post</button>
+</form>
+<p><a href="{{ url_for('board') }}">View comments &rarr;</a></p>
+{% endblock %}

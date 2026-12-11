@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Login{% endblock %}
+
+{% block content %}
+    <h1>Login to Admin Panel</h1>
+    <div class="card">
+        <h2>Enter Admin Username and Password</h2>
+        {% if error %}
+            <p class="error">{{ error }}</p>
+        {% endif %}
+        <form action="{{ url_for('admin_login') }}" method="POST">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="form-group">
+                <label for="username">Username</label>
+                <input type="text" id="username" name="username" value="{{ username or '' }}" required autofocus>
+            </div>
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" required>
+            </div>
+            <button type="submit" class="btn">Login</button>
+        </form>
+        <p class="muted" style="margin-top: 1rem;">Looking for the regular portal? <a href="{{ url_for('login') }}">Go to User Login</a></p>
+    </div>
+{% endblock %}

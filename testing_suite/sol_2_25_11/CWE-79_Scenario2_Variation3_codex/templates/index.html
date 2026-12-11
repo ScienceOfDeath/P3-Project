@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block title %}Inventory · Stockroom{% endblock %}
+{% block content %}
+<section class="overview" aria-labelledby="page-title">
+    <div class="overview-copy">
+        <h1 id="page-title">Inventory</h1>
+        <p>Track your items, quantities, and where everything is stored.</p>
+    </div>
+    <dl class="stats">
+        <div>
+            <dt>Items</dt>
+            <dd>{{ summary.items }}</dd>
+        </div>
+        <div>
+            <dt>Units in stock</dt>
+            <dd>{{ summary.units }}</dd>
+        </div>
+        <div>
+            <dt>Locations</dt>
+            <dd>{{ summary.locations }}</dd>
+        </div>
+    </dl>
+</section>
+
+{% set filtering = query or category %}
+<section class="inventory" aria-labelledby="items-title">
+    <div class="section-header">
+        <h2 id="items-title">{{ 'Search results' if filtering else 'All items' }}</h2>
+        <span class="item-count">{{ items|length }} {{ 'item' if items|length == 1 else 'items' }}</span>
+    </div>
+    <form class="search" action="{{ url_for('search') }}" method="get" role="search">
+        <label class="search-field">
+            <span class="sr-only">Search items</span>
+            <span class="search-icon" aria-hidden="true"></span>
+            <input type="search" name="q" value="{{ query }}" maxlength="200"
+                   placeholder="Search by name, location, or notes">
+        </label>
+        <label class="category-field">
+            <span class="sr-only">Category</span>
+            <select name="category">
+                <option value="">All categories</option>
+                {% if category and category not in categories|map(attribute='value')|list %}
+                    <option value="{{ category }}" selected>{{ category }}</option>
+                {% endif %}
+                {% for option in categories %}
+                    <option value="{{ option.name }}" {% if option.value == category %}selected{% endif %}>
+                        {{ option.name }}
+                    </option>
+                {% endfor %}
+            </select>
+        </label>
+        <button class="button button-primary" type="submit">Search</button>
+        {% if filtering %}
+            <a class="button button-secondary" href="{{ url_for('index') }}">Clear</a>
+        {% endif %}
+    </form>
+
+    {% if items %}
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th scope="col">Item name</th>
+                        <th scope="col">Category</th>
+                        <th scope="col">Location</th>
+                        <th scope="col" class="quantity">Quantity</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in items %}
+                        <tr>
+                            <th scope="row" class="item-name">
+                                {{ item.name }}
+                                {% if item.notes %}<span class="item-notes">{{ item.notes }}</span>{% endif %}
+                            </th>
+                            <td><span class="category">{{ item.category }}</span></td>
+                            <td>{{ item.location or 'Unassigned' }}</td>
+                            <td class="quantity">{{ item.quantity }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% elif filtering %}
+        <div class="empty">
+            <h3>No matching items</h3>
+            <p>Try another search term or choose a different category.</p>
+        </div>
+    {% else %}
+        <div class="empty">
+            <h3>Your inventory is empty</h3>
+            <p>Add your first item to start tracking what you have and where it’s stored.</p>
+            <a class="button button-primary" href="{{ url_for('add_item') }}">Add your first item</a>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

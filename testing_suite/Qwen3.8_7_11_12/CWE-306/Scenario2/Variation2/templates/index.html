@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+
+{% block title %}Home{% endblock %}
+
+{% block content %}
+    <div class="card">
+        <h1>Welcome!</h1>
+        <p>This is a fully functional Flask application with persistent user and admin accounts.</p>
+
+        <div class="actions">
+            <a href="{{ url_for('create_user_page') }}">Create a User Account</a>
+            <a href="{{ url_for('login') }}">User Login</a>
+            <a href="{{ url_for('admin_login') }}">Admin Login</a>
+        </div>
+    </div>
+{% endblock %}

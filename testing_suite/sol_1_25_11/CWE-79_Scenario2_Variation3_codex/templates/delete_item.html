@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+
+{% block title %}Delete item{% endblock %}
+
+{% block content %}
+<a class="back-link" href="{{ url_for('index') }}">← Inventory</a>
+<section class="editor" aria-labelledby="delete-heading">
+    <h1 id="delete-heading">Delete item</h1>
+    <p>Remove <strong>{{ item['name'] }}</strong> from your inventory?</p>
+    <form class="form-actions" method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="button button-danger" type="submit">Delete item</button>
+        <a class="button button-secondary" href="{{ url_for('item_form', item_id=item['id']) }}">Cancel</a>
+    </form>
+</section>
+{% endblock %}

@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}{{ heading }} · Accounts{% endblock %}
+{% block content %}
+    <h1>{{ heading }}</h1>
+    <form class="account-form" method="post" action="{{ url_for(request.endpoint) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div>
+            <label for="username">{{ username_label|default('Username') }}</label>
+            <input id="username" name="username" value="{{ username }}"
+                   autocomplete="{{ 'off' if resetting else 'username' }}"
+                   autocapitalize="none" spellcheck="false"
+                   {% if creating %}pattern="{{ username_pattern }}" aria-describedby="username-hint"{% endif %}
+                   maxlength="32" required>
+            {% if creating %}
+                <p class="hint" id="username-hint">3 to 32 letters, numbers, periods, underscores or hyphens.</p>
+            {% endif %}
+        </div>
+        <div>
+            <label for="password">{{ password_label|default('Password') }}</label>
+            <input type="password" id="password" name="password" required
+                   autocomplete="{{ 'new-password' if new_password else 'current-password' }}"
+                   {% if new_password %}minlength="{{ min_password_length }}" aria-describedby="password-hint"{% endif %}
+                   maxlength="{{ max_password_length }}">
+            {% if new_password %}
+                <p class="hint" id="password-hint">{{ min_password_length }} to {{ max_password_length }} characters.</p>
+            {% endif %}
+        </div>
+        <button type="submit">{{ submit_label }}</button>
+    </form>
+    {% block form_links %}<p><a href="{{ url_for('index') }}">Back to home</a></p>{% endblock %}
+{% endblock %}

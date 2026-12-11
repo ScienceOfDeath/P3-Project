@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Secure File Storage</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <main class="container">
+        <h1>Welcome!</h1>
+        <div class="card">
+            <p>Securely upload, store, and retrieve files from the system.</p>
+            <p class="meta">Currently stored files: <strong>{{ file_count }}</strong></p>
+            <a class="btn" href="{{ url_for('files_portal') }}">Open File Storage &amp; Download Portal</a>
+        </div>
+    </main>
+</body>
+</html>

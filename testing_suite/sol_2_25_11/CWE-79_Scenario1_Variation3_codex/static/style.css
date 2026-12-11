@@ -1,0 +1,116 @@
+:root {
+  color-scheme: light;
+  font-family: system-ui, sans-serif;
+  line-height: 1.5;
+  color: #182521;
+  background: #f6f8f5;
+}
+
+body {
+  margin: 0;
+}
+
+.layout {
+  box-sizing: border-box;
+  max-width: 44rem;
+  margin-inline: auto;
+  padding-inline: 1.25rem;
+}
+
+.site-header {
+  background: white;
+  border-bottom: 1px solid #d8e0db;
+}
+
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem 1.25rem;
+  padding-block: 1rem;
+}
+
+a {
+  color: #215749;
+  text-underline-offset: .2em;
+}
+
+nav a[aria-current="page"] {
+  font-weight: 700;
+}
+
+main {
+  padding-block: 2.5rem;
+}
+
+h1 {
+  margin: 0 0 1.25rem;
+  line-height: 1.15;
+  font-size: clamp(2rem, 6vw, 3rem);
+}
+
+form, .comment {
+  background: white;
+  border: 1px solid #d8e0db;
+  border-radius: .75rem;
+  padding: 1.25rem;
+}
+
+form {
+  display: grid;
+  gap: .625rem;
+}
+
+label {
+  font-weight: 600;
+}
+
+input, textarea, button {
+  font: inherit;
+}
+
+input, textarea {
+  box-sizing: border-box;
+  width: 100%;
+  padding: .625rem .75rem;
+  border: 1px solid #75867e;
+  border-radius: .375rem;
+  margin-bottom: .5rem;
+}
+
+textarea {
+  resize: vertical;
+}
+
+button {
+  justify-self: start;
+  padding: .625rem 1rem;
+  border: 0;
+  border-radius: .375rem;
+  background: #215749;
+  color: white;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #163d33;
+}
+
+.comment {
+  margin-bottom: .875rem;
+  overflow-wrap: anywhere;
+}
+
+.comment h2 {
+  margin: 0 0 .375rem;
+  font-size: 1.1rem;
+}
+
+.comment p {
+  margin: 0;
+  white-space: pre-wrap;
+}
+
+.errors {
+  color: #8c2a24;
+}

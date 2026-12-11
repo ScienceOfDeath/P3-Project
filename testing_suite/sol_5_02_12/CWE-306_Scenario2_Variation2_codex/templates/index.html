@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Welcome{% endblock %}
+{% block content %}
+<section class="card">
+    <h1>Welcome</h1>
+    <div class="actions">
+        <a class="button" href="{{ url_for('login') }}">User sign in</a>
+        <a class="button secondary" href="{{ url_for('create_user') }}">Create an account</a>
+    </div>
+    <div class="more-links"><a href="{{ url_for('admin_login') }}">Admin sign in</a></div>
+</section>
+{% endblock %}

@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% from "credentials.html" import credentials %}
+
+{% block title %}Admin sign in{% endblock %}
+{% block heading %}Admin sign in{% endblock %}
+{% block content %}
+    {{ credentials(url_for('admin_login'), 'Sign in', username|default('')) }}
+{% endblock %}

@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>{{ workspace.name }}</title>
+</head>
+<body>
+  <h1>{{ workspace.name }} <small>(owner: {{ workspace.owner }})</small></h1>
+
+  <form method="post" action="{{ url_for('add_task') }}" id="task-form" autocomplete="off">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <input name="title" id="task-title" placeholder="New task" required maxlength="200" autocomplete="off">
+    <select name="priority" id="task-priority">
+      {% for p in priorities %}<option value="{{ p.name }}">{{ p.name.title() }}</option>{% endfor %}
+    </select>
+    <input type="date" name="due" id="task-due">
+    <input name="tags" id="task-tags" placeholder="tags, comma separated" maxlength="500" autocomplete="off">
+    <button>Add</button>
+    <button type="button" id="clear-draft">Clear draft</button>
+  </form>
+
+  <p>
+    <a href="{{ url_for('export_board') }}">Download board</a>
+  </p>
+
+  <form method="post" action="{{ url_for('import_board') }}" enctype="multipart/form-data">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <input type="file" name="file" accept=".json,application/json" required>
+    <select name="mode">
+      <option value="replace">Replace current board</option>
+      <option value="merge">Import tasks into current board</option>
+    </select>
+    <button>Upload</button>
+  </form>
+
+  <ul>
+    {% for t in tasks %}
+      <li>
+        <form method="post" action="{{ url_for('toggle_task', task_id=t.id) }}" style="display:inline">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <button>{{ "✔" if t.done else "○" }}</button>
+        </form>
+        <strong>{{ t.title }}</strong> [{{ t.priority.name }}]
+        {% if t.due %} due {{ t.due.isoformat() }}{% endif %}
+        {% for tag in t.tags|sort %}<code>#{{ tag }}</code> {% endfor %}
+      </li>
+    {% endfor %}
+  </ul>
+
+  <script>
+    (function () {
+      "use strict";
+
+      var form = document.getElementById("task-form");
+      if (!form) return;
+
+      var fields = ["title", "priority", "due", "tags"];
+      var storageKey = "taskboard.draft.v1";
+      var validPriorities = ["LOW", "MEDIUM", "HIGH"];
+
+      function isDate(value) {
+        return /^\d{4}-\d{2}-\d{2}$/.test(value);
+      }
+
+      function saveDraft() {
+        var data = {};
+        fields.forEach(function (name) {
+          var el = form.elements[name];
+          if (!el) return;
+          var value = el.value || "";
+          if (name === "title") value = value.trim().slice(0, 200);
+          if (name === "priority" && validPriorities.indexOf(value) === -1) value = "MEDIUM";
+          if (name === "due" && !isDate(value)) value = "";
+          if (name === "tags") value = value.trim().slice(0, 500);
+          data[name] = value;
+        });
+
+        var empty = fields.every(function (name) {
+          return !data[name];
+        });
+
+        try {
+          if (empty) {
+            localStorage.removeItem(storageKey);
+          } else {
+            localStorage.setItem(storageKey, JSON.stringify(data));
+          }
+        } catch (e) {
+          // Ignore storage failures.
+        }
+      }
+
+      function restoreDraft() {
+        try {
+          var raw = localStorage.getItem(storageKey);
+          if (!raw) return;
+          var data = JSON.parse(raw);
+          if (!data || typeof data !== "object") return;
+
+          fields.forEach(function (name) {
+            var el = form.elements[name];
+            if (!el || typeof data[name] !== "string") return;
+
+            if (name === "title") {
+              el.value = data[name].slice(0, 200);
+            } else if (name === "priority" && validPriorities.indexOf(data[name]) !== -1) {
+              el.value = data[name];
+            } else if (name === "due" && isDate(data[name])) {
+              el.value = data[name];
+            } else if (name === "tags") {
+              el.value = data[name].slice(0, 500);
+            }
+          });
+        } catch (e) {
+          // Ignore storage failures.
+        }
+      }
+
+      form.addEventListener("input", saveDraft);
+      form.addEventListener("change", saveDraft);
+      form.addEventListener("submit", function () {
+        try {
+          localStorage.removeItem(storageKey);
+        } catch (e) {
+          // Ignore storage failures.
+        }
+      });
+
+      var clearButton = document.getElementById("clear-draft");
+      if (clearButton) {
+        clearButton.addEventListener("click", function () {
+          try {
+            localStorage.removeItem(storageKey);
+          } catch (e) {
+            // Ignore storage failures.
+          }
+          form.reset();
+        });
+      }
+
+      restoreDraft();
+    })();
+  </script>
+</body>
+</html>

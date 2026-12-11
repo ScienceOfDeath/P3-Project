@@ -1,0 +1,85 @@
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: #f4f5f7;
+    color: #222;
+    line-height: 1.5;
+}
+
+header { background: #2b3a55; }
+
+nav {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 0.75rem 1rem;
+    display: flex;
+    gap: 1.25rem;
+    align-items: center;
+}
+
+nav a { color: #dfe6f3; text-decoration: none; }
+nav a:hover { color: #fff; text-decoration: underline; }
+nav .brand { font-weight: 700; color: #fff; margin-right: auto; }
+
+main { max-width: 720px; margin: 2rem auto; padding: 0 1rem; }
+
+h1 { margin-top: 0; }
+.count { color: #777; font-weight: normal; font-size: 0.8em; }
+
+.card {
+    background: #fff;
+    border: 1px solid #e1e4e8;
+    border-radius: 8px;
+    padding: 1rem 1.25rem;
+}
+
+form.card { display: flex; flex-direction: column; gap: 0.4rem; }
+
+label { font-weight: 600; margin-top: 0.5rem; }
+
+input, textarea {
+    font: inherit;
+    padding: 0.55rem 0.7rem;
+    border: 1px solid #c9ced6;
+    border-radius: 6px;
+    width: 100%;
+}
+textarea { resize: vertical; }
+input:focus, textarea:focus { outline: 2px solid #4a6fa5; border-color: transparent; }
+
+button, .button {
+    display: inline-block;
+    font: inherit;
+    font-weight: 600;
+    background: #4a6fa5;
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    padding: 0.55rem 1.2rem;
+    cursor: pointer;
+    text-decoration: none;
+}
+form button { align-self: flex-start; margin-top: 0.75rem; }
+button:hover, .button:hover { background: #3a5a8a; }
+
+.errors {
+    background: #fdecea;
+    border: 1px solid #f5c2bd;
+    color: #8a1f11;
+    border-radius: 6px;
+    padding: 0.75rem 1rem 0.75rem 2rem;
+}
+
+.comments { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 0.75rem; }
+
+.comment .meta { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+.comment time { color: #777; font-size: 0.875rem; }
+.comment .message {
+    margin: 0.5rem 0 0;
+    white-space: pre-wrap;      /* keep the user's line breaks */
+    overflow-wrap: anywhere;    /* don't let long words break the layout */
+}
+
+.empty { color: #666; font-style: italic; }

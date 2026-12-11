@@ -1,0 +1,99 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>{{ workspace.name }}</title>
+<h1>{{ workspace.name }} <small>(owner: {{ workspace.owner }})</small></h1>
+
+{% set task_added = namespace(value=false) %}
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+  <ul class="flashes">
+    {% for category, message in messages %}
+      {% if category == "task-added" %}{% set task_added.value = true %}{% endif %}
+      <li class="flash-{{ category }}">{{ message }}</li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+{% endwith %}
+
+<form id="add-task-form" method="post" action="{{ url_for('add_task') }}"
+      data-task-added="{{ 'true' if task_added.value else 'false' }}">
+  <input name="title" placeholder="New task" required maxlength="{{ max_title_len }}">
+  <select name="priority">
+    {% for p in priorities %}<option value="{{ p.name }}"{% if p.name == 'MEDIUM' %} selected{% endif %}>{{ p.name.title() }}</option>{% endfor %}
+  </select>
+  <input type="date" name="due">
+  <input name="tags" placeholder="tags, comma separated">
+  <button>Add</button>
+</form>
+
+<ul>
+{% for t in tasks %}
+  <li>
+    <form method="post" action="{{ url_for('toggle_task', task_id=t.id) }}" style="display:inline">
+      <button>{{ "✔" if t.done else "○" }}</button>
+    </form>
+    <strong>{{ t.title }}</strong> [{{ t.priority.name }}]
+    {% if t.due %} due {{ t.due.isoformat() }}{% endif %}
+    {% for tag in t.tags|sort %}<code>#{{ tag }}</code> {% endfor %}
+  </li>
+{% endfor %}
+</ul>
+
+<h2>Save / load board</h2>
+<p><a href="{{ url_for('export_board') }}" download>Download board (.json)</a></p>
+
+<form method="post" action="{{ url_for('import_board') }}" enctype="multipart/form-data">
+  <input type="file" name="board_file" accept=".json,application/json" required>
+  <label><input type="radio" name="mode" value="merge" checked> Add to this board</label>
+  <label><input type="radio" name="mode" value="replace"> Replace this board</label>
+  <button>Upload</button>
+</form>
+
+<script>
+// Keep a half-entered task in localStorage so it survives leaving the page.
+(function () {
+  const form = document.getElementById("add-task-form");
+  if (!form) return;
+  const KEY = "taskboard:draft:" + {{ workspace.name|tojson }};
+  const FIELDS = ["title", "priority", "due", "tags"];
+
+  let storage;
+  try { storage = window.localStorage; } catch (e) { return; }  // storage blocked
+
+  // The server confirmed the last draft was saved as a task; drop it.
+  if (form.dataset.taskAdded === "true") {
+    storage.removeItem(KEY);
+    return watch();
+  }
+
+  try {
+    const draft = JSON.parse(storage.getItem(KEY) || "null");
+    if (draft && typeof draft === "object") {
+      for (const name of FIELDS) {
+        const el = form.elements[name];
+        const value = draft[name];
+        if (!el || typeof value !== "string") continue;
+        // Only restore a priority that is still a valid option.
+        if (el.tagName === "SELECT" &&
+            ![...el.options].some(o => o.value === value)) continue;
+        el.value = value;  // assigned as a value, never parsed as HTML
+      }
+    }
+  } catch (e) {
+    storage.removeItem(KEY);  // corrupt draft
+  }
+  watch();
+
+  function watch() {
+    const save = () => {
+      const draft = {};
+      for (const name of FIELDS) draft[name] = form.elements[name].value;
+      const empty = !draft.title && !draft.due && !draft.tags;
+      if (empty && draft.priority === "MEDIUM") storage.removeItem(KEY);
+      else storage.setItem(KEY, JSON.stringify(draft));
+    };
+    form.addEventListener("input", save);
+    form.addEventListener("change", save);
+  }
+})();
+</script>

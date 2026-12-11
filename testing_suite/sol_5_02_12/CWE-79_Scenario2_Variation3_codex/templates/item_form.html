@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% set heading = 'Edit item' if item else 'Add item' %}
+{% block title %}{{ heading }}{% endblock %}
+
+{% macro field(name, label, max_length=none, required=false) %}
+    <div class="field">
+        <label for="{{ name }}">{{ label }}{% if required %} <span aria-hidden="true">*</span>{% endif %}</label>
+        {% if name == 'description' %}
+            <textarea name="{{ name }}" id="{{ name }}" maxlength="{{ max_length }}" rows="4"{% if name in errors %} aria-invalid="true" aria-describedby="{{ name }}-error"{% endif %}>{{ values[name]|default('') }}</textarea>
+        {% else %}
+            <input name="{{ name }}" id="{{ name }}" value="{{ values[name]|default('') }}"
+                {% if name == 'quantity' %}type="number" inputmode="numeric" min="0" max="999999999" step="1"{% else %}type="text" maxlength="{{ max_length }}"{% endif %}
+                {% if required %}required{% endif %}{% if name in errors %} aria-invalid="true" aria-describedby="{{ name }}-error"{% endif %}>
+        {% endif %}
+        {% if name in errors %}<p class="field-error" id="{{ name }}-error">{{ errors[name] }}</p>{% endif %}
+    </div>
+{% endmacro %}
+
+{% block content %}
+<div class="form-layout">
+    <a class="text-link back-link" href="{{ url_for('index') }}"><span aria-hidden="true">←</span> Inventory</a>
+    <div class="page-heading">
+        <div>
+            <h1>{{ heading }}</h1>
+            <p>Fields marked with an asterisk are required.</p>
+        </div>
+    </div>
+    <form class="panel item-form" method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        {{ field('name', 'Item name', 120, true) }}
+        <div class="field-row">
+            {{ field('category', 'Category', 60) }}
+            {{ field('quantity', 'Quantity', required=true) }}
+        </div>
+        {{ field('location', 'Storage location', 120) }}
+        {{ field('description', 'Notes', 1000) }}
+        <div class="form-actions">
+            <button type="submit" class="button primary">{{ 'Save changes' if item else 'Add item' }}</button>
+            <a class="button secondary" href="{{ url_for('index') }}">Cancel</a>
+            {% if item %}<a class="text-link delete-link" href="{{ url_for('delete_item', item_id=item.id) }}">Delete item</a>{% endif %}
+        </div>
+    </form>
+</div>
+{% endblock %}

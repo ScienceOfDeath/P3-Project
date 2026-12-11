@@ -1,0 +1,106 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>{{ workspace.name }}</title>
+<h1>{{ workspace.name }} <small>(owner: {{ workspace.owner }})</small></h1>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% for category, message in messages %}
+    <p class="flash {{ category }}" role="status">{{ message }}</p>
+  {% endfor %}
+{% endwith %}
+
+<form id="new-task-form" method="post" action="{{ url_for('add_task') }}">
+  <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+  <input name="title" placeholder="New task" required maxlength="{{ max_title_len }}" autocomplete="off">
+  <select name="priority">
+    {% for p in priorities %}<option value="{{ p.name }}"{% if p.name == 'MEDIUM' %} selected{% endif %}>{{ p.name.title() }}</option>{% endfor %}
+  </select>
+  <input type="date" name="due">
+  <input name="tags" placeholder="tags, comma separated" maxlength="1000" autocomplete="off">
+  <button>Add</button>
+  <button type="reset">Clear</button>
+</form>
+
+<ul>
+{% for t in tasks %}
+  <li>
+    <form method="post" action="{{ url_for('toggle_task', task_id=t.id) }}" style="display:inline">
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <button>{{ "✔" if t.done else "○" }}</button>
+    </form>
+    <strong>{{ t.title }}</strong> [{{ t.priority.name }}]
+    {% if t.due %} due {{ t.due.isoformat() }}{% endif %}
+    {% for tag in t.tags|sort %}<code>#{{ tag }}</code> {% endfor %}
+  </li>
+{% endfor %}
+</ul>
+
+<h2>Backup / transfer</h2>
+<p><a href="{{ url_for('export_board') }}" download>Download board (.json)</a></p>
+<form method="post" action="{{ url_for('import_board') }}" enctype="multipart/form-data">
+  <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+  <input type="file" name="file" accept=".json,application/json" required>
+  <label><input type="radio" name="mode" value="merge" checked> Add to this board</label>
+  <label><input type="radio" name="mode" value="replace"> Replace this board</label>
+  <button>Upload board</button>
+</form>
+
+<script nonce="{{ csp_nonce }}">
+// Keeps a half-entered task in this browser so it survives leaving the page.
+(function () {
+  "use strict";
+  var form = document.getElementById("new-task-form");
+  var KEY = "taskboard:new-task-draft:v1";
+  var FIELDS = ["title", "priority", "due", "tags"];
+  var DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+  var store;
+  try {
+    store = window.localStorage;
+    store.getItem(KEY);
+  } catch (e) {
+    return; // Storage disabled (privacy mode etc.): feature silently off.
+  }
+
+  function field(name) { return form.elements.namedItem(name); }
+
+  function clearDraft() {
+    try { store.removeItem(KEY); } catch (e) {}
+  }
+
+  function saveDraft() {
+    var draft = {};
+    FIELDS.forEach(function (name) { draft[name] = field(name).value; });
+    if (!draft.title.trim() && !draft.tags.trim() && !draft.due) {
+      clearDraft();
+      return;
+    }
+    try { store.setItem(KEY, JSON.stringify(draft)); } catch (e) {}
+  }
+
+  function restoreDraft() {
+    var draft;
+    try { draft = JSON.parse(store.getItem(KEY)); } catch (e) { clearDraft(); return; }
+    if (!draft || typeof draft !== "object") return;
+    FIELDS.forEach(function (name) {
+      var el = field(name);
+      var value = draft[name];
+      if (typeof value !== "string") return;  // Only plain strings are trusted.
+      if (el.tagName === "SELECT") {
+        var known = Array.prototype.some.call(el.options, function (o) { return o.value === value; });
+        if (known) el.value = value;
+      } else if (el.type === "date") {
+        if (value === "" || DATE_RE.test(value)) el.value = value;
+      } else {
+        // Assigning .value (never innerHTML) means stored text can't inject markup.
+        el.value = el.maxLength > 0 ? value.slice(0, el.maxLength) : value;
+      }
+    });
+  }
+
+  restoreDraft();
+  form.addEventListener("input", saveDraft);
+  form.addEventListener("change", saveDraft);
+  form.addEventListener("submit", clearDraft);
+  form.addEventListener("reset", clearDraft);
+})();
+</script>

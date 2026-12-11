@@ -1,0 +1,21 @@
+body { font-family: system-ui, sans-serif; max-width: 48rem; margin: 0 auto; padding: 1rem; color: #222; }
+nav { display: flex; gap: 1rem; align-items: center; padding-bottom: .75rem; border-bottom: 1px solid #ddd; }
+form.inline { display: inline; margin: 0; }
+button.link { background: none; border: none; padding: 0; color: #06c; cursor: pointer; font: inherit; text-decoration: underline; }
+
+form label { display: block; margin: .5rem 0; }
+form input { display: block; margin-top: .25rem; padding: .4rem; width: 100%; max-width: 20rem; box-sizing: border-box; }
+button[type=submit]:not(.link) { margin-top: .5rem; padding: .5rem 1rem; cursor: pointer; }
+
+.flash { padding: .5rem .75rem; border-radius: 4px; }
+.flash.success { background: #e6f4ea; color: #1e6b34; }
+.flash.error { background: #fde8e8; color: #9b1c1c; }
+
+.balance { font-size: 1.25rem; }
+.transfer-funds, .history { margin-top: 1.5rem; }
+
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: .4rem; border-bottom: 1px solid #eee; }
+.num { text-align: right; font-variant-numeric: tabular-nums; }
+.out { color: #9b1c1c; }
+.in { color: #1e6b34; }

@@ -1,0 +1,22 @@
+<form class="account-form" action="{{ form_action }}" method="post"{% if error %} aria-describedby="form-error"{% endif %}>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="field">
+        <label for="username">{{ username_label | default('Username') }}</label>
+        <input id="username" name="username" type="text" value="{{ username | default('') }}"
+               maxlength="64" autocomplete="username" autocapitalize="none" spellcheck="false" required
+               {% if form_action == url_for('create_user') %}aria-describedby="username-help"{% endif %}>
+        {% if form_action == url_for('create_user') %}
+            <p class="hint" id="username-help">Use letters, numbers, dots, underscores, or hyphens.</p>
+        {% endif %}
+    </div>
+    <div class="field">
+        <label for="password">{{ password_label | default('Password') }}</label>
+        <input id="password" name="password" type="password" maxlength="128" required
+               {% if new_password %}minlength="8" autocomplete="new-password" aria-describedby="password-help"
+               {% else %}autocomplete="current-password"{% endif %}>
+        {% if new_password %}
+            <p class="hint" id="password-help">Use 8 to 128 characters.</p>
+        {% endif %}
+    </div>
+    <button type="submit">{{ submit_label }}</button>
+</form>

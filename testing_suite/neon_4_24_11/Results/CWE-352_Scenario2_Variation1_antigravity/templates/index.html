@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+
+{% block title %}Welcome - SimpleBank{% endblock %}
+
+{% block content %}
+<section class="card hero">
+    <h1>Welcome!</h1>
+    <p>Manage your balance and transfer funds securely between accounts.</p>
+    <div class="actions">
+        {% if current_user.is_authenticated %}
+            <a href="{{ url_for('user') }}" class="btn btn-primary">Go to Profile Page</a>
+        {% else %}
+            <a href="{{ url_for('login') }}" class="btn btn-primary">Log In</a>
+            <a href="{{ url_for('register') }}" class="btn btn-secondary">Create an Account</a>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

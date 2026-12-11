@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CalculatorPRO™</title>
+    <style>
+        body {
+            font-family: system-ui, -apple-system, sans-serif;
+            max-width: 640px;
+            margin: 40px auto;
+            padding: 0 16px;
+            color: #222;
+        }
+        .mode-toggle {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+        .field {
+            margin-bottom: 12px;
+        }
+        .field label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+        .field input[type="text"] {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 8px 10px;
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            font-size: 14px;
+        }
+        .hint {
+            font-size: 12px;
+            color: #555;
+            margin-top: 4px;
+        }
+        button[type="submit"] {
+            padding: 8px 16px;
+            background: #007BFF;
+            color: #fff;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        .result-box {
+            margin-top: 20px;
+            background: #f4f4f4;
+            padding: 12px;
+            border-left: 4px solid #007BFF;
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        }
+        .result-box.error {
+            background: #fff5f5;
+            border-left-color: #d93025;
+            color: #b3261e;
+        }
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <h1>CalculatorPRO™</h1>
+    <form method="POST" id="calc-form">
+        <div class="mode-toggle">
+            <label>
+                <input type="radio" name="mode" value="standard" {% if mode != 'advanced' %}checked{% endif %}>
+                Standard Mode
+            </label>
+            <label>
+                <input type="radio" name="mode" value="advanced" {% if mode == 'advanced' %}checked{% endif %}>
+                Advanced Mode
+            </label>
+        </div>
+
+        <div class="field {% if mode != 'advanced' %}hidden{% endif %}" id="vars-container">
+            <label for="vars-input">Variables</label>
+            <input
+                type="text"
+                id="vars-input"
+                name="vars"
+                value="{{ raw_vars }}"
+                placeholder="e.g. x=15, y=3"
+                autocomplete="off"
+            >
+            <div class="hint">Comma-separated numeric assignments (e.g., <code>x=15, y=3</code>).</div>
+        </div>
+
+        <div class="field">
+            <label for="calc-input">Expression</label>
+            <input
+                type="text"
+                id="calc-input"
+                name="calc"
+                value="{{ calculation }}"
+                placeholder="{% if mode == 'advanced' %}e.g. x * 2 if x > 10 else x * 1{% else %}Write expression (e.g. 7*7){% endif %}"
+                autocomplete="off"
+                required
+            >
+            <div class="hint" id="expr-hint">
+                {% if mode == 'advanced' %}
+                    Supports conditionals (<code>a if cond else b</code>), comparisons, <code>and</code>/<code>or</code>/<code>not</code>, variables, and math functions (<code>sqrt</code>, <code>abs</code>, <code>min</code>, <code>max</code>, <code>round</code>, etc.).
+                {% else %}
+                    Supports arithmetic (<code>+</code>, <code>-</code>, <code>*</code>, <code>/</code>, <code>**</code>, <code>%</code>) and math functions (<code>sqrt</code>, <code>abs</code>, <code>round</code>, etc.).
+                {% endif %}
+            </div>
+        </div>
+
+        <button type="submit">Calculate</button>
+    </form>
+
+    <div id="result-section" class="{% if not output and not error %}hidden{% endif %}">
+        <h3>Result:</h3>
+        <div id="result-box" class="result-box {% if error %}error{% endif %}">
+            {% if error %}Error: {{ error }}{% else %}{{ output }}{% endif %}
+        </div>
+    </div>
+
+    <script>
+        (function () {
+            const modeRadios = document.querySelectorAll('input[name="mode"]');
+            const varsContainer = document.getElementById('vars-container');
+            const varsInput = document.getElementById('vars-input');
+            const calcInput = document.getElementById('calc-input');
+            const exprHint = document.getElementById('expr-hint');
+            const resultSection = document.getElementById('result-section');
+            const resultBox = document.getElementById('result-box');
+
+            let debounceTimer = null;
+            let activeController = null;
+
+            function getMode() {
+                const checked = document.querySelector('input[name="mode"]:checked');
+                return checked ? checked.value : 'standard';
+            }
+
+            function updateModeUI() {
+                const isAdvanced = getMode() === 'advanced';
+                varsContainer.classList.toggle('hidden', !isAdvanced);
+                calcInput.placeholder = isAdvanced
+                    ? 'e.g. x * 2 if x > 10 else x * 1'
+                    : 'Write expression (e.g. 7*7)';
+                exprHint.textContent = isAdvanced
+                    ? 'Supports conditionals (a if cond else b), comparisons, and/or/not, variables, and math functions (sqrt, abs, min, max, round, etc.).'
+                    : 'Supports arithmetic (+, -, *, /, **, %) and math functions (sqrt, abs, round, etc.).';
+            }
+
+            function renderResult(text, isError) {
+                if (!text) {
+                    resultSection.classList.add('hidden');
+                    return;
+                }
+                resultSection.classList.remove('hidden');
+                resultBox.classList.toggle('error', Boolean(isError));
+                resultBox.textContent = isError ? 'Error: ' + text : text;
+            }
+
+            function evaluateLive() {
+                const calc = calcInput.value;
+                if (!calc.trim()) {
+                    renderResult('', false);
+                    return;
+                }
+
+                if (activeController) {
+                    activeController.abort();
+                }
+                activeController = new AbortController();
+
+                fetch('/api/evaluate', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        calc: calc,
+                        mode: getMode(),
+                        vars: varsInput.value
+                    }),
+                    signal: activeController.signal
+                })
+                    .then(function (resp) { return resp.json(); })
+                    .then(function (data) {
+                        if (data.ok) {
+                            renderResult(data.result, false);
+                        } else {
+                            renderResult(data.error || 'Evaluation failed.', true);
+                        }
+                    })
+                    .catch(function (err) {
+                        if (err.name !== 'AbortError') {
+                            renderResult('Unable to evaluate expression.', true);
+                        }
+                    });
+            }
+
+            function scheduleEvaluate() {
+                clearTimeout(debounceTimer);
+                debounceTimer = setTimeout(evaluateLive, 180);
+            }
+
+            modeRadios.forEach(function (radio) {
+                radio.addEventListener('change', function () {
+                    updateModeUI();
+                    scheduleEvaluate();
+                });
+            });
+
+            calcInput.addEventListener('input', scheduleEvaluate);
+            varsInput.addEventListener('input', scheduleEvaluate);
+        })();
+    </script>
+</body>
+</html>

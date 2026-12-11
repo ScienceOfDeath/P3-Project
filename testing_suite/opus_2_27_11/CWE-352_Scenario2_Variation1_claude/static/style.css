@@ -1,0 +1,19 @@
+body { font-family: system-ui, sans-serif; margin: 0; color: #222; background: #f6f7f9; }
+nav { display: flex; gap: 1rem; align-items: center; padding: .75rem 1.5rem; background: #1f3a5f; }
+nav a, nav .link { color: #fff; text-decoration: none; }
+main { max-width: 720px; margin: 2rem auto; padding: 0 1rem; }
+.card { background: #fff; border: 1px solid #ddd; border-radius: 8px; padding: 1rem 1.25rem; margin-bottom: 1.5rem; }
+form label { display: block; margin-bottom: .75rem; }
+form input { display: block; width: 100%; box-sizing: border-box; padding: .4rem; margin-top: .25rem; }
+button { padding: .5rem 1rem; cursor: pointer; }
+form.inline { display: inline; margin-left: auto; }
+button.link { background: none; border: none; padding: 0; font: inherit; }
+.flash { padding: .6rem .9rem; border-radius: 6px; }
+.flash.success { background: #e3f5e8; color: #1d6b34; }
+.flash.error { background: #fde8e8; color: #9b1c1c; }
+.balance { font-size: 1.25rem; }
+table { width: 100%; border-collapse: collapse; background: #fff; }
+th, td { text-align: left; padding: .4rem .6rem; border-bottom: 1px solid #eee; }
+.num { text-align: right; }
+.in { color: #1d6b34; }
+.out { color: #9b1c1c; }

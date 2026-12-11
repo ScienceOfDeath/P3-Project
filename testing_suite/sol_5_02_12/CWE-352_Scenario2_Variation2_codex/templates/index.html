@@ -1,0 +1,19 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Welcome</title>
+</head>
+<body>
+    <main>
+        <h1>Welcome</h1>
+        {% if session.get("user") %}
+            <a href="{{ url_for('user') }}">Profile</a>
+        {% else %}
+            <a href="{{ url_for('login') }}">Sign in</a>
+            <a href="{{ url_for('register') }}">Create an account</a>
+        {% endif %}
+    </main>
+</body>
+</html>

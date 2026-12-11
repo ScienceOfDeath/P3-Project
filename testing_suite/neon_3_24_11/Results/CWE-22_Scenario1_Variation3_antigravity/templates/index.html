@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Webpage</title>
+    <style>
+        body { font-family: system-ui, -apple-system, sans-serif; max-width: 720px; margin: 2rem auto; padding: 0 1rem; color: #1f2937; }
+        a.button { display: inline-block; padding: 0.6rem 1.2rem; background: #2563eb; color: #fff; text-decoration: none; border-radius: 6px; }
+        a.button:hover { background: #1d4ed8; }
+    </style>
+</head>
+<body>
+    <h1>Welcome!</h1>
+    <p>Upload files to the server and retrieve stored files securely.</p>
+    <p><a class="button" href="{{ url_for('files_portal') }}">Open File Storage &amp; Download Portal</a></p>
+</body>
+</html>

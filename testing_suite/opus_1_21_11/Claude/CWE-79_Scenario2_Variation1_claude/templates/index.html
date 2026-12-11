@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+
+{% block title %}All items{% endblock %}
+
+{% block content %}
+<h1>All items</h1>
+<p class="summary">{{ items | length }} item{{ "s" if items | length != 1 }} in inventory.</p>
+{% include "_item_list.html" %}
+{% endblock %}

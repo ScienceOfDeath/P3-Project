@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ account.name }}</title>
+</head>
+<body>
+    <main>
+        <a href="{{ url_for('index') }}">Home</a>
+        <h1>{{ account.name }}</h1>
+        <p>Available balance <strong>{{ account.balance_cents | usd }}</strong></p>
+
+        <section aria-labelledby="transfer-heading">
+            <h2 id="transfer-heading">Transfer funds</h2>
+            {% if error %}
+                <p role="alert">{{ error }}</p>
+            {% endif %}
+            {% if confirmation %}
+                <p role="status">Transfer of {{ confirmation }} completed.</p>
+            {% endif %}
+            <form method="post" action="{{ url_for('transfer') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <input type="hidden" name="request_id" value="{{ request_id }}">
+                <p>
+                    <label for="recipient_id">Recipient</label>
+                    <select id="recipient_id" name="recipient_id" required>
+                        <option value="">Choose an account</option>
+                        {% for recipient in recipients %}
+                            <option value="{{ recipient.id }}"{% if recipient.id == recipient_id %} selected{% endif %}>{{ recipient.name }}</option>
+                        {% endfor %}
+                    </select>
+                </p>
+                <p>
+                    <label for="amount">Amount (USD)</label>
+                    <input id="amount" name="amount" type="text" inputmode="decimal"
+                           maxlength="12" value="{{ amount }}" required>
+                </p>
+                <button type="submit">Transfer funds</button>
+            </form>
+        </section>
+
+        <section aria-labelledby="history-heading">
+            <h2 id="history-heading">Transfer history</h2>
+            {% if transfers %}
+                <table>
+                    <thead>
+                        <tr>
+                            <th scope="col">Recipient</th>
+                            <th scope="col">Amount</th>
+                            <th scope="col">Date (UTC)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for transfer in transfers %}
+                            <tr>
+                                <td>{{ transfer.recipient }}</td>
+                                <td>{{ transfer.amount_cents | usd }}</td>
+                                <td>{{ transfer.created_at }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% else %}
+                <p>No transfers yet.</p>
+            {% endif %}
+        </section>
+    </main>
+</body>
+</html>

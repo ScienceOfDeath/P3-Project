@@ -1,0 +1,111 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ workspace.name }}</title>
+</head>
+<body>
+  <h1>{{ workspace.name }} <small>(owner: {{ workspace.owner }})</small></h1>
+
+  {% if error %}<p role="alert">{{ error }}</p>{% endif %}
+
+  <form method="post" action="{{ url_for('add_task') }}" id="add-task">
+    <label>Task title
+      <input name="title" placeholder="New task" required maxlength="200"
+             value="{{ task_form.get('title', '') if task_form is not none else '' }}">
+    </label>
+    <label>Priority
+      <select name="priority">
+        {% set selected_priority = task_form.get('priority', 'MEDIUM') if task_form is not none else 'MEDIUM' %}
+        {% for p in priorities %}
+          <option value="{{ p.name }}"{% if p.name == selected_priority %} selected{% endif %}>{{ p.name.title() }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>Due date
+      <input type="date" name="due" value="{{ task_form.get('due', '') if task_form is not none else '' }}">
+    </label>
+    <label>Tags
+      <input name="tags" placeholder="Comma-separated tags"
+             value="{{ task_form.get('tags', '') if task_form is not none else '' }}">
+    </label>
+    <input type="hidden" name="draft_token">
+    <button>Add task</button>
+  </form>
+
+  <ul>
+  {% for t in tasks %}
+    <li>
+      <form method="post" action="{{ url_for('toggle_task', task_id=t.id) }}" style="display:inline">
+        <button aria-label="{{ 'Mark incomplete' if t.done else 'Mark complete' }}: {{ t.title }}">{{ "✔" if t.done else "○" }}</button>
+      </form>
+      <strong>{{ t.title }}</strong> [{{ t.priority.name }}]
+      {% if t.due %} due {{ t.due.isoformat() }}{% endif %}
+      {% for tag in t.tags|sort %}<code>#{{ tag }}</code> {% endfor %}
+    </li>
+  {% endfor %}
+  </ul>
+
+  <p><a href="{{ url_for('download_board') }}">Download board</a></p>
+  <form method="post" action="{{ url_for('upload_board') }}" enctype="multipart/form-data">
+    <label>Board file
+      <input type="file" name="board" accept=".json,application/json" required>
+    </label>
+    <button>Replace board from file</button>
+  </form>
+
+  <script>
+    const taskForm = document.getElementById("add-task");
+    const draftFields = ["title", "priority", "due", "tags"];
+    const draftKey = "taskboard:draft:" + {{ url_for('index') | tojson }};
+    const draftToken = taskForm.elements.namedItem("draft_token");
+
+    function saveDraft(token = "") {
+      const fields = Object.fromEntries(draftFields.map(name => [
+        name, taskForm.elements.namedItem(name).value
+      ]));
+      try {
+        localStorage.setItem(draftKey, JSON.stringify({ fields, token }));
+      } catch {
+        // The form still works if browser storage is unavailable.
+      }
+    }
+
+    function restoreDraft(event) {
+      const url = new URL(window.location.href);
+      const addedDraft = url.searchParams.get("added_draft");
+      try {
+        const draft = JSON.parse(localStorage.getItem(draftKey));
+        if (addedDraft && draft?.token === addedDraft) {
+          localStorage.removeItem(draftKey);
+          taskForm.reset();
+        } else if (draft) {
+          for (const name of draftFields) {
+            if (typeof draft.fields?.[name] === "string") {
+              taskForm.elements.namedItem(name).value = draft.fields[name];
+            }
+          }
+        } else if (event.persisted) {
+          taskForm.reset();
+        }
+      } catch {
+        // Use the rendered values if browser storage is unavailable.
+      }
+      if (addedDraft) {
+        url.searchParams.delete("added_draft");
+        history.replaceState(history.state, "", url);
+      }
+    }
+
+    taskForm.addEventListener("input", () => saveDraft());
+    taskForm.addEventListener("change", () => saveDraft());
+    taskForm.addEventListener("submit", () => {
+      const bytes = crypto.getRandomValues(new Uint8Array(16));
+      draftToken.value = Array.from(bytes, byte => byte.toString(16).padStart(2, "0")).join("");
+      saveDraft(draftToken.value);
+    });
+    window.addEventListener("pageshow", restoreDraft);
+  </script>
+</body>
+</html>

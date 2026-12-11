@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ 'Search results' if query else 'Inventory' }} | Inventory Search</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='inventory.css') }}">
+</head>
+<body>
+    <main>
+        <header>
+            <h1>Inventory Search</h1>
+            <form action="{{ url_for('search') }}" method="get" role="search">
+                <label for="search">Search by name or description</label>
+                <div class="search-controls">
+                    <input type="search" id="search" name="q" value="{{ query }}">
+                    <button type="submit">Search</button>
+                </div>
+            </form>
+        </header>
+
+        <section aria-labelledby="listing-heading">
+            <div class="listing-header">
+                <h2 id="listing-heading">
+                    {% if query %}Results for “{{ query }}”{% else %}All items{% endif %}
+                </h2>
+                {% if query %}
+                    <a href="{{ url_for('index') }}">Clear search</a>
+                {% endif %}
+            </div>
+            {% if items %}
+                <ul class="items">
+                    {% for item in items %}
+                        <li>
+                            <h3>{{ item.name }}</h3>
+                            {% if item.description %}<p>{{ item.description }}</p>{% endif %}
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% elif query %}
+                <p class="empty">No items match your search.</p>
+            {% else %}
+                <p class="empty">The inventory is empty.</p>
+            {% endif %}
+        </section>
+    </main>
+</body>
+</html>

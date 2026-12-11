@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}Request error{% endblock %}
+{% block heading %}Couldn’t submit the form{% endblock %}
+{% block content %}
+<p>{{ message }}</p>
+<a href="{{ url_for('index') }}">Return to home</a>
+{% endblock %}

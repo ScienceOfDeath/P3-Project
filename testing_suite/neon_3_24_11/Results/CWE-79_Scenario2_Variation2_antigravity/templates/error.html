@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+
+{% block title %}{{ status_code }} {{ title }} — Inventory Manager{% endblock %}
+
+{% block content %}
+<section class="card error-card">
+    <p class="error-code">{{ status_code }}</p>
+    <h1>{{ title }}</h1>
+    <p class="subtitle">{{ message }}</p>
+    <div class="form-actions">
+        <a class="btn btn-primary" href="{{ url_for('index') }}">Return to Inventory</a>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,9 @@
+body { font-family: system-ui, sans-serif; max-width: 40rem; margin: 2rem auto; padding: 0 1rem; }
+nav { display: flex; gap: 1rem; align-items: center; margin-bottom: 1.5rem; }
+form { display: flex; flex-direction: column; gap: 0.4rem; margin-bottom: 1.5rem; }
+form.inline { display: inline; margin: 0; }
+input { padding: 0.4rem; }
+button { padding: 0.4rem 0.8rem; cursor: pointer; align-self: flex-start; }
+.flash { padding: 0.6rem 0.8rem; border-radius: 4px; margin-bottom: 1rem; }
+.flash.success { background: #e6f4ea; color: #1e4620; }
+.flash.error { background: #fdecea; color: #611a15; }

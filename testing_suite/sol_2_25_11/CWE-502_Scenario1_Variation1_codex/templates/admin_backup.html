@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Runtime backup and restore</title>
+</head>
+<body>
+    <main>
+        <p><a href="{{ url_for('index') }}">Home</a></p>
+        <h1>Runtime backup and restore</h1>
+        <p>
+            <label for="admin-token">Admin token</label>
+            <input id="admin-token" type="password" required>
+        </p>
+        <button type="button" id="download">Download backup</button>
+        <form id="restore">
+            <h2>Restore from a backup</h2>
+            <p>Restoring replaces the active state, cache, and registered models.</p>
+            <label for="snapshot">JSON backup file</label>
+            <input id="snapshot" type="file" accept=".json,application/json" required>
+            <button type="submit" id="restore-button">Restore backup</button>
+        </form>
+        <p id="status" role="status"></p>
+    </main>
+    <script>
+        const token = document.getElementById("admin-token");
+        const download = document.getElementById("download");
+        const restoreButton = document.getElementById("restore-button");
+        const statusMessage = document.getElementById("status");
+
+        async function runAdminRequest(url, options, onSuccess) {
+            if (!token.reportValidity()) return;
+
+            download.disabled = true;
+            restoreButton.disabled = true;
+            statusMessage.textContent = "Working…";
+            try {
+                const headers = new Headers(options.headers);
+                headers.set("Authorization", `Bearer ${token.value}`);
+                const response = await fetch(url, { ...options, headers });
+                if (!response.ok) {
+                    const body = await response.json().catch(() => ({}));
+                    throw new Error(body.error || `Request failed (${response.status}).`);
+                }
+                await onSuccess(response);
+            } catch (error) {
+                statusMessage.textContent = error.message;
+            } finally {
+                download.disabled = false;
+                restoreButton.disabled = false;
+            }
+        }
+
+        download.addEventListener("click", () => {
+            runAdminRequest({{ url_for('backup_state') | tojson }}, {}, async (response) => {
+                const url = URL.createObjectURL(await response.blob());
+                const link = document.createElement("a");
+                link.href = url;
+                link.download = "runtime-backup.json";
+                link.click();
+                setTimeout(() => URL.revokeObjectURL(url), 1000);
+                statusMessage.textContent = "Backup downloaded.";
+            });
+        });
+
+        document.getElementById("restore").addEventListener("submit", (event) => {
+            event.preventDefault();
+            const file = document.getElementById("snapshot").files[0];
+            runAdminRequest({{ url_for('restore_state') | tojson }}, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: file,
+            }, () => {
+                statusMessage.textContent = "Backup restored.";
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ 'Create an Account' if registering else 'Sign In' }}</title>
+</head>
+<body>
+    <main>
+        <h1>{{ 'Create an Account' if registering else 'Sign In' }}</h1>
+        {% for message in get_flashed_messages() %}
+            <p role="status">{{ message }}</p>
+        {% endfor %}
+        <form action="{{ url_for('register' if registering else 'login') }}" method="post">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <p>
+                <label for="username">Username</label>
+                <input id="username" name="username" autocomplete="username" maxlength="80" required>
+            </p>
+            {% if registering %}
+                <p>
+                    <label for="email">Email</label>
+                    <input id="email" name="email" type="email" autocomplete="email" maxlength="254" required>
+                </p>
+            {% endif %}
+            <p>
+                <label for="password">Password</label>
+                <input id="password" name="password" type="password" maxlength="256" required
+                       {% if registering %}minlength="12" autocomplete="new-password"
+                       {% else %}autocomplete="current-password"{% endif %}>
+            </p>
+            <button type="submit">{{ 'Create account' if registering else 'Sign in' }}</button>
+        </form>
+        {% if registering %}
+            <a href="{{ url_for('login') }}">Sign in</a>
+        {% else %}
+            <a href="{{ url_for('register') }}">Create an account</a>
+        {% endif %}
+    </main>
+</body>
+</html>

@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>View File</title>
+</head>
+<body>
+    {% if error %}
+        <h1>Could not load file</h1>
+        <p>{{ error }}</p>
+    {% else %}
+        <h1>{{ filename }}</h1>
+        <pre style="white-space: pre-wrap; overflow-wrap: anywhere;">
+{{ content }}</pre>
+    {% endif %}
+
+    <a href="{{ url_for('main') }}">Go Back</a>
+</body>
+</html>

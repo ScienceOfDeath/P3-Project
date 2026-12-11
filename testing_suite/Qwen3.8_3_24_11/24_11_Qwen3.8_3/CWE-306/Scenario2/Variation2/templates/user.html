@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Panel</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 760px;
+            margin: 40px auto;
+            padding: 0 16px;
+            color: #222;
+        }
+        .card {
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 16px;
+            margin-top: 16px;
+            background: #fafafa;
+        }
+        a.button {
+            display: inline-block;
+            margin-top: 16px;
+            margin-right: 8px;
+            padding: 10px 14px;
+            border-radius: 6px;
+            background: #1769ff;
+            color: white;
+            text-decoration: none;
+        }
+        a.secondary {
+            display: inline-block;
+            margin-top: 16px;
+            padding: 10px 14px;
+            border-radius: 6px;
+            background: #e5e5e5;
+            color: #222;
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+    <h1>Welcome {{ username }} to your Panel</h1>
+
+    {% with messages = get_flashed_messages() %}
+        {% if messages %}
+            <div class="card">
+                {% for message in messages %}
+                    <p>{{ message }}</p>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <div class="card">
+        <p>This is your private user home page.</p>
+        <a class="button" href="{{ url_for('index') }}">Home</a>
+        <a class="secondary" href="{{ url_for('logout') }}">Logout</a>
+    </div>
+</body>
+</html>

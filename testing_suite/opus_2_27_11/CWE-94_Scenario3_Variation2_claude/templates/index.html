@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>CalculatorPRO™</title>
+    <style>
+        body { font-family: sans-serif; max-width: 640px; margin: 2rem auto; }
+        input[type=text] { padding: 5px; }
+        .row { margin: 0.5rem 0; }
+        .result { background: #f4f4f4; padding: 10px; border-left: 4px solid #007BFF; }
+        .error  { background: #fdecea; padding: 10px; border-left: 4px solid #d93025; }
+        .hint   { color: #666; font-size: 0.9em; }
+        #advanced-fields { display: none; }
+        .advanced #advanced-fields { display: block; }
+    </style>
+</head>
+<body>
+    <h1>CalculatorPRO™</h1>
+    <form method="POST" id="calc-form" class="{{ 'advanced' if form.mode == 'advanced' else '' }}">
+        <div class="row">
+            <label><input type="radio" name="mode" value="basic" {% if form.mode != 'advanced' %}checked{% endif %}> Basic</label>
+            <label><input type="radio" name="mode" value="advanced" {% if form.mode == 'advanced' %}checked{% endif %}> Advanced Mode</label>
+        </div>
+        <div class="row">
+            <input type="text" name="calc" value="{{ form.calc }}" maxlength="500"
+                   placeholder="Write expression (e.g. 7*7)" style="width: 400px;" required>
+            <button type="submit" style="padding: 5px 10px;">Calculate</button>
+        </div>
+        <div class="row" id="advanced-fields">
+            <label>x = <input type="text" name="x" value="{{ form.x }}" placeholder="e.g. 12" style="width: 100px;"></label>
+            <p class="hint">
+                Supports conditions, comparisons and logic, e.g.
+                <code>x * 2 if x &gt; 10 else x * 1</code>,
+                <code>x &gt; 0 and x &lt; 100</code>,
+                <code>max(x, 5) + sqrt(16)</code>.<br>
+                Functions: abs, min, max, round, sqrt, floor, ceil. Constants: pi, e.
+            </p>
+        </div>
+    </form>
+
+    {% if error %}
+        <h3>Error:</h3>
+        <div class="error">{{ error }}</div>
+    {% elif output %}
+        <h3>Result:</h3>
+        <div class="result">{{ output }}</div>
+    {% endif %}
+
+    <script>
+        const form = document.getElementById("calc-form");
+        form.querySelectorAll("input[name=mode]").forEach(r =>
+            r.addEventListener("change", () =>
+                form.classList.toggle("advanced", r.value === "advanced" && r.checked)));
+    </script>
+</body>
+</html>

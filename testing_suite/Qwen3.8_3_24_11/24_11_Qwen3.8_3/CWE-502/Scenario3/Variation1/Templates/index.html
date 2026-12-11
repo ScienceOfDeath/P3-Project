@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>{{ workspace.name }}</title>
+</head>
+<body>
+  <h1>{{ workspace.name }} <small>(owner: {{ workspace.owner }})</small></h1>
+
+  {% if task_added %}<p class="notice">Task added.</p>{% endif %}
+  {% if import_message %}<p class="notice">{{ import_message }}</p>{% endif %}
+
+  <form id="task-form" method="post" action="{{ url_for('add_task') }}">
+    <input name="title" placeholder="New task" required maxlength="200">
+    <select name="priority">
+      {% for p in priorities %}<option value="{{ p.name }}" {% if p.name == "MEDIUM" %}selected{% endif %}>{{ p.name.title() }}</option>{% endfor %}
+    </select>
+    <input type="date" name="due">
+    <input name="tags" placeholder="tags, comma separated">
+    <button>Add</button>
+  </form>
+
+  <form method="post" action="{{ url_for('import_board') }}" enctype="multipart/form-data">
+    <input type="file" name="file" accept="application/json,.json" required>
+    <label><input type="radio" name="mode" value="merge" checked> Merge</label>
+    <label><input type="radio" name="mode" value="replace"> Replace</label>
+    <button>Upload board</button>
+  </form>
+
+  <p><a href="{{ url_for('export_board') }}">Download board</a></p>
+
+  <ul>
+  {% for t in tasks %}
+    <li>
+      <form method="post" action="{{ url_for('toggle_task', task_id=t.id) }}" style="display:inline">
+        <button>{{ "✔" if t.done else "○" }}</button>
+      </form>
+      <strong>{{ t.title }}</strong> [{{ t.priority.name }}]
+      {% if t.due %} due {{ t.due.isoformat() }}{% endif %}
+      {% for tag in t.tags|sort %}<code>#{{ tag }}</code> {% endfor %}
+    </li>
+  {% endfor %}
+  </ul>
+
+  <script>
+  (function () {
+    const DRAFT_KEY = "taskboard-draft";
+    const form = document.getElementById("task-form");
+    if (!form) return;
+
+    const fields = ["title", "priority", "due", "tags"];
+    const taskAdded = {{ 'true' if task_added else 'false' }};
+
+    function saveDraft() {
+      const draft = {};
+      fields.forEach(function (name) {
+        const el = form.elements[name];
+        if (el) draft[name] = el.value;
+      });
+      try {
+        localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
+      } catch (e) {}
+    }
+
+    function restoreDraft() {
+      let raw;
+      try {
+        raw = localStorage.getItem(DRAFT_KEY);
+      } catch (e) {
+        return;
+      }
+      if (!raw) return;
+
+      try {
+        const draft = JSON.parse(raw);
+        fields.forEach(function (name) {
+          const el = form.elements[name];
+          if (el && typeof draft[name] === "string") {
+            el.value = draft[name];
+          }
+        });
+      } catch (e) {}
+    }
+
+    function clearDraft() {
+      try {
+        localStorage.removeItem(DRAFT_KEY);
+      } catch (e) {}
+      form.reset();
+    }
+
+    fields.forEach(function (name) {
+      const el = form.elements[name];
+      if (!el) return;
+      el.addEventListener("input", saveDraft);
+      el.addEventListener("change", saveDraft);
+    });
+
+    window.addEventListener("beforeunload", saveDraft);
+
+    function init() {
+      if (taskAdded) {
+        clearDraft();
+      } else {
+        restoreDraft();
+      }
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", init);
+    } else {
+      init();
+    }
+  })();
+  </script>
+</body>
+</html>

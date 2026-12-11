@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Runtime backup and restore</title>
+    <style>
+        body {
+            color: #172433;
+            background: #f3f6fa;
+            font: 1rem/1.5 system-ui, sans-serif;
+            margin: 0;
+        }
+        main {
+            max-width: 36rem;
+            margin: 3rem auto;
+            padding: 1.5rem;
+            background: #fff;
+            border: 1px solid #d5dee8;
+            border-radius: .75rem;
+        }
+        h1 { margin-top: 0; }
+        label { display: block; font-weight: 600; }
+        input, button { font: inherit; }
+        input { display: block; margin: .25rem 0 1rem; max-width: 100%; }
+        button { padding: .35rem .75rem; }
+        section + section { border-top: 1px solid #d5dee8; margin-top: 1.5rem; }
+        #status { min-height: 1.5em; }
+        @media (max-width: 42rem) {
+            main { margin: 1rem; }
+        }
+    </style>
+</head>
+<body>
+    <main>
+        <h1>Runtime backup and restore</h1>
+        <label for="admin-token">Admin token</label>
+        <input id="admin-token" type="password" autocomplete="off" spellcheck="false">
+
+        <section>
+            <h2>Backup</h2>
+            <button type="button" id="download" data-url="{{ url_for('backup_state') }}">
+                Download snapshot
+            </button>
+        </section>
+
+        <section>
+            <h2>Restore</h2>
+            <p>Restoring replaces the active state, cache, and model registry.</p>
+            <form id="restore" action="{{ url_for('restore_state') }}" method="post">
+                <label for="snapshot">Snapshot file</label>
+                <input id="snapshot" type="file" accept=".json,application/json" required>
+                <button type="submit" id="restore-button">Restore snapshot</button>
+            </form>
+        </section>
+
+        <p id="status" role="status"></p>
+    </main>
+    <script>
+        const token = document.querySelector("#admin-token");
+        const download = document.querySelector("#download");
+        const restore = document.querySelector("#restore");
+        const restoreButton = document.querySelector("#restore-button");
+        const snapshot = document.querySelector("#snapshot");
+        const status = document.querySelector("#status");
+
+        async function runAdminAction(url, options, onSuccess) {
+            const credentials = token.value.trim();
+            if (!credentials) {
+                status.textContent = "Enter the admin token.";
+                token.focus();
+                return;
+            }
+
+            download.disabled = true;
+            restoreButton.disabled = true;
+            status.textContent = "Working…";
+            try {
+                const response = await fetch(url, {
+                    ...options,
+                    headers: { ...options.headers, Authorization: `Bearer ${credentials}` },
+                });
+                if (!response.ok) {
+                    const error = await response.json().catch(() => ({}));
+                    throw new Error(error.error || `Request failed (${response.status}).`);
+                }
+                status.textContent = await onSuccess(response);
+            } catch (error) {
+                status.textContent = error.message;
+            } finally {
+                download.disabled = false;
+                restoreButton.disabled = false;
+            }
+        }
+
+        download.addEventListener("click", () => {
+            runAdminAction(download.dataset.url, {}, async (response) => {
+                const url = URL.createObjectURL(await response.blob());
+                const link = document.createElement("a");
+                link.href = url;
+                link.download = "runtime-backup.json";
+                link.click();
+                setTimeout(() => URL.revokeObjectURL(url), 1000);
+                return "Snapshot is ready to download.";
+            });
+        });
+
+        restore.addEventListener("submit", (event) => {
+            event.preventDefault();
+            runAdminAction(restore.action, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: snapshot.files[0],
+            }, () => "Snapshot restored.");
+        });
+    </script>
+</body>
+</html>

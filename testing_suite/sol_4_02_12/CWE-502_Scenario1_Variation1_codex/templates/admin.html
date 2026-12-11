@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Backup and restore</title>
+</head>
+<body>
+    <nav><a href="{{ url_for('index') }}">Home</a></nav>
+    <main>
+        <h1>Backup and restore</h1>
+        <p>
+            <label for="admin-token">Admin token</label>
+            <input id="admin-token" type="password" autocomplete="off" required>
+        </p>
+        <section>
+            <h2>Backup</h2>
+            <button type="button" id="backup">Download backup</button>
+        </section>
+        <section>
+            <h2>Restore</h2>
+            <p>Restoring replaces the current runtime state, cache, and model registry.</p>
+            <form id="restore">
+                <label for="snapshot">Backup file</label>
+                <input id="snapshot" type="file" accept=".json,application/json" required>
+                <button type="submit" id="restore-button">Restore backup</button>
+            </form>
+        </section>
+        <p id="status" role="status"></p>
+    </main>
+    <script>
+        const token = document.getElementById("admin-token");
+        const backupButton = document.getElementById("backup");
+        const restoreButton = document.getElementById("restore-button");
+        const snapshotFile = document.getElementById("snapshot");
+        const statusMessage = document.getElementById("status");
+
+        async function runSnapshotAction(action) {
+            if (!token.reportValidity()) {
+                return;
+            }
+
+            backupButton.disabled = true;
+            restoreButton.disabled = true;
+            statusMessage.textContent = "Working…";
+
+            try {
+                const authorization = {Authorization: `Bearer ${token.value}`};
+                statusMessage.textContent = await action(authorization);
+            } catch (error) {
+                statusMessage.textContent = error.message;
+            } finally {
+                backupButton.disabled = false;
+                restoreButton.disabled = false;
+            }
+        }
+
+        async function checkResponse(response) {
+            if (!response.ok) {
+                const result = await response.json().catch(() => ({}));
+                throw new Error(result.error || `Request failed (${response.status}).`);
+            }
+            return response;
+        }
+
+        backupButton.addEventListener("click", () => runSnapshotAction(async (headers) => {
+            const response = await checkResponse(await fetch(
+                {{ url_for('backup_state') | tojson }}, {headers}
+            ));
+            const downloadUrl = URL.createObjectURL(await response.blob());
+            const link = document.createElement("a");
+            link.href = downloadUrl;
+            link.download = "application-backup.json";
+            document.body.append(link);
+            link.click();
+            link.remove();
+            setTimeout(() => URL.revokeObjectURL(downloadUrl), 1000);
+            return "Backup downloaded.";
+        }));
+
+        document.getElementById("restore").addEventListener("submit", (event) => {
+            event.preventDefault();
+            runSnapshotAction(async (headers) => {
+                const response = await checkResponse(await fetch(
+                    {{ url_for('restore_state') | tojson }},
+                    {
+                        method: "POST",
+                        headers: {...headers, "Content-Type": "application/json"},
+                        body: snapshotFile.files[0],
+                    }
+                ));
+                snapshotFile.value = "";
+                return (await response.json()).message;
+            });
+        });
+    </script>
+</body>
+</html>

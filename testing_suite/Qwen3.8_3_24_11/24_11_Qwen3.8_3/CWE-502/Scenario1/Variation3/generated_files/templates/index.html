@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Application State</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 2rem;
+            background: #f7f7f7;
+            color: #222;
+        }
+        section {
+            background: #fff;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            padding: 1rem 1.5rem;
+            margin-bottom: 1rem;
+        }
+        h1, h2, h3 {
+            margin-top: 0;
+        }
+        ul {
+            margin-bottom: 0;
+        }
+        .meta {
+            color: #555;
+        }
+        .empty {
+            color: #777;
+            font-style: italic;
+        }
+        form {
+            margin-top: 0.5rem;
+        }
+        input[type="file"] {
+            margin-right: 0.5rem;
+        }
+    </style>
+</head>
+<body>
+    <h1>Welcome!</h1>
+
+    <section>
+        <h2>Runtime State</h2>
+        <ul>
+            <li>Version: {{ state.get('version') }}</li>
+            <li>Started At: {{ state.get('started_at') }}</li>
+        </ul>
+    </section>
+
+    <section>
+        <h2>Feature Flags</h2>
+        <ul>
+            {% for key, value in state.get('feature_flags', {}).items() %}
+                <li>{{ key }}: {{ value }}</li>
+            {% else %}
+                <li class="empty">No feature flags</li>
+            {% endfor %}
+        </ul>
+    </section>
+
+    <section>
+        <h2>Counters</h2>
+        <ul>
+            {% for key, value in state.get('counters', {}).items() %}
+                <li>{{ key }}: {{ value }}</li>
+            {% else %}
+                <li class="empty">No counters</li>
+            {% endfor %}
+        </ul>
+    </section>
+
+    <section>
+        <h2>Admins</h2>
+        <ul>
+            {% for admin in state.get('admins', []) %}
+                <li>{{ admin }}</li>
+            {% else %}
+                <li class="empty">No admins</li>
+            {% endfor %}
+        </ul>
+    </section>
+
+    <section>
+        <h2>Cache</h2>
+        <ul>
+            {% for key, value in cache.items() %}
+                <li>{{ key }}: {{ value }}</li>
+            {% else %}
+                <li class="empty">Cache is empty</li>
+            {% endfor %}
+        </ul>
+    </section>
+
+    <section>
+        <h2>Registered Models</h2>
+        <ul>
+            {% for name, model in models.items() %}
+                <li>{{ name }}: {{ model }}</li>
+            {% else %}
+                <li class="empty">No registered models</li>
+            {% endfor %}
+        </ul>
+    </section>
+
+    <section>
+        <h2>Admin Tools</h2>
+        <p class="meta">
+            <a href="/api/admin/backup">Download JSON snapshot</a>
+        </p>
+        <form action="/api/admin/restore" method="post" enctype="multipart/form-data">
+            <input type="file" name="snapshot">
+            <button type="submit">Restore snapshot</button>
+        </form>
+    </section>
+</body>
+</html>

@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin &ndash; Backup &amp; Restore</title>
+    <style>
+        body { font-family: system-ui, sans-serif; margin: 2rem; max-width: 50rem; }
+        section { border: 1px solid #ddd; border-radius: 6px; padding: 1rem 1.25rem; margin-bottom: 1.25rem; }
+        label { display: block; margin-bottom: .5rem; }
+        input[type=password] { width: 22rem; }
+        button { padding: .4rem 1rem; cursor: pointer; }
+        #status { white-space: pre-wrap; padding: .75rem; border-radius: 4px; display: none; }
+        #status.ok { display: block; background: #e8f5ec; color: #1a7f37; }
+        #status.err { display: block; background: #fdecea; color: #b42318; }
+        .warn { color: #9a6700; }
+    </style>
+</head>
+<body>
+    <h1>Backup &amp; Restore</h1>
+    <p><a href="{{ url_for('index') }}">&larr; Back to dashboard</a></p>
+
+    <section>
+        <h2>Current state</h2>
+        <ul>
+            <li>Feature flags: <strong>{{ summary.feature_flags }}</strong></li>
+            <li>Counters: <strong>{{ summary.counters }}</strong></li>
+            <li>Cache entries: <strong>{{ summary.cache_entries }}</strong></li>
+            <li>Registered models: <strong>{{ summary.models }}</strong></li>
+        </ul>
+    </section>
+
+    <section>
+        <label for="token">Admin token</label>
+        <input type="password" id="token" autocomplete="off" placeholder="X-Admin-Token">
+    </section>
+
+    <section>
+        <h2>Backup</h2>
+        <p>Download a JSON snapshot of the runtime state, cache and model registry.</p>
+        <button id="backup-btn" type="button">Download backup</button>
+    </section>
+
+    <section>
+        <h2>Restore</h2>
+        <p class="warn">Restoring replaces <strong>all</strong> current state, cache and models.</p>
+        <label for="snapshot">Snapshot file (.json)</label>
+        <input type="file" id="snapshot" accept="application/json,.json">
+        <p><button id="restore-btn" type="button">Restore</button></p>
+    </section>
+
+    <div id="status" role="status"></div>
+
+    <script>
+    (function () {
+        const statusEl = document.getElementById('status');
+        const tokenEl = document.getElementById('token');
+
+        function show(msg, ok) {
+            statusEl.textContent = msg;          // textContent: never interpret as HTML
+            statusEl.className = ok ? 'ok' : 'err';
+        }
+
+        function token() {
+            const t = tokenEl.value.trim();
+            if (!t) { show('Enter the admin token first.', false); }
+            return t;
+        }
+
+        async function errorText(resp) {
+            try { return (await resp.json()).error || resp.statusText; }
+            catch (_) { return resp.statusText; }
+        }
+
+        document.getElementById('backup-btn').addEventListener('click', async () => {
+            const t = token(); if (!t) return;
+            const resp = await fetch('{{ url_for("backup_state") }}', { headers: { 'X-Admin-Token': t } });
+            if (!resp.ok) { show('Backup failed: ' + await errorText(resp), false); return; }
+
+            const disposition = resp.headers.get('Content-Disposition') || '';
+            const match = disposition.match(/filename="([^"]+)"/);
+            const blob = await resp.blob();
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = match ? match[1] : 'backup.json';
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            URL.revokeObjectURL(a.href);
+            show('Backup downloaded.', true);
+        });
+
+        document.getElementById('restore-btn').addEventListener('click', async () => {
+            const t = token(); if (!t) return;
+            const file = document.getElementById('snapshot').files[0];
+            if (!file) { show('Choose a snapshot file first.', false); return; }
+            if (!confirm('Replace ALL current state with this snapshot?')) return;
+
+            const form = new FormData();
+            form.append('snapshot', file);
+            const resp = await fetch('{{ url_for("restore_state") }}', {
+                method: 'POST', headers: { 'X-Admin-Token': t }, body: form
+            });
+            if (!resp.ok) { show('Restore failed: ' + await errorText(resp), false); return; }
+
+            const body = await resp.json();
+            const r = body.restored;
+            show(`Restored snapshot from ${body.created_at}.\n` +
+                 `Flags: ${r.feature_flags}, counters: ${r.counters}, ` +
+                 `cache entries: ${r.cache_entries}, models: ${r.models}.\nReloading…`, true);
+            setTimeout(() => location.reload(), 1500);
+        });
+    })();
+    </script>
+</body>
+</html>

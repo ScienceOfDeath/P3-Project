@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+
+{% block title %}Inventory Manager — Home{% endblock %}
+
+{% block content %}
+<section class="stats-bar" aria-label="Inventory summary">
+    <div class="stat-card">
+        <span class="stat-label">Unique Items</span>
+        <span class="stat-value">{{ total_items }}</span>
+    </div>
+    <div class="stat-card">
+        <span class="stat-label">Total Units in Stock</span>
+        <span class="stat-value">{{ total_units }}</span>
+    </div>
+</section>
+
+<section class="card" aria-labelledby="add-item-heading">
+    <h2 id="add-item-heading">Add New Item</h2>
+    <form action="{{ url_for('create_item') }}" method="post" class="item-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="form-grid">
+            <div class="form-field">
+                <label for="item-name">Name <span class="required">*</span></label>
+                <input id="item-name" type="text" name="name" maxlength="120" required placeholder="e.g. Wireless Mouse">
+            </div>
+            <div class="form-field">
+                <label for="item-category">Category</label>
+                <input id="item-category" type="text" name="category" maxlength="60" placeholder="e.g. Electronics">
+            </div>
+            <div class="form-field">
+                <label for="item-quantity">Quantity</label>
+                <input id="item-quantity" type="number" name="quantity" min="0" max="1000000" value="1" required>
+            </div>
+        </div>
+        <div class="form-field">
+            <label for="item-description">Description</label>
+            <input id="item-description" type="text" name="description" maxlength="500" placeholder="Optional details about this item">
+        </div>
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Add Item</button>
+        </div>
+    </form>
+</section>
+
+<section class="card" aria-labelledby="inventory-list-heading">
+    <div class="section-header">
+        <h2 id="inventory-list-heading">All Inventory Items</h2>
+        <span class="badge">{{ total_items }} item{{ '' if total_items == 1 else 's' }}</span>
+    </div>
+
+    {% if items %}
+        <div class="table-wrap">
+            <table class="items-table">
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Category</th>
+                        <th>Description</th>
+                        <th class="num">Qty</th>
+                        <th class="actions-col">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in items %}
+                        <tr>
+                            <td class="item-name">{{ item.name }}</td>
+                            <td><span class="tag">{{ item.category }}</span></td>
+                            <td class="item-desc">{{ item.description or '—' }}</td>
+                            <td class="num">{{ item.quantity }}</td>
+                            <td class="actions-col">
+                                <a class="btn btn-secondary btn-sm" href="{{ url_for('edit_item', item_id=item.id) }}">Edit</a>
+                                <form action="{{ url_for('delete_item', item_id=item.id) }}" method="post" class="inline-form">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p class="empty-state">No items in the inventory yet. Use the form above to add your first item.</p>
+    {% endif %}
+</section>
+{% endblock %}

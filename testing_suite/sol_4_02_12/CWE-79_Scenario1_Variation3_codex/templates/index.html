@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Leave a comment{% endblock %}
+{% block content %}
+<section class="panel">
+  <h1>Leave a comment</h1>
+  {% set form_action = url_for("post_comment", from_board=False) %}
+  {% include "comment_form.html" %}
+</section>
+{% endblock %}

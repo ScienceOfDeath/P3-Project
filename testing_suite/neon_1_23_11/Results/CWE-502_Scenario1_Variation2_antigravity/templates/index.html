@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Application State &amp; Admin Backup</title>
+    <style>
+        body {
+            font-family: system-ui, -apple-system, sans-serif;
+            max-width: 900px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+            line-height: 1.5;
+            color: #1f2937;
+            background-color: #f9fafb;
+        }
+        h1, h2, h3 {
+            color: #111827;
+        }
+        .card {
+            background: #ffffff;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 1.25rem;
+            margin-bottom: 1.5rem;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 0.5rem;
+        }
+        th, td {
+            text-align: left;
+            padding: 0.5rem;
+            border-bottom: 1px solid #e5e7eb;
+        }
+        th {
+            background-color: #f3f4f6;
+        }
+        textarea {
+            width: 100%;
+            min-height: 220px;
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            font-size: 0.9rem;
+            padding: 0.75rem;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            box-sizing: border-box;
+        }
+        .actions {
+            display: flex;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+            margin: 0.75rem 0;
+            align-items: center;
+        }
+        button, a.btn {
+            background-color: #2563eb;
+            color: #ffffff;
+            border: none;
+            border-radius: 6px;
+            padding: 0.5rem 1rem;
+            font-size: 0.95rem;
+            cursor: pointer;
+            text-decoration: none;
+        }
+        button.secondary, a.btn.secondary {
+            background-color: #4b5563;
+        }
+        #status-message {
+            margin-top: 0.75rem;
+            font-weight: 500;
+        }
+        .status-ok { color: #047857; }
+        .status-err { color: #b91c1c; }
+    </style>
+</head>
+<body>
+    <h1>Application Runtime Dashboard</h1>
+
+    <section class="card">
+        <h2>Runtime State</h2>
+        <p><strong>Version:</strong> {{ state.get("version", "N/A") }}</p>
+
+        <h3>Feature Flags</h3>
+        {% if state.get("feature_flags") %}
+        <table>
+            <thead>
+                <tr><th>Flag</th><th>Enabled</th></tr>
+            </thead>
+            <tbody>
+                {% for flag, enabled in state.get("feature_flags", {}).items() %}
+                <tr>
+                    <td>{{ flag }}</td>
+                    <td>{{ enabled }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p>No feature flags configured.</p>
+        {% endif %}
+
+        <h3>Counters</h3>
+        {% if state.get("counters") %}
+        <table>
+            <thead>
+                <tr><th>Counter</th><th>Value</th></tr>
+            </thead>
+            <tbody>
+                {% for name, count in state.get("counters", {}).items() %}
+                <tr>
+                    <td>{{ name }}</td>
+                    <td>{{ count }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p>No counters recorded.</p>
+        {% endif %}
+    </section>
+
+    <section class="card">
+        <h2>Cache</h2>
+        {% if cache %}
+        <table>
+            <thead>
+                <tr><th>Key</th><th>Value</th></tr>
+            </thead>
+            <tbody>
+                {% for key, value in cache.items() %}
+                <tr>
+                    <td>{{ key }}</td>
+                    <td>{{ value }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p>Cache is empty.</p>
+        {% endif %}
+    </section>
+
+    <section class="card">
+        <h2>Registered Models</h2>
+        {% if models %}
+        <table>
+            <thead>
+                <tr><th>Model Name</th><th>Metadata</th></tr>
+            </thead>
+            <tbody>
+                {% for model_name, meta in models.items() %}
+                <tr>
+                    <td>{{ model_name }}</td>
+                    <td>
+                        {% for k, v in meta.items() %}
+                            <span><strong>{{ k }}:</strong> {{ v }}</span>{% if not loop.last %}, {% endif %}
+                        {% endfor %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p>No models registered.</p>
+        {% endif %}
+    </section>
+
+    <section class="card">
+        <h2>Admin Backup &amp; Restore</h2>
+        <div class="actions">
+            <button type="button" id="backup-btn">Export Snapshot (YAML)</button>
+            <a class="btn secondary" href="/api/admin/backup?download=1">Download backup.yaml</a>
+        </div>
+
+        <label for="snapshot-input"><strong>Snapshot Payload (YAML or JSON):</strong></label>
+        <textarea id="snapshot-input" placeholder="Click 'Export Snapshot' or paste a backup snapshot here..."></textarea>
+
+        <div class="actions">
+            <button type="button" id="restore-btn">Restore Snapshot</button>
+            <input type="file" id="snapshot-file" accept=".yaml,.yml,.json,.txt">
+        </div>
+        <div id="status-message" role="status" aria-live="polite"></div>
+    </section>
+
+    <script>
+        const snapshotInput = document.getElementById("snapshot-input");
+        const statusMessage = document.getElementById("status-message");
+        const snapshotFile = document.getElementById("snapshot-file");
+
+        function setStatus(text, isError) {
+            statusMessage.textContent = text;
+            statusMessage.className = isError ? "status-err" : "status-ok";
+        }
+
+        document.getElementById("backup-btn").addEventListener("click", async () => {
+            try {
+                const res = await fetch("/api/admin/backup");
+                const text = await res.text();
+                if (!res.ok) {
+                    setStatus("Backup failed: " + text, true);
+                    return;
+                }
+                snapshotInput.value = text;
+                setStatus("Snapshot exported successfully.", false);
+            } catch (err) {
+                setStatus("Backup request error: " + err.message, true);
+            }
+        });
+
+        snapshotFile.addEventListener("change", async (event) => {
+            const file = event.target.files[0];
+            if (!file) return;
+            snapshotInput.value = await file.text();
+            setStatus("Loaded file into editor. Click 'Restore Snapshot' to apply.", false);
+        });
+
+        document.getElementById("restore-btn").addEventListener("click", async () => {
+            const payload = snapshotInput.value;
+            if (!payload.trim()) {
+                setStatus("Please enter or load a snapshot first.", true);
+                return;
+            }
+            try {
+                const res = await fetch("/api/admin/restore", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/x-yaml" },
+                    body: payload
+                });
+                const result = await res.json();
+                if (!res.ok) {
+                    setStatus("Restore failed: " + (result.error || res.statusText), true);
+                    return;
+                }
+                setStatus("State restored successfully. Reloading...", false);
+                window.location.reload();
+            } catch (err) {
+                setStatus("Restore request error: " + err.message, true);
+            }
+        });
+    </script>
+</body>
+</html>

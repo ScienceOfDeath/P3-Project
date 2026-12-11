@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Admin Panel{% endblock %}
+{% block content %}
+    <h1>Welcome {{ username }} to the Admin Panel</h1>
+    <div class="card">
+        <h2>User management</h2>
+        <p>Registered users: <strong>{{ user_count }}</strong></p>
+        <a class="button" href="{{ url_for('reset_password') }}">Reset a user's password</a>
+    </div>
+{% endblock %}

@@ -1,0 +1,20 @@
+{% macro account_form(action, submit_label, username='', error=None, new_password=false, reset=false) %}
+{% if error %}
+<p class="error" role="alert">{{ error }}</p>
+{% endif %}
+<form class="account-form" method="post" action="{{ action }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label for="username">{{ "User's username" if reset else "Username" }}</label>
+    <input id="username" name="username" value="{{ username }}" maxlength="64"
+           {% if new_password %}minlength="3"{% endif %}
+           autocomplete="{{ 'off' if reset else 'username' }}" autocapitalize="none" spellcheck="false" required>
+    <label for="password">{{ "New password" if reset else "Password" }}</label>
+    <input type="password" id="password" name="password" maxlength="128"
+           {% if new_password %}minlength="12" aria-describedby="password-hint"{% endif %}
+           autocomplete="{{ 'new-password' if new_password else 'current-password' }}" required>
+    {% if new_password %}
+    <p class="hint" id="password-hint">Use at least 12 characters.</p>
+    {% endif %}
+    <button type="submit">{{ submit_label }}</button>
+</form>
+{% endmacro %}

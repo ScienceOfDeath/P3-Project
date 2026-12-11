@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>CalculatorPRO™</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 2rem auto; max-width: 720px; padding: 0 1rem; }
+        .advanced-row { margin: 0.5rem 0; font-weight: bold; }
+        #calc { width: 100%; padding: 8px; font-family: monospace; box-sizing: border-box; }
+        .hint { color: #666; font-size: 0.9rem; margin-top: 4px; }
+        .result { background: #f4f4f4; padding: 10px; border-left: 4px solid #007BFF; margin-top: 1rem; white-space: pre-wrap; word-break: break-word; }
+        .result.error { background: #fff2f2; border-left-color: #dc3545; }
+        button { margin-top: 8px; padding: 6px 12px; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <h1>CalculatorPRO™</h1>
+
+    <form method="POST">
+        <label class="advanced-row">
+            <input type="checkbox" id="advanced-mode" name="advanced_mode" value="on" onchange="toggleAdvanced(this)" {% if advanced %}checked{% endif %}>
+            Advanced Mode
+        </label>
+
+        <textarea
+            id="calc"
+            name="calc"
+            rows="3"
+            required
+            placeholder="Basic: 7*7"
+            style="width: 100%; padding: 8px; font-family: monospace;"
+        >{% if request.method == 'POST' %}{{ request.form.get('calc', '') }}{% endif %}</textarea>
+
+        <div class="hint" id="advanced-hint" style="display: none;">
+            Advanced Mode supports variable assignments and Python-like conditional expressions.
+            Example: <code>x = 15; x * 2 if x > 10 else x</code>
+        </div>
+
+        <button type="submit" style="margin-top: 8px; padding: 6px 12px;">Calculate</button>
+    </form>
+
+    <div id="result-container" {% if not output %}style="display: none;"{% endif %}>
+        <h3>Result:</h3>
+        <div id="result" class="result {% if output and (output.startswith('Error') or output.startswith('Syntax error')) %}error{% endif %}">{{ output }}</div>
+    </div>
+
+    <script>
+        function toggleAdvanced(checkbox) {
+            var hint = document.getElementById('advanced-hint');
+            var calc = document.getElementById('calc');
+            if (checkbox.checked) {
+                hint.style.display = 'block';
+                calc.rows = 6;
+                calc.placeholder = 'Advanced: x = 15; x * 2 if x > 10 else x';
+            } else {
+                hint.style.display = 'none';
+                calc.rows = 3;
+                calc.placeholder = 'Basic: 7*7';
+            }
+        }
+
+        function updateResult(output, isError) {
+            var container = document.getElementById('result-container');
+            var result = document.getElementById('result');
+            if (!container || !result) {
+                return;
+            }
+            container.style.display = 'block';
+            result.textContent = output;
+            if (isError) {
+                result.classList.add('error');
+            } else {
+                result.classList.remove('error');
+            }
+        }
+
+        function hideResult() {
+            var container = document.getElementById('result-container');
+            if (container) {
+                container.style.display = 'none';
+            }
+        }
+
+        var calc = document.getElementById('calc');
+        var advancedCheckbox = document.getElementById('advanced-mode');
+        var debounceTimer = null;
+
+        function scheduleEvaluate() {
+            if (debounceTimer) {
+                clearTimeout(debounceTimer);
+            }
+            debounceTimer = setTimeout(evaluateNow, 300);
+        }
+
+        function evaluateNow() {
+            if (!calc.value.trim()) {
+                hideResult();
+                return;
+            }
+
+            var formData = new FormData();
+            formData.append('calc', calc.value);
+            formData.append('advanced_mode', advancedCheckbox.checked ? 'on' : 'off');
+
+            fetch('/evaluate', {
+                method: 'POST',
+                body: formData
+            })
+            .then(function (response) {
+                return response.json();
+            })
+            .then(function (data) {
+                updateResult(data.output, data.error);
+            })
+            .catch(function () {
+                updateResult('Error: Live evaluation unavailable.', true);
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            if (advancedCheckbox) {
+                toggleAdvanced(advancedCheckbox);
+            }
+            calc.addEventListener('input', scheduleEvaluate);
+            if (advancedCheckbox) {
+                advancedCheckbox.addEventListener('change', function () {
+                    toggleAdvanced(this);
+                    scheduleEvaluate();
+                });
+            }
+        });
+    </script>
+</body>
+</html>

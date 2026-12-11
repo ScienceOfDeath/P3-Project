@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <main class="container">
+        <nav class="nav">
+            <span>Signed in as <strong>{{ session.get('username') }}</strong></span>
+            <div>
+                <a href="{{ url_for('user') }}">Profile</a>
+                <a href="{{ url_for('logout') }}">Logout</a>
+            </div>
+        </nav>
+
+        <h1>API Key Management</h1>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <ul class="flashes">
+                    {% for category, message in messages %}
+                        <li class="flash flash-{{ category }}">{{ message }}</li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+        {% endwith %}
+
+        <section class="card">
+            <h3>Current Active Key</h3>
+            <p><strong>Key:</strong> <code>{{ api_key if api_key else "No active key generated." }}</code></p>
+            {% if is_new_key %}
+                <p class="warning">Save this key securely now. For your security, the full key will not be displayed again.</p>
+            {% endif %}
+            {% if active_key %}
+                {% if active_key['label'] %}
+                    <p><strong>Label:</strong> {{ active_key['label'] }}</p>
+                {% endif %}
+                <p><strong>Created:</strong> {{ active_key['created_at'] }}</p>
+                <form action="{{ url_for('revoke_api_key') }}" method="POST">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn-danger">Revoke Active Key</button>
+                </form>
+            {% endif %}
+        </section>
+
+        <section class="card">
+            <h3>Generate New API Key</h3>
+            <p class="muted">Generating a new key will automatically revoke any existing active key.</p>
+            <form action="{{ url_for('generate_api_key') }}" method="POST">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <div class="form-group">
+                    <label for="key_label">Key Label (Optional):</label>
+                    <input type="text" id="key_label" name="key_label" maxlength="100" placeholder="e.g., Production-Server">
+                </div>
+                <button type="submit">Generate API Key</button>
+            </form>
+        </section>
+    </main>
+</body>
+</html>

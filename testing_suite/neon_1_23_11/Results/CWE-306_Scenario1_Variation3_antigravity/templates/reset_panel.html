@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Reset Password{% endblock %}
+
+{% block content %}
+    <h1>Reset User Password</h1>
+    <div class="card">
+        <h2>Reset Password for User</h2>
+        {% if error %}
+            <p class="error">{{ error }}</p>
+        {% endif %}
+        {% if success %}
+            <p class="success">{{ success }}</p>
+        {% endif %}
+        <form action="/reset_password" method="POST">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <label for="username">Username</label>
+            <input type="text" id="username" name="username" required autocomplete="off">
+            <label for="password">New Password</label>
+            <input type="password" id="password" name="password" required minlength="8" autocomplete="new-password">
+            <p class="hint">New password must be at least 8 characters. Resetting a password immediately invalidates the user's active sessions.</p>
+            <button type="submit">Change Password</button>
+        </form>
+        <div class="actions">
+            <a class="btn btn-secondary" href="{{ url_for('admin') }}">Back to Admin Panel</a>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>Registered Users</h2>
+        {% if users %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>Username</th>
+                        <th>Created At</th>
+                        <th>Last Updated</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for u in users %}
+                        <tr>
+                            <td>{{ u.username }}</td>
+                            <td>{{ u.created_at }}</td>
+                            <td>{{ u.updated_at }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <p class="hint">No user accounts have been created yet.</p>
+        {% endif %}
+    </div>
+{% endblock %}

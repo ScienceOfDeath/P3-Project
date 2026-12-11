@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Accounts{% endblock %}
+{% block content %}
+    {% if g.account %}
+        <h1>Welcome, {{ g.account.username }}</h1>
+        {% if g.account.role == 'admin' %}
+            <a class="button" href="{{ url_for('admin') }}">Go to admin home</a>
+        {% else %}
+            <a class="button" href="{{ url_for('user') }}">Go to user home</a>
+        {% endif %}
+    {% else %}
+        <h1>Welcome</h1>
+        <div class="actions">
+            <a class="button" href="{{ url_for('create_user') }}">Create an account</a>
+            <a href="{{ url_for('login') }}">Log in to your account</a>
+        </div>
+    {% endif %}
+{% endblock %}

@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>CalculatorPRO™</title>
+    <style>
+        /* Show the advanced options only while the Advanced Mode box is checked (no JS needed). */
+        #advanced:not(:checked) ~ .advanced-only { display: none; }
+        .advanced-only { margin-top: 8px; }
+        .help { color: #555; font-size: 0.9em; }
+        input[type=text] { padding: 5px; }
+    </style>
+</head>
+<body>
+    <h1>CalculatorPRO™</h1>
+    <form method="POST">
+        <input type="text" name="calc" value="{{ form.calc }}"
+               placeholder="Write expression (e.g. 7*7)" style="width: 300px;" required>
+        <button type="submit" style="padding: 5px 10px;">Calculate</button>
+        <br>
+
+        <input type="checkbox" id="advanced" name="advanced" {% if form.advanced %}checked{% endif %}>
+        <label for="advanced">Advanced Mode</label>
+
+        <div class="advanced-only">
+            <label for="x">x =</label>
+            <input type="text" id="x" name="x" value="{{ form.x }}" placeholder="e.g. 12" style="width: 100px;">
+            <p class="help">
+                Example: <code>x * 2 if x &gt; 10 else x * 1</code><br>
+                Supports: <code>+ - * / // % **</code>, comparisons <code>&lt; &lt;= &gt; &gt;= == !=</code>,
+                <code>and or not</code>, <code>a if condition else b</code>,
+                constants <code>pi e</code>, and functions
+                <code>abs min max round sqrt floor ceil sin cos tan log log10 exp</code>.
+            </p>
+        </div>
+    </form>
+
+    {% if error %}
+        <h3>Error:</h3>
+        <div style="background: #fdecea; padding: 10px; border-left: 4px solid #d9534f;">
+            {{ error }}
+        </div>
+    {% elif output is not none %}
+        <h3>Result:</h3>
+        <div style="background: #f4f4f4; padding: 10px; border-left: 4px solid #007BFF;">
+            {{ output }}
+        </div>
+    {% endif %}
+</body>
+</html>

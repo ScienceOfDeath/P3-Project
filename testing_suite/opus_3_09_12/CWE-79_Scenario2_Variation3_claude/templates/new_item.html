@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Add item{% endblock %}
+
+{% macro field_error(name) -%}
+    {% if errors.get(name) %}<p class="error" id="{{ name }}-error">{{ errors[name] }}</p>{% endif %}
+{%- endmacro %}
+
+{% block content %}
+    <h1>Add item</h1>
+    {% if errors %}
+        <div class="flash error-box" role="alert">Please fix the errors below.</div>
+    {% endif %}
+    <form class="item-form" method="post" action="{{ url_for('new_item') }}" novalidate>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <label for="name">Name *</label>
+        <input id="name" name="name" required maxlength="100" value="{{ data.get('name', '') }}">
+        {{ field_error('name') }}
+
+        <label for="category">Category</label>
+        <input id="category" name="category" maxlength="50" value="{{ data.get('category', '') }}">
+        {{ field_error('category') }}
+
+        <label for="description">Description</label>
+        <textarea id="description" name="description" rows="4" maxlength="1000">{{ data.get('description', '') }}</textarea>
+        {{ field_error('description') }}
+
+        <div class="row">
+            <div>
+                <label for="price">Price</label>
+                <input id="price" name="price" inputmode="decimal" value="{{ data.get('price', '') }}" placeholder="0.00">
+                {{ field_error('price') }}
+            </div>
+            <div>
+                <label for="quantity">Quantity</label>
+                <input id="quantity" name="quantity" type="number" min="0" step="1" value="{{ data.get('quantity', '') }}" placeholder="0">
+                {{ field_error('quantity') }}
+            </div>
+        </div>
+
+        <button type="submit">Save item</button>
+        <a href="{{ url_for('index') }}">Cancel</a>
+    </form>
+{% endblock %}

@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+
+{% block title %}{{ item.name }}{% endblock %}
+
+{% block content %}
+<a class="back-link" href="{{ url_for('index') }}">&larr; All items</a>
+
+<article class="detail">
+    <span class="badge">{{ item.category }}</span>
+    <h1>{{ item.name }}</h1>
+    <p>{{ item.description }}</p>
+    <dl>
+        <dt>Price</dt>
+        <dd class="price">{{ item.price | currency }}</dd>
+        <dt>Availability</dt>
+        <dd>
+            {% if item.stock > 0 %}
+                <span class="stock in-stock">{{ item.stock }} in stock</span>
+            {% else %}
+                <span class="stock out-of-stock">Out of stock</span>
+            {% endif %}
+        </dd>
+        <dt>Item ID</dt>
+        <dd>{{ item.id }}</dd>
+    </dl>
+</article>
+{% endblock %}

@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Item — Inventory Manager{% endblock %}
+
+{% block content %}
+<section class="card">
+    <h1>Edit Item</h1>
+    <form action="{{ url_for('edit_item', item_id=item.id) }}" method="post" class="item-form">
+        <div class="form-row">
+            <div class="form-group">
+                <label for="name">Item Name *</label>
+                <input
+                    id="name"
+                    type="text"
+                    name="name"
+                    maxlength="120"
+                    required
+                    value="{{ form_data.name if form_data is not none else item.name }}"
+                >
+            </div>
+            <div class="form-group">
+                <label for="category">Category</label>
+                <input
+                    id="category"
+                    type="text"
+                    name="category"
+                    maxlength="60"
+                    value="{{ form_data.category if form_data is not none else item.category }}"
+                >
+            </div>
+            <div class="form-group form-group-sm">
+                <label for="quantity">Quantity</label>
+                <input
+                    id="quantity"
+                    type="number"
+                    name="quantity"
+                    min="0"
+                    required
+                    value="{{ form_data.quantity if form_data is not none else item.quantity }}"
+                >
+            </div>
+        </div>
+        <div class="form-group">
+            <label for="description">Description</label>
+            <textarea
+                id="description"
+                name="description"
+                rows="3"
+                maxlength="500"
+            >{{ form_data.description if form_data is not none else item.description }}</textarea>
+        </div>
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Save Changes</button>
+            <a href="{{ url_for('index') }}" class="btn btn-secondary">Cancel</a>
+        </div>
+    </form>
+</section>
+{% endblock %}

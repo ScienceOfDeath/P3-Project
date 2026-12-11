@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Load a text file</title>
+</head>
+<body>
+    <h1>Load a text file</h1>
+
+    {% if error %}
+    <p id="file-error" role="alert">{{ error }}</p>
+    {% endif %}
+    <p>Enter the name of a UTF-8 text file in the app's static folder, such as <code>file.txt</code>.</p>
+    <form action="{{ url_for('view_file') }}" method="post">
+        <label for="file">Filename</label>
+        <input type="text" id="file" name="file" value="{{ filename | default('') }}" required
+            {% if error %}aria-invalid="true" aria-describedby="file-error"{% endif %}>
+        <button type="submit">Load File</button>
+    </form>
+</body>
+</html>

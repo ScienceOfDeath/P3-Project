@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Message Board - Comments</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <main class="container">
+        <div class="card">
+            <div class="page-header">
+                <h1>Message Board</h1>
+                <a class="nav-link" href="{{ url_for('index') }}">Standalone post form</a>
+            </div>
+
+            <div id="board-form-error" class="error-message" role="alert" hidden></div>
+
+            <form id="board-comment-form" method="POST" action="{{ url_for('post_comment') }}">
+                <div class="form-group">
+                    <label for="board-name">Name</label>
+                    <input
+                        id="board-name"
+                        type="text"
+                        name="name"
+                        placeholder="Name"
+                        maxlength="100"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="board-message">Message</label>
+                    <textarea
+                        id="board-message"
+                        name="message"
+                        placeholder="Message"
+                        maxlength="2000"
+                        required
+                    ></textarea>
+                </div>
+
+                <button type="submit">Post</button>
+            </form>
+        </div>
+
+        <section aria-labelledby="comments-heading">
+            <h2 id="comments-heading">Comments</h2>
+            <div id="comments"></div>
+        </section>
+    </main>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

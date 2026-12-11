@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}{{ item.name }}{% endblock %}
+
+{% block content %}
+    <p><a href="{{ url_for('index') }}">← Back to all items</a></p>
+    <article class="item-detail">
+        {% if item.category %}<span class="badge">{{ item.category }}</span>{% endif %}
+        <h1>{{ item.name }}</h1>
+        {% if item.description %}<p>{{ item.description }}</p>{% endif %}
+        <dl>
+            <dt>Price</dt><dd>{{ item.price|money }}</dd>
+            <dt>Quantity</dt><dd>{{ item.quantity }}{% if item.quantity == 0 %} (out of stock){% endif %}</dd>
+            <dt>Added</dt><dd>{{ item.created_at }} UTC</dd>
+        </dl>
+    </article>
+{% endblock %}

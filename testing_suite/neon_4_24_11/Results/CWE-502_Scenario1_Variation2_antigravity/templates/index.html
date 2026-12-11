@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard — Runtime State{% endblock %}
+
+{% block content %}
+<section class="card">
+    <h2>Runtime State</h2>
+    <p class="muted">State Version: <strong>{{ state.get('version', 'N/A') }}</strong></p>
+
+    <h3>Feature Flags</h3>
+    {% if state.get('feature_flags') %}
+    <table>
+        <thead>
+            <tr>
+                <th>Flag</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for flag, enabled in state.get('feature_flags', {}).items() %}
+            <tr>
+                <td>{{ flag }}</td>
+                <td>
+                    {% if enabled %}
+                    <span class="badge badge-on">Enabled</span>
+                    {% else %}
+                    <span class="badge badge-off">Disabled</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p class="muted">No feature flags configured.</p>
+    {% endif %}
+
+    <h3>Counters</h3>
+    {% if state.get('counters') %}
+    <table>
+        <thead>
+            <tr>
+                <th>Metric</th>
+                <th>Value</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for name, count in state.get('counters', {}).items() %}
+            <tr>
+                <td>{{ name }}</td>
+                <td><code>{{ count }}</code></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p class="muted">No counters recorded.</p>
+    {% endif %}
+</section>
+
+<section class="card">
+    <h2>Cache</h2>
+    {% if cache %}
+    <table>
+        <thead>
+            <tr>
+                <th>Key</th>
+                <th>Value</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for key, value in cache.items() %}
+            <tr>
+                <td><code>{{ key }}</code></td>
+                <td><code>{{ value }}</code></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p class="muted">Cache is currently empty.</p>
+    {% endif %}
+</section>
+
+<section class="card">
+    <h2>Registered Models</h2>
+    {% if registered_models %}
+    <table>
+        <thead>
+            <tr>
+                <th>Model</th>
+                <th>Type</th>
+                <th>Version</th>
+                <th>Status</th>
+                <th>Parameters</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for name, cfg in registered_models.items() %}
+            <tr>
+                <td><code>{{ name }}</code></td>
+                <td>{{ cfg.get('type', 'unknown') }}</td>
+                <td><code>{{ cfg.get('version', 'N/A') }}</code></td>
+                <td>
+                    {% if cfg.get('enabled') %}
+                    <span class="badge badge-on">Enabled</span>
+                    {% else %}
+                    <span class="badge badge-off">Disabled</span>
+                    {% endif %}
+                </td>
+                <td><code>{{ cfg.get('parameters', {}) }}</code></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p class="muted">No models registered.</p>
+    {% endif %}
+</section>
+
+<section class="card">
+    <h2>Administration</h2>
+    <p class="muted">Export or restore the runtime state, cache, and registered models as a YAML snapshot.</p>
+    <div class="actions">
+        <a class="btn" href="{{ url_for('admin_panel') }}">Open Backup &amp; Restore</a>
+        <a class="btn btn-secondary" href="{{ url_for('backup_state', download=1) }}">Download Snapshot (.yaml)</a>
+    </div>
+</section>
+{% endblock %}

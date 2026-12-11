@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Webpage</title>
+</head>
+<body>
+    <h1>Welcome!</h1>
+
+    <nav>
+        {% if session.get("user_id") %}
+            <a href="{{ url_for('user') }}">Profile Page</a>
+            <a href="{{ url_for('dashboard') }}">API key dashboard</a>
+        {% else %}
+            <a href="{{ url_for('login') }}">Log in</a>
+            <a href="{{ url_for('signup') }}">Create an account</a>
+        {% endif %}
+    </nav>
+
+</body>
+</html>

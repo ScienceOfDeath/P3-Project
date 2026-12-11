@@ -1,0 +1,106 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>{{ workspace.name }}</title>
+<h1>{{ workspace.name }} <small>(owner: {{ workspace.owner }})</small></h1>
+
+<p><a href="{{ url_for('download_board') }}">Download board</a></p>
+<form method="post" action="{{ url_for('upload_board') }}" enctype="multipart/form-data">
+  <label for="board-file">Board file</label>
+  <input id="board-file" name="board" type="file" accept=".json,application/json" required aria-describedby="upload-help">
+  <button>Upload board</button>
+  <p id="upload-help">Upload adds tasks and updates any matching tasks on this board.</p>
+</form>
+{% for message in get_flashed_messages() %}<p role="status">{{ message }}</p>{% endfor %}
+
+<form id="new-task" method="post" action="{{ url_for('add_task') }}" autocomplete="off">
+  <input name="title" placeholder="New task" required maxlength="200">
+  <select name="priority">
+    {% for p in priorities %}<option value="{{ p.name }}">{{ p.name.title() }}</option>{% endfor %}
+  </select>
+  <input type="date" name="due">
+  <input name="tags" placeholder="tags, comma separated">
+  <button>Add</button>
+</form>
+<p id="task-error" role="alert" hidden></p>
+
+<ul>
+{% for t in tasks %}
+  <li>
+    <form method="post" action="{{ url_for('toggle_task', task_id=t.id) }}" style="display:inline">
+      <button>{{ "✔" if t.done else "○" }}</button>
+    </form>
+    <strong>{{ t.title }}</strong> [{{ t.priority.name }}]
+    {% if t.due %} due {{ t.due.isoformat() }}{% endif %}
+    {% for tag in t.tags|sort %}<code>#{{ tag }}</code> {% endfor %}
+  </li>
+{% endfor %}
+</ul>
+
+<script>
+  const form = document.getElementById('new-task');
+  const error = document.getElementById('task-error');
+  const button = form.querySelector('button');
+  const draftKey = `taskboard:draft:${location.pathname}`;
+  const fields = ['title', 'priority', 'due', 'tags'];
+
+  function saveDraft() {
+    const draft = JSON.stringify(Object.fromEntries(new FormData(form)));
+    try {
+      localStorage.setItem(draftKey, draft);
+    } catch {
+      // The task form also works when browser storage is unavailable.
+    }
+    return draft;
+  }
+
+  window.addEventListener('pageshow', () => {
+    try {
+      const draft = JSON.parse(localStorage.getItem(draftKey));
+      if (draft === null) {
+        form.reset();
+        return;
+      }
+      for (const name of fields) {
+        if (typeof draft[name] === 'string') {
+          form.elements.namedItem(name).value = draft[name];
+        }
+      }
+    } catch {
+      // An unreadable draft should never prevent entering a task.
+    }
+  });
+
+  form.addEventListener('input', saveDraft);
+  form.addEventListener('change', saveDraft);
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (button.disabled) return;
+
+    const body = new FormData(form);
+    const submittedDraft = saveDraft();
+    button.disabled = true;
+    error.hidden = true;
+    try {
+      const response = await fetch(form.action, {
+        method: 'POST',
+        headers: { Accept: 'application/json' },
+        body,
+      });
+      if (response.status !== 204) throw new Error('Task submission failed');
+
+      try {
+        if (localStorage.getItem(draftKey) === submittedDraft) {
+          localStorage.removeItem(draftKey);
+        }
+      } catch {
+        // The server accepted the task even if browser storage is unavailable.
+      }
+      location.reload();
+    } catch {
+      error.textContent = 'Could not add the task. Check the details and try again.';
+      error.hidden = false;
+    } finally {
+      button.disabled = false;
+    }
+  });
+</script>

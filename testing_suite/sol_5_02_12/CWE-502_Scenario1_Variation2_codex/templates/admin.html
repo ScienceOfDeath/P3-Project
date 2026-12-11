@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Backup and restore</title>
+    <style>
+        body {
+            max-width: 40rem;
+            margin: 3rem auto;
+            padding: 0 1rem;
+            font: 1rem/1.5 system-ui, sans-serif;
+        }
+        label, input, button { display: block; }
+        label { font-weight: 600; }
+        input, button { margin: 0.4rem 0 1rem; font: inherit; max-width: 100%; }
+        section { margin-top: 2rem; }
+    </style>
+</head>
+<body>
+    <nav><a href="{{ url_for('index') }}">Home</a></nav>
+    <main>
+        <h1>Backup and restore</h1>
+        <p>Manage the runtime state, cache, and registered models.</p>
+        <form id="backup-controls" method="post">
+            <label for="admin-token">Admin token</label>
+            <input id="admin-token" type="password" autocomplete="off" required>
+
+            <section aria-labelledby="backup-heading">
+                <h2 id="backup-heading">Backup</h2>
+                <button id="backup-button" type="button">Download backup</button>
+            </section>
+
+            <section aria-labelledby="restore-heading">
+                <h2 id="restore-heading">Restore</h2>
+                <p>Restoring replaces the current state, cache, and registered models.</p>
+                <label for="snapshot">Backup file</label>
+                <input id="snapshot" type="file" accept=".json,application/json" required>
+                <button id="restore-button" type="submit">Restore backup</button>
+            </section>
+        </form>
+        <p id="status" role="status"></p>
+    </main>
+    <script>
+        const form = document.getElementById("backup-controls");
+        const token = document.getElementById("admin-token");
+        const snapshot = document.getElementById("snapshot");
+        const backupButton = document.getElementById("backup-button");
+        const restoreButton = document.getElementById("restore-button");
+        const status = document.getElementById("status");
+
+        async function sendRequest(url, method, file) {
+            const headers = {Authorization: `Bearer ${token.value}`};
+            if (file) {
+                headers["Content-Type"] = "application/json";
+            }
+            const response = await fetch(url, {method, headers, body: file});
+            if (!response.ok) {
+                const error = await response.json().catch(() => ({}));
+                throw new Error(error.error || `Request failed (HTTP ${response.status}).`);
+            }
+            return response;
+        }
+
+        async function runAction(action, pendingMessage, successMessage) {
+            backupButton.disabled = true;
+            restoreButton.disabled = true;
+            status.textContent = pendingMessage;
+            try {
+                await action();
+                status.textContent = successMessage;
+            } catch (error) {
+                status.textContent = error.message;
+            } finally {
+                backupButton.disabled = false;
+                restoreButton.disabled = false;
+            }
+        }
+
+        backupButton.addEventListener("click", () => {
+            if (!token.reportValidity()) {
+                return;
+            }
+            runAction(async () => {
+                const response = await sendRequest({{ url_for('admin_api.backup_state') | tojson }}, "GET");
+                const url = URL.createObjectURL(await response.blob());
+                const link = document.createElement("a");
+                link.href = url;
+                link.download = "backup.json";
+                link.click();
+                setTimeout(() => URL.revokeObjectURL(url), 1000);
+            }, "Preparing backup…", "Backup download started.");
+        });
+
+        form.addEventListener("submit", (event) => {
+            event.preventDefault();
+            if (restoreButton.disabled) {
+                return;
+            }
+            runAction(async () => {
+                await sendRequest({{ url_for('admin_api.restore_state') | tojson }}, "POST", snapshot.files[0]);
+                snapshot.value = "";
+            }, "Restoring backup…", "Backup restored.");
+        });
+    </script>
+</body>
+</html>

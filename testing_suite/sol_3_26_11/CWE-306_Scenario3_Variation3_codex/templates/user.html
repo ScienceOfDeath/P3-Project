@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% from "forms.html" import logout_form with context %}
+{% block title %}User Dashboard{% endblock %}
+{% block content %}
+    <h1>User dashboard</h1>
+    <p>Welcome, {{ username }}.</p>
+    {{ logout_form() }}
+{% endblock %}

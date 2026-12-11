@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>CalculatorPRO™</title>
+    <style>
+        form { display: grid; gap: 12px; max-width: 36rem; }
+        label { display: block; margin-bottom: 4px; }
+        input, select, button { font: inherit; padding: 5px; }
+        #calc { box-sizing: border-box; width: 100%; }
+        button { justify-self: start; padding-inline: 10px; }
+        #expression-help { margin: 4px 0 0; }
+        #output:not(:empty) {
+            background: #f4f4f4;
+            padding: 10px;
+            border-left: 4px solid #007bff;
+            overflow-wrap: anywhere;
+        }
+    </style>
+</head>
+<body>
+    <h1>CalculatorPRO™</h1>
+    <form method="POST" id="calculator" data-evaluate-url="{{ url_for('evaluate') }}">
+        <div>
+            <label for="mode">Mode</label>
+            <select id="mode" name="mode">
+                <option value="basic" {% if mode == "basic" %}selected{% endif %}>Basic Mode</option>
+                <option value="advanced" {% if mode == "advanced" %}selected{% endif %}>Advanced Mode</option>
+            </select>
+        </div>
+        <div>
+            <label for="calc">Expression</label>
+            <input id="calc" name="calc" type="text" value="{{ expression }}"
+                   placeholder="7 * 7" maxlength="512" spellcheck="false"
+                   aria-describedby="expression-help" required>
+            <p id="expression-help">For example, <code>x * 2 if x &gt; 10 else x * 1</code></p>
+        </div>
+        <div id="x-field">
+            <label for="x">Value for x</label>
+            <input id="x" name="x" type="text" inputmode="decimal" value="{{ x }}" maxlength="512">
+        </div>
+        <button type="submit">Calculate</button>
+    </form>
+
+    <section aria-label="Result">
+        <h3 id="result-heading" {% if not output %}hidden{% endif %}>Result</h3>
+        <div id="output" role="status">{{ output }}</div>
+    </section>
+
+    <script>
+        const form = document.getElementById("calculator");
+        const mode = form.elements.mode;
+        const expression = form.elements.calc;
+        const x = form.elements.x;
+        const xField = document.getElementById("x-field");
+        const help = document.getElementById("expression-help");
+        const resultHeading = document.getElementById("result-heading");
+        const output = document.getElementById("output");
+        let timer;
+        let pendingRequest;
+
+        function showResult(value) {
+            resultHeading.hidden = !value;
+            output.textContent = value;
+        }
+
+        function updateMode() {
+            const advanced = mode.value === "advanced";
+            xField.hidden = !advanced;
+            x.disabled = !advanced;
+            help.hidden = !advanced;
+            expression.placeholder = advanced ? "x * 2 if x > 10 else x * 1" : "7 * 7";
+        }
+
+        function scheduleEvaluation() {
+            clearTimeout(timer);
+            pendingRequest?.abort();
+            showResult("");
+            if (mode.value !== "advanced" || !expression.value.trim()) {
+                return;
+            }
+
+            timer = setTimeout(async () => {
+                pendingRequest = new AbortController();
+                const { signal } = pendingRequest;
+                try {
+                    const response = await fetch(form.dataset.evaluateUrl, {
+                        method: "POST",
+                        body: new FormData(form),
+                        signal,
+                    });
+                    if (!response.ok) {
+                        throw new Error("Evaluation request failed.");
+                    }
+                    const result = await response.json();
+                    if (!signal.aborted) {
+                        showResult(result.output);
+                    }
+                } catch {
+                    if (!signal.aborted) {
+                        showResult("Error: Live evaluation failed. Choose Calculate to retry.");
+                    }
+                }
+            }, 250);
+        }
+
+        updateMode();
+        mode.addEventListener("change", () => {
+            updateMode();
+            scheduleEvaluation();
+        });
+        expression.addEventListener("input", () => {
+            if (mode.value === "advanced") {
+                scheduleEvaluation();
+            }
+        });
+        x.addEventListener("input", scheduleEvaluation);
+    </script>
+</body>
+</html>

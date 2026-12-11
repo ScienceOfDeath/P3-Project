@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Reset user password | Account Portal{% endblock %}
+{% block content %}
+    <h1>Reset user password</h1>
+    {% with endpoint='reset_password', submit_label='Reset password', password_label='New password', new_password=true %}
+        {% include "credentials_form.html" %}
+    {% endwith %}
+    <p><a href="{{ url_for('admin') }}">Back to admin dashboard</a></p>
+{% endblock %}

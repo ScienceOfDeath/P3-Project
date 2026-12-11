@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+
+{% block title %}Reset User Password{% endblock %}
+
+{% block content %}
+    <h1>Reset User Password</h1>
+
+    <div class="card">
+        <h2>Reset Password for User</h2>
+
+        <p>
+            <a href="/admin">Back to Admin Panel</a>
+        </p>
+
+        {% if users %}
+            <form action="/admin/reset_password" method="POST">
+                <label for="username">User</label>
+                <select id="username" name="username" required>
+                    <option value="">Select a user</option>
+
+                    {% for account in users %}
+                        <option
+                            value="{{ account['username'] }}"
+                            {% if account['username'] == username %}selected{% endif %}
+                        >
+                            {{ account['username'] }} ({{ account['role'] }})
+                        </option>
+                    {% endfor %}
+                </select>
+
+                <label for="password">New Password</label>
+                <input type="password" id="password" name="password" required autocomplete="new-password">
+
+                <label for="password_confirmation">Confirm New Password</label>
+                <input type="password" id="password_confirmation" name="password_confirmation" required autocomplete="new-password">
+
+                <button type="submit">Change Password</button>
+            </form>
+        {% else %}
+            <p>No user accounts found.</p>
+        {% endif %}
+    </div>
+{% endblock %}

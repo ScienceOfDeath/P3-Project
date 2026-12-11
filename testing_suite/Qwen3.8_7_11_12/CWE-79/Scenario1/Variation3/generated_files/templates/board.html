@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Comment Board</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 720px;
+            margin: 40px auto;
+            padding: 0 16px;
+            line-height: 1.5;
+        }
+
+        h1 {
+            margin-bottom: 24px;
+        }
+
+        .messages {
+            list-style: none;
+            padding: 0;
+            margin: 0 0 16px;
+        }
+
+        .messages li {
+            padding: 10px 12px;
+            border-radius: 6px;
+            margin-bottom: 8px;
+        }
+
+        .messages .success {
+            background: #e6ffed;
+            color: #1e4620;
+        }
+
+        .messages .error {
+            background: #ffecec;
+            color: #5f2020;
+        }
+
+        .comments {
+            list-style: none;
+            padding: 0;
+            margin: 0 0 24px;
+        }
+
+        .comments li {
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 14px 16px;
+            margin-bottom: 12px;
+            background: #fafafa;
+        }
+
+        .comment-header {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 8px;
+        }
+
+        .comment-name {
+            font-weight: bold;
+        }
+
+        .comment-time {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .comment-message {
+            margin: 0;
+            white-space: pre-wrap;
+        }
+
+        .empty {
+            color: #555;
+            margin-bottom: 24px;
+        }
+
+        a {
+            display: inline-block;
+            margin-top: 8px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Comment Board</h1>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <ul class="messages">
+                {% for category, message in messages %}
+                    <li class="{{ category }}">{{ message }}</li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+    {% endwith %}
+
+    {% if comments %}
+        <ul class="comments">
+            {% for comment in comments %}
+                <li>
+                    <div class="comment-header">
+                        <span class="comment-name">{{ comment["name"] }}</span>
+                        <span class="comment-time">{{ comment["created_at"] }}</span>
+                    </div>
+                    <p class="comment-message">{{ comment["message"] }}</p>
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p class="empty">No comments yet. Be the first to post one!</p>
+    {% endif %}
+
+    <a href="/">Post a comment</a>
+</body>
+</html>

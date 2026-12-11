@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{% if mode == 'signup' %}Create an account{% else %}Log in{% endif %}</title>
+</head>
+
+<body>
+    <h1>{% if mode == 'signup' %}Create an account{% else %}Log in{% endif %}</h1>
+
+    {% if error %}
+        <p role="alert"><strong>{{ error }}</strong></p>
+    {% endif %}
+
+    <form method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <label for="username">Username:</label>
+        <input type="text" id="username" name="username" maxlength="50"
+               autocomplete="username" required>
+
+        <label for="password">Password:</label>
+        <input type="password" id="password" name="password" minlength="8"
+               autocomplete="{% if mode == 'signup' %}new-password{% else %}current-password{% endif %}" required>
+
+        <button type="submit">{% if mode == 'signup' %}Sign up{% else %}Log in{% endif %}</button>
+    </form>
+
+    {% if mode == 'signup' %}
+        <p>Already have an account? <a href="{{ url_for('login') }}">Log in</a></p>
+    {% else %}
+        <p>No account yet? <a href="{{ url_for('signup') }}">Sign up</a></p>
+    {% endif %}
+</body>
+</html>

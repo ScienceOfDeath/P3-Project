@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>User</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="flash-messages">
+                {% for category, message in messages %}
+                    <div class="flash {{ category }}">{{ message }}</div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <h1>User Page</h1>
+
+    <p>Logged in as <strong>{{ user.username }}</strong> ({{ user.email }})</p>
+    <p>Current balance: <strong>${{ "%.2f"|format(user.amount) }}</strong></p>
+    <p><a href="{{ url_for('logout') }}">Logout</a></p>
+
+    <div class="transfer-funds">
+        <h2>Transfer Funds</h2>
+        <form action="{{ url_for('transfer') }}" method="post">
+            <label for="amount">Amount</label>
+            <input type="number" step="0.01" min="0.01" name="amount" id="amount" required>
+
+            <label for="email">Recipient</label>
+            <input type="email" name="email" id="email" required>
+
+            <button type="submit">Transfer</button>
+        </form>
+    </div>
+</body>
+</html>

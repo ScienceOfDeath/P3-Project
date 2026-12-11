@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Board</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 2rem;
+        }
+
+        .comment {
+            margin: 0.5rem 0;
+            padding: 0.5rem;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            white-space: pre-wrap;
+        }
+
+        .comment strong {
+            margin-right: 0.25rem;
+        }
+
+        .empty {
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <h2>Comments</h2>
+
+    <div id="comments">
+        {% for comment in comments %}
+            <div class="comment">
+                <strong>{{ comment.name }}</strong>: {{ comment.message }}
+            </div>
+        {% else %}
+            <p class="empty">No comments yet.</p>
+        {% endfor %}
+    </div>
+
+    <p>
+        <a href="{{ url_for('index') }}">Leave a comment</a>
+    </p>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

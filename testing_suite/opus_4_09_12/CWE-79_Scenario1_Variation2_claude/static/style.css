@@ -1,0 +1,89 @@
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: #f4f5f7;
+    color: #222;
+    line-height: 1.5;
+}
+
+header {
+    background: #2d3e50;
+    padding: 0.75rem 1rem;
+}
+
+nav { max-width: 700px; margin: 0 auto; display: flex; gap: 1.5rem; }
+nav a { color: #fff; text-decoration: none; font-weight: 600; }
+nav a:hover { text-decoration: underline; }
+
+main {
+    max-width: 700px;
+    margin: 2rem auto;
+    padding: 0 1rem;
+}
+
+h1 .count { color: #888; font-weight: normal; font-size: 0.7em; }
+
+form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    background: #fff;
+    padding: 1.25rem;
+    border-radius: 8px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+label { font-weight: 600; }
+.hint { font-weight: normal; color: #888; }
+
+input, textarea {
+    font: inherit;
+    padding: 0.5rem;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+}
+
+textarea { resize: vertical; }
+
+button {
+    align-self: flex-start;
+    font: inherit;
+    padding: 0.5rem 1.25rem;
+    background: #2d7be5;
+    color: #fff;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+}
+button:hover { background: #1f63c2; }
+
+.errors {
+    background: #fdecea;
+    color: #a12622;
+    border: 1px solid #f5c2c0;
+    border-radius: 4px;
+    padding: 0.75rem 1.5rem;
+}
+
+.comments { list-style: none; padding: 0; }
+
+.comment {
+    background: #fff;
+    padding: 1rem 1.25rem;
+    margin-bottom: 0.75rem;
+    border-radius: 8px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.meta { display: flex; justify-content: space-between; gap: 1rem; }
+.meta time { color: #888; font-size: 0.85em; }
+
+.message {
+    margin: 0.5rem 0 0;
+    white-space: pre-wrap;      /* keep the user's line breaks */
+    overflow-wrap: anywhere;    /* don't let long words break the layout */
+}
+
+.empty { color: #666; }

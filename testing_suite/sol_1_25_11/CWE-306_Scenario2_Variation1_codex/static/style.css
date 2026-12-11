@@ -1,0 +1,64 @@
+:root {
+    color-scheme: light;
+    font-family: system-ui, sans-serif;
+    color: #162636;
+    background: #f3f6fa;
+    line-height: 1.5;
+}
+
+body { margin: 0; }
+header { background: #fff; border-bottom: 1px solid #d6dfe8; }
+nav, .nav-links, .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.25rem; }
+nav { justify-content: space-between; max-width: 64rem; margin: auto; padding: 1rem; }
+a, .text-button { color: #104e90; text-underline-offset: 0.18em; }
+.brand { color: inherit; font-weight: 750; text-decoration: none; }
+
+main {
+    box-sizing: border-box;
+    width: min(34rem, calc(100% - 2rem));
+    margin: clamp(2rem, 8vw, 5rem) auto;
+    padding: clamp(1.25rem, 5vw, 2.5rem);
+    background: #fff;
+    border: 1px solid #d6dfe8;
+    border-radius: 1rem;
+}
+
+h1 { margin: 0 0 1rem; line-height: 1.2; }
+p { margin: 0 0 1rem; }
+main > :last-child { margin-bottom: 0; }
+.account-form { display: grid; gap: 0.4rem; margin-bottom: 1rem; }
+.account-form label { font-weight: 650; }
+.account-form label:not(:first-of-type) { margin-top: 0.45rem; }
+.account-form small { color: #3f5063; }
+
+input:not([type="hidden"]) {
+    box-sizing: border-box;
+    width: 100%;
+    color: inherit;
+    font: inherit;
+    padding: 0.6rem 0.75rem;
+    border: 1px solid #788a9d;
+    border-radius: 0.4rem;
+}
+
+button, .button {
+    display: inline-block;
+    justify-self: start;
+    color: #fff;
+    background: #174f87;
+    border: 1px solid transparent;
+    border-radius: 0.4rem;
+    padding: 0.6rem 0.9rem;
+    font: inherit;
+    font-weight: 650;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.account-form button { margin-top: 0.7rem; }
+button:hover, .button:hover { background: #113c67; }
+.text-button { padding: 0; background: transparent; border: 0; font-weight: inherit; text-decoration: underline; }
+.text-button:hover { background: transparent; color: #113c67; }
+:focus-visible { outline: 3px solid #2b78be; outline-offset: 3px; }
+.notice { padding: 0.7rem 0.85rem; border-radius: 0.4rem; background: #e6f4eb; color: #185533; }
+.error { background: #fff0ed; color: #8d281e; }

@@ -1,0 +1,116 @@
+:root {
+    color: #17283e;
+    background: #f2f5fa;
+    font: 16px/1.5 system-ui, sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+body { margin: 0; }
+
+header {
+    background: #fff;
+    border-bottom: 1px solid #d5deeb;
+}
+
+.navigation {
+    max-width: 70rem;
+    margin: 0 auto;
+    padding: 1rem clamp(1rem, 4vw, 2rem);
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: .75rem 1.25rem;
+}
+
+.navigation .brand {
+    margin-right: auto;
+    color: #17283e;
+    font-weight: 750;
+    text-decoration: none;
+}
+
+a, .nav-button { color: #174e9e; }
+
+.nav-button {
+    background: none;
+    border: 0;
+    padding: 0;
+    font: inherit;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+main {
+    padding: clamp(2rem, 8vw, 5rem) 1rem;
+}
+
+.card {
+    max-width: 34rem;
+    margin: 0 auto;
+    padding: clamp(1.25rem, 5vw, 2.5rem);
+    border: 1px solid #d5deeb;
+    border-radius: 1rem;
+    background: #fff;
+    box-shadow: 0 12px 28px rgb(23 40 62 / 7%);
+    overflow-wrap: anywhere;
+}
+
+h1 {
+    margin: 0 0 1.25rem;
+    font-size: clamp(1.55rem, 4vw, 2rem);
+    line-height: 1.2;
+}
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .75rem;
+}
+
+.credentials, .field { display: grid; }
+.credentials { gap: 1.2rem; }
+.field { gap: .35rem; }
+
+label { font-weight: 650; }
+
+.field input {
+    width: 100%;
+    min-width: 0;
+    padding: .6rem .7rem;
+    border: 1px solid #8596ae;
+    border-radius: .45rem;
+    color: inherit;
+    font: inherit;
+}
+
+small { color: #506078; }
+
+.button {
+    display: inline-block;
+    justify-self: start;
+    border: 1px solid transparent;
+    border-radius: .45rem;
+    padding: .6rem 1rem;
+    background: #174e9e;
+    color: #fff;
+    font: inherit;
+    font-weight: 650;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.button:hover { background: #103b7b; }
+.button.secondary { background: #edf3fa; color: #174e9e; }
+.button.secondary:hover { background: #deeaf8; }
+:focus-visible { outline: 2px solid #174e9e; outline-offset: 3px; }
+.form-footer { margin: 1.25rem 0 0; }
+
+.notice {
+    padding: .65rem .8rem;
+    border: 1px solid currentColor;
+    border-radius: .45rem;
+}
+
+.notice.error { background: #fff4f4; color: #8d2929; }
+.notice.success { background: #effaf2; color: #215b36; }

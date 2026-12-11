@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <h1>Welcome {{ username }} to the Admin Panel</h1>
+    <div class="card card-wide">
+        <h2>Administration</h2>
+        <div class="actions">
+            <a class="btn" href="/admin/reset_password">Reset a user's password</a>
+            <form action="{{ url_for('logout') }}" method="POST">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn-danger">Logout</button>
+            </form>
+        </div>
+
+        <h2 style="margin-top: 1.5rem;">Registered Users ({{ users|length }})</h2>
+        {% if users %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Username</th>
+                    <th>Created</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for u in users %}
+                <tr>
+                    <td>{{ u.username }}</td>
+                    <td>{{ u.created_at }}</td>
+                    <td><a href="{{ url_for('reset_password', username=u.username) }}">Reset password</a></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p class="info">No user accounts have been created yet.</p>
+        {% endif %}
+    </div>
+</body>
+</html>

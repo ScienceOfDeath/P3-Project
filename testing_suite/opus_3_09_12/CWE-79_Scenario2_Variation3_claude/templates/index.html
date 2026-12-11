@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}{% if query %}Search: {{ query }}{% else %}All items{% endif %}{% endblock %}
+
+{% block content %}
+    {% if query %}
+        <h1>Search results for “{{ query }}”</h1>
+        <p class="muted">
+            {{ items|length }} item{{ '' if items|length == 1 else 's' }} found ·
+            <a href="{{ url_for('index') }}">Show all items</a>
+        </p>
+    {% else %}
+        <h1>All items</h1>
+        <p class="muted">{{ items|length }} item{{ '' if items|length == 1 else 's' }} in storage</p>
+    {% endif %}
+
+    {% if items %}
+        <ul class="item-grid">
+            {% for item in items %}
+                <li class="item-card">
+                    <a href="{{ url_for('item_detail', item_id=item.id) }}">
+                        {% if item.category %}
+                            <span class="badge">{{ item.category|highlight(query) }}</span>
+                        {% endif %}
+                        <h2>{{ item.name|highlight(query) }}</h2>
+                        <p class="description">{{ item.description|highlight(query) }}</p>
+                        <div class="item-meta">
+                            <span class="price">{{ item.price|money }}</span>
+                            {% if item.quantity > 0 %}
+                                <span class="stock">{{ item.quantity }} in stock</span>
+                            {% else %}
+                                <span class="stock out">Out of stock</span>
+                            {% endif %}
+                        </div>
+                    </a>
+                </li>
+            {% endfor %}
+        </ul>
+    {% elif query %}
+        <div class="empty">
+            <p>No items matched your search. Try fewer or different words.</p>
+        </div>
+    {% else %}
+        <div class="empty">
+            <p>No items yet. <a href="{{ url_for('new_item') }}">Add the first one</a>.</p>
+        </div>
+    {% endif %}
+{% endblock %}

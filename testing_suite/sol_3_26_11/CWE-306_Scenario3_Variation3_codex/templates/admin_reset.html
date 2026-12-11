@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% from "forms.html" import credentials_form with context %}
+{% block title %}Reset a User Password{% endblock %}
+{% block content %}
+    <a href="{{ url_for('admin') }}">Admin dashboard</a>
+    <h1>Reset a user password</h1>
+    {{ credentials_form(url_for('reset_password'), 'Reset password', 'New password', true) }}
+{% endblock %}

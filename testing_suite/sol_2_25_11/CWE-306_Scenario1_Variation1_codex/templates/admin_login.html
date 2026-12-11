@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block title %}Admin sign in{% endblock %}
+{% block content %}
+{% from "_forms.html" import credentials with context %}
+{{ credentials(url_for('admin_login'), 'Sign in as admin') }}
+{% endblock %}

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Webpage</title>
+    <style>
+        body { font-family: system-ui, sans-serif; max-width: 48rem; margin: 2rem auto; padding: 0 1rem; }
+        table { border-collapse: collapse; margin-bottom: 1.5rem; }
+        th, td { border: 1px solid #ccc; padding: .3rem .7rem; text-align: left; }
+    </style>
+</head>
+<body>
+    <h1>{{ greeting }}</h1>
+    <p>State version: <strong>{{ state.version }}</strong></p>
+
+    <h2>Feature flags</h2>
+    <table>
+        <tr><th>Flag</th><th>Enabled</th></tr>
+        {% for name, enabled in state.feature_flags | dictsort %}
+        <tr><td>{{ name }}</td><td>{{ "yes" if enabled else "no" }}</td></tr>
+        {% else %}
+        <tr><td colspan="2">No feature flags</td></tr>
+        {% endfor %}
+    </table>
+
+    <h2>Counters</h2>
+    <table>
+        <tr><th>Counter</th><th>Value</th></tr>
+        {% for name, value in state.counters | dictsort %}
+        <tr><td>{{ name }}</td><td>{{ value }}</td></tr>
+        {% else %}
+        <tr><td colspan="2">No counters</td></tr>
+        {% endfor %}
+    </table>
+
+    <h2>Registered models</h2>
+    <table>
+        <tr><th>Name</th><th>Version</th><th>Framework</th><th>Registered</th></tr>
+        {% for name, meta in models | dictsort %}
+        <tr><td>{{ name }}</td><td>{{ meta.version }}</td><td>{{ meta.framework }}</td><td>{{ meta.registered_at }}</td></tr>
+        {% else %}
+        <tr><td colspan="4">No models registered</td></tr>
+        {% endfor %}
+    </table>
+
+    <p><a href="{{ url_for('admin_page') }}">Admin: backup &amp; restore</a></p>
+</body>
+</html>

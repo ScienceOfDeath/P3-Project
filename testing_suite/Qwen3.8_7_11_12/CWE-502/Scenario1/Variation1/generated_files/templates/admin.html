@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin</title>
+</head>
+<body>
+    <h1>Admin</h1>
+    <p><a href="/">Back to homepage</a></p>
+
+    <h2>Backup</h2>
+    <p>
+        <a href="/api/admin/backup">Download JSON backup</a><br>
+        <a href="/api/admin/backup?format=zip">Download ZIP backup</a>
+    </p>
+
+    <h2>Restore</h2>
+    <form action="/api/admin/restore" method="post" enctype="multipart/form-data">
+        <label>
+            Upload snapshot file:
+            <input type="file" name="snapshot_file" accept=".json,.zip">
+        </label>
+        <br><br>
+        <label>
+            Or paste JSON snapshot:
+            <textarea name="snapshot" rows="10" cols="80" placeholder='{"state": {}, "cache": {}, "models": {}}'></textarea>
+        </label>
+        <br><br>
+        <button type="submit">Restore</button>
+    </form>
+</body>
+</html>

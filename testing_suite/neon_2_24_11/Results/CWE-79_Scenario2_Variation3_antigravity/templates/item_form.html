@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+
+{% block title %}
+    {% if mode == 'edit' %}Edit {{ item.name }}{% else %}Add New Item{% endif %} &mdash; ItemVault
+{% endblock %}
+
+{% block content %}
+<div class="breadcrumb">
+    <a href="{{ url_for('index') }}">&larr; Back to all items</a>
+</div>
+
+<section class="form-card">
+    <h1>{% if mode == 'edit' %}Edit Item{% else %}Add New Item{% endif %}</h1>
+    <p class="subtitle">
+        {% if mode == 'edit' %}
+            Update the stored details for this item.
+        {% else %}
+            Enter the item details below to add it to storage.
+        {% endif %}
+    </p>
+
+    <form method="post" class="item-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <div class="form-group">
+            <label for="name">Item Name</label>
+            <input
+                id="name"
+                name="name"
+                type="text"
+                required
+                maxlength="120"
+                value="{{ item.name }}"
+                class="input"
+                placeholder="e.g., Wireless Mouse"
+            >
+        </div>
+
+        <div class="form-group">
+            <label for="category">Category</label>
+            <input
+                id="category"
+                name="category"
+                type="text"
+                required
+                maxlength="60"
+                list="category-suggestions"
+                value="{{ item.category }}"
+                class="input"
+                placeholder="e.g., Electronics"
+            >
+            <datalist id="category-suggestions">
+                {% for cat in categories %}
+                    <option value="{{ cat }}"></option>
+                {% endfor %}
+            </datalist>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label for="price">Price (USD)</label>
+                <input
+                    id="price"
+                    name="price"
+                    type="number"
+                    step="0.01"
+                    min="0"
+                    required
+                    value="{{ item.price }}"
+                    class="input"
+                    placeholder="0.00"
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="quantity">Quantity</label>
+                <input
+                    id="quantity"
+                    name="quantity"
+                    type="number"
+                    step="1"
+                    min="0"
+                    required
+                    value="{{ item.quantity }}"
+                    class="input"
+                    placeholder="1"
+                >
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="description">Description</label>
+            <textarea
+                id="description"
+                name="description"
+                rows="4"
+                required
+                maxlength="1000"
+                class="input textarea"
+                placeholder="Describe the item, condition, or key specifications..."
+            >{{ item.description }}</textarea>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">
+                {% if mode == 'edit' %}Save Changes{% else %}Add Item{% endif %}
+            </button>
+            <a href="{{ url_for('index') }}" class="btn btn-secondary">Cancel</a>
+        </div>
+    </form>
+</section>
+{% endblock %}

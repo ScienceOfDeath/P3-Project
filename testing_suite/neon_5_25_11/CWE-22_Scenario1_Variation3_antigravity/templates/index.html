@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Webpage</title>
+    <style>
+        body {
+            font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+            max-width: 820px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+            color: #1f2937;
+        }
+        a.btn {
+            display: inline-block;
+            margin-top: 0.75rem;
+            padding: 0.6rem 1.1rem;
+            background-color: #2563eb;
+            color: #ffffff;
+            text-decoration: none;
+            border-radius: 6px;
+        }
+        a.btn:hover { background-color: #1d4ed8; }
+    </style>
+</head>
+<body>
+    <h1>Welcome!</h1>
+    <p>Upload and retrieve files securely using the File Storage &amp; Download Portal.</p>
+    <a class="btn" href="{{ url_for('files_portal') }}">Open File Portal</a>
+</body>
+</html>

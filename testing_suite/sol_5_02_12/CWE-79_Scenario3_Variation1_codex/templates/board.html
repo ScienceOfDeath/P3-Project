@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Comments{% endblock %}
+{% block content %}
+    <h1>Comments</h1>
+    <div id="comments" class="comments">
+        {% for comment in comments %}
+            <article class="card">
+                <h2>{{ comment.name }}</h2>
+                <p class="message">{{ comment.message }}</p>
+            </article>
+        {% else %}
+            <div class="card">
+                <p class="empty">There are no comments yet.</p>
+                <a class="button" href="{{ url_for('index') }}">Write the first comment</a>
+            </div>
+        {% endfor %}
+    </div>
+{% endblock %}

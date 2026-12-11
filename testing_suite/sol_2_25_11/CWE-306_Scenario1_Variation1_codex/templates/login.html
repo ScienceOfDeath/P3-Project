@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}User sign in{% endblock %}
+{% block content %}
+{% from "_forms.html" import credentials with context %}
+{{ credentials(url_for('login'), 'Sign in') }}
+<p class="secondary-action">New here? <a href="{{ url_for('create_user') }}">Create an account</a>.</p>
+{% endblock %}

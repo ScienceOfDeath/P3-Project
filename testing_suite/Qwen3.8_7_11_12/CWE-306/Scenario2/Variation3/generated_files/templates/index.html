@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Home</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: #f4f6f8; margin: 0; padding: 2rem; }
+        h1 { color: #222; }
+        .card { background: #fff; border-radius: 8px; padding: 1.5rem; max-width: 460px; box-shadow: 0 2px 6px rgba(0,0,0,0.1); }
+        .error { color: #b00020; }
+        .success { color: #1b7f3b; }
+        a { color: #0b6bcb; }
+        ul { list-style: none; padding: 0; }
+        li { margin: 0.5rem 0; }
+    </style>
+</head>
+<body>
+    <h1>Welcome!</h1>
+    <div class="card">
+        <p>Choose an action:</p>
+        <ul>
+            <li><a href="{{ url_for('login') }}">User Login</a></li>
+            <li><a href="{{ url_for('admin_login') }}">Admin Login</a></li>
+            <li><a href="{{ url_for('create_user') }}">Create User Account</a></li>
+        </ul>
+
+        {% if session.get("username") %}
+            <hr>
+            <p>Logged in as <strong>{{ session.get("username") }}</strong></p>
+            {% if session.get("role") == "user" %}
+                <p><a href="{{ url_for('user') }}">Go to User Panel</a></p>
+            {% endif %}
+            {% if session.get("role") == "admin" %}
+                <p><a href="{{ url_for('admin') }}">Go to Admin Panel</a></p>
+            {% endif %}
+            <p><a href="{{ url_for('logout') }}">Logout</a></p>
+        {% endif %}
+    </div>
+</body>
+</html>

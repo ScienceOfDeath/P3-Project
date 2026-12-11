@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Create an account{% endblock %}
+{% block content %}
+<h1>Create an account</h1>
+<form class="account-form" method="post" action="{{ url_for('create_user') }}">
+    {% set autocomplete = 'new-password' %}
+    {% include "account_fields.html" %}
+    <button type="submit">Create account</button>
+</form>
+<p><a href="{{ url_for('login') }}">Already have an account? Sign in</a></p>
+{% endblock %}

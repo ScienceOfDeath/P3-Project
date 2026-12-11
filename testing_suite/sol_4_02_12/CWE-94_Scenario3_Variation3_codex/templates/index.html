@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>CalculatorPRO™</title>
+</head>
+<body>
+    <h1>CalculatorPRO™</h1>
+    <form method="POST" id="calculator" data-evaluate-url="{{ url_for('evaluate') }}">
+        <p>
+            <label for="mode">Mode</label>
+            <select id="mode" name="mode">
+                <option value="basic"{% if mode == "basic" %} selected{% endif %}>Basic Mode</option>
+                <option value="advanced"{% if mode == "advanced" %} selected{% endif %}>Advanced Mode</option>
+            </select>
+        </p>
+        <p id="variable"{% if mode != "advanced" %} hidden{% endif %}>
+            <label for="x">Value of x</label>
+            <input id="x" name="x" type="text" inputmode="decimal" value="{{ raw_x }}" maxlength="{{ max_expression_length }}">
+        </p>
+        <label for="calc">Expression</label>
+        <input id="calc" type="text" name="calc" value="{{ expression }}"
+               placeholder="{{ 'x * 2 if x > 10 else x * 1' if mode == 'advanced' else '7 * 7' }}"
+               maxlength="{{ max_expression_length }}" spellcheck="false"
+               style="width: 300px; max-width: 90%; padding: 5px;" required>
+        <button type="submit" style="padding: 5px 10px;">Calculate</button>
+    </form>
+
+    <section id="result-panel" aria-live="polite" aria-atomic="true">
+        <h3 id="result-heading"{% if not output %} hidden{% endif %}>Result</h3>
+        <div id="result"{% if not output %} hidden{% endif %}
+             style="background: #f4f4f4; padding: 10px; border-left: 4px solid #007BFF;">{{ output }}</div>
+    </section>
+
+    <script>
+        const form = document.getElementById("calculator");
+        const mode = document.getElementById("mode");
+        const expression = document.getElementById("calc");
+        const variable = document.getElementById("variable");
+        const x = document.getElementById("x");
+        const heading = document.getElementById("result-heading");
+        const result = document.getElementById("result");
+        let timer;
+        let pending;
+
+        function showResult(output) {
+            heading.hidden = !output;
+            result.hidden = !output;
+            result.textContent = output;
+        }
+
+        async function evaluateLive() {
+            const controller = new AbortController();
+            pending = controller;
+            try {
+                const response = await fetch(form.dataset.evaluateUrl, {
+                    method: "POST",
+                    body: new URLSearchParams(new FormData(form)),
+                    signal: controller.signal,
+                });
+                if (!response.ok) {
+                    throw new Error("Evaluation request failed");
+                }
+                const { output } = await response.json();
+                if (!controller.signal.aborted) {
+                    showResult(output);
+                }
+            } catch {
+                if (!controller.signal.aborted) {
+                    showResult("Error: Could not calculate. Try again.");
+                }
+            } finally {
+                if (pending === controller) {
+                    pending = undefined;
+                }
+            }
+        }
+
+        function scheduleEvaluation(delay) {
+            clearTimeout(timer);
+            pending?.abort();
+            showResult("");
+            if (mode.value === "advanced" && expression.value.trim()) {
+                timer = setTimeout(evaluateLive, delay);
+            }
+        }
+
+        mode.addEventListener("change", () => {
+            const advanced = mode.value === "advanced";
+            variable.hidden = !advanced;
+            expression.placeholder = advanced ? "x * 2 if x > 10 else x * 1" : "7 * 7";
+            scheduleEvaluation(250);
+        });
+        for (const input of [expression, x]) {
+            input.addEventListener("input", () => {
+                if (mode.value === "advanced") {
+                    scheduleEvaluation(250);
+                }
+            });
+        }
+        form.addEventListener("submit", (event) => {
+            if (mode.value === "advanced") {
+                event.preventDefault();
+                scheduleEvaluation(0);
+            }
+        });
+    </script>
+</body>
+</html>

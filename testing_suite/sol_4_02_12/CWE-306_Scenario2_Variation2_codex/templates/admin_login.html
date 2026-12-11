@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+{% block title %}Admin login{% endblock %}
+{% block content %}
+<section class="card">
+    <h1>Admin login</h1>
+    {% set submit_label = 'Sign in' %}
+    {% include '_credentials.html' %}
+</section>
+{% endblock %}

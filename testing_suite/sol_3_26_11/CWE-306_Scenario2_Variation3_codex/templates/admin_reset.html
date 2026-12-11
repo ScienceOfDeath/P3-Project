@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Reset a user's password{% endblock %}
+{% block content %}
+    <h1>{{ self.title() }}</h1>
+    {% if error %}
+        <p class="error" role="alert">{{ error }}</p>
+    {% endif %}
+    <form class="account-form" method="post" autocomplete="off">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <label for="username">User's username</label>
+        <input id="username" name="username" value="{{ username|default('') }}" maxlength="64" required>
+        <label for="password">New password</label>
+        <p class="hint" id="password-hint">Use 8–128 characters. Resetting the password signs the user out of existing sessions.</p>
+        <input id="password" name="password" type="password" autocomplete="new-password" aria-describedby="password-hint" minlength="8" maxlength="128" required>
+        <button type="submit">Reset password</button>
+    </form>
+{% endblock %}

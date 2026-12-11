@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Webpage{% endblock %}</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5f7fb;
+            margin: 0;
+            padding: 2rem;
+            color: #222;
+        }
+
+        .card {
+            background: #fff;
+            border-radius: 10px;
+            padding: 1.25rem 1.5rem;
+            margin: 1rem 0;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+
+        form {
+            display: grid;
+            gap: 0.75rem;
+            max-width: 360px;
+        }
+
+        label {
+            font-weight: bold;
+        }
+
+        input {
+            padding: 0.55rem;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+        }
+
+        button {
+            padding: 0.6rem 1rem;
+            border: 0;
+            border-radius: 6px;
+            background: #2563eb;
+            color: white;
+            cursor: pointer;
+        }
+
+        a {
+            display: inline-block;
+            margin: 0.35rem 0.75rem 0.35rem 0;
+            color: #2563eb;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .error {
+            color: #b91c1c;
+            background: #fee2e2;
+            padding: 0.65rem;
+            border-radius: 6px;
+        }
+
+        .success {
+            color: #166534;
+            background: #dcfce7;
+            padding: 0.65rem;
+            border-radius: 6px;
+        }
+    </style>
+</head>
+<body>
+    {% set messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+        <div class="card">
+            {% for category, message in messages %}
+                <p class="{{ category }}">{{ message }}</p>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    {% block content %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}{{ error.name }} · Account Portal{% endblock %}
+{% block content %}
+    <section class="card">
+        <h1>{{ "Access denied" if error.code == 403 else error.name }}</h1>
+        <p class="description">{{ "Your account can’t access this page." if error.code == 403 else error.description }}</p>
+        <a class="button" href="{{ url_for('index') }}">Return home</a>
+    </section>
+{% endblock %}

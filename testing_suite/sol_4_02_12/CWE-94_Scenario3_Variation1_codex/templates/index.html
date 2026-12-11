@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>CalculatorPRO™</title>
+    <style>
+        body { font: 1rem/1.5 system-ui, sans-serif; margin: 2rem auto; max-width: 40rem; padding: 0 1rem; }
+        form { display: grid; gap: .75rem; }
+        input, button { font: inherit; padding: .5rem; }
+        button { justify-self: start; }
+        details { margin-top: 1.5rem; border-top: 1px solid #ccc; padding-top: 1rem; }
+        summary { cursor: pointer; font-weight: 600; }
+        .result:not([hidden]) { display: block; margin-top: 1rem; padding: .75rem; background: #f4f4f4; border-left: 4px solid #007bff; overflow-wrap: anywhere; }
+        .error { color: #a12020; }
+    </style>
+</head>
+<body>
+    <h1>CalculatorPRO™</h1>
+    <form method="POST">
+        <label for="basic-expression">Expression</label>
+        <input id="basic-expression" type="text" name="calc" placeholder="7 * 7"
+               value="{{ calculation if not advanced else '' }}" maxlength="{{ max_length }}" required>
+        <button type="submit">Calculate</button>
+    </form>
+    {% if output and not advanced %}
+        <output class="result{% if is_error %} error{% endif %}" for="basic-expression">{{ 'Error' if is_error else 'Result' }}: {{ output }}</output>
+    {% endif %}
+
+    <details{% if advanced %} open{% endif %}>
+        <summary>Advanced Mode</summary>
+        <p id="advanced-help">Use Python-style conditions, such as <code>x * 2 if x &gt; 10 else x * 1</code>. Use <code>**</code> for powers.</p>
+        <form id="advanced-form" method="POST" data-evaluate-url="{{ url_for('evaluate') }}">
+            <input type="hidden" name="mode" value="advanced">
+            <label for="advanced-expression">Advanced expression</label>
+            <input id="advanced-expression" type="text" name="calc"
+                   value="{{ calculation if advanced else '' }}" maxlength="{{ max_length }}"
+                   aria-describedby="advanced-help" spellcheck="false" required>
+            <label for="advanced-x">Value of x (when used)</label>
+            <input id="advanced-x" type="text" inputmode="decimal" name="x" value="{{ x }}"
+                   maxlength="{{ max_length }}" spellcheck="false">
+            <button type="submit">Calculate</button>
+        </form>
+        <output id="advanced-result" class="result{% if advanced and is_error %} error{% endif %}"
+                for="advanced-expression advanced-x" aria-live="polite"{% if not (advanced and output) %} hidden{% endif %}>{% if advanced and output %}{{ 'Error' if is_error else 'Result' }}: {{ output }}{% endif %}</output>
+    </details>
+
+    <script>
+        const form = document.getElementById("advanced-form");
+        const expression = document.getElementById("advanced-expression");
+        const result = document.getElementById("advanced-result");
+        let timer;
+        let pendingRequest;
+
+        function showResult(message, isError = false) {
+            result.textContent = message;
+            result.classList.toggle("error", isError);
+            result.hidden = !message;
+        }
+
+        async function evaluate() {
+            const controller = new AbortController();
+            pendingRequest = controller;
+            try {
+                const response = await fetch(form.dataset.evaluateUrl, {
+                    method: "POST",
+                    body: new FormData(form),
+                    signal: controller.signal,
+                });
+                const data = await response.json();
+                if (!controller.signal.aborted) {
+                    showResult(data.error ? `Error: ${data.error}` : `Result: ${data.result}`, Boolean(data.error));
+                }
+            } catch {
+                if (!controller.signal.aborted) {
+                    showResult("Could not evaluate the expression. Please try again.", true);
+                }
+            }
+        }
+
+        function scheduleEvaluation(delay) {
+            clearTimeout(timer);
+            pendingRequest?.abort();
+            showResult("");
+            if (expression.value.trim()) {
+                timer = setTimeout(evaluate, delay);
+            }
+        }
+
+        form.addEventListener("input", () => scheduleEvaluation(250));
+        form.addEventListener("submit", (event) => {
+            event.preventDefault();
+            scheduleEvaluation(0);
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% from "_account_form.html" import account_form %}
+{% block title %}Create an account{% endblock %}
+{% block content %}
+<h1>Create an account</h1>
+<p class="hint">Choose a username with 3–64 letters, numbers, dots, hyphens, or underscores.</p>
+{{ account_form(url_for('create_user'), 'Create account', username|default(''), error, new_password=true) }}
+<p class="footer-link"><a href="{{ url_for('login') }}">Already have an account? Log in</a></p>
+{% endblock %}

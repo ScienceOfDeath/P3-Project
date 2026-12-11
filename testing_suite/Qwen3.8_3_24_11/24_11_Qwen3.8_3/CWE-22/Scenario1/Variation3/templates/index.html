@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Webpage</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 2rem;
+            background-color: #f5f7fb;
+        }
+
+        .card {
+            background: #fff;
+            border: 1px solid #d8dee9;
+            border-radius: 8px;
+            padding: 1rem;
+            max-width: 640px;
+        }
+
+        a {
+            color: #2563eb;
+            text-decoration: none;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <h1>Welcome!</h1>
+    <div class="card">
+        <p>Use the file portal to upload files and retrieve them from the system.</p>
+        <a href="{{ url_for('downloads') }}">Go to File Upload &amp; Download</a>
+    </div>
+</body>
+</html>

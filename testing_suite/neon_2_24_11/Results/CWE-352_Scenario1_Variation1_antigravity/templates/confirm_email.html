@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Confirm Email Change{% endblock %}
+
+{% block content %}
+<section class="card auth-card">
+    <h1>Confirm Email Address</h1>
+    <p>
+        Confirm that you want to update the email address for
+        <strong>{{ username }}</strong> to <strong>{{ target_email }}</strong>.
+    </p>
+    <form method="post" action="{{ url_for('confirm_email', token=token) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="btn">Confirm New Email</button>
+    </form>
+</section>
+{% endblock %}

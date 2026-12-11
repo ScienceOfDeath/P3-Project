@@ -1,0 +1,87 @@
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: #f4f5f7;
+    color: #222;
+    line-height: 1.5;
+}
+
+header { background: #2d3e50; }
+nav {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 0.8rem 1rem;
+    display: flex;
+    gap: 1.2rem;
+    align-items: center;
+}
+nav a { color: #dfe6ee; text-decoration: none; }
+nav a:hover { color: #fff; }
+nav .brand { font-weight: 700; color: #fff; margin-right: auto; }
+
+main { max-width: 720px; margin: 0 auto; padding: 1.5rem 1rem; }
+
+a { color: #2a6db0; }
+
+.card {
+    background: #fff;
+    border: 1px solid #e1e4e8;
+    border-radius: 8px;
+    padding: 1rem 1.2rem;
+    margin-bottom: 1rem;
+}
+
+form.card { display: flex; flex-direction: column; gap: 0.4rem; }
+label { font-weight: 600; margin-top: 0.4rem; }
+.hint { font-weight: 400; color: #777; }
+
+input, textarea {
+    font: inherit;
+    padding: 0.55rem 0.7rem;
+    border: 1px solid #c8ccd1;
+    border-radius: 6px;
+    width: 100%;
+}
+input:focus, textarea:focus { outline: 2px solid #2a6db0; border-color: transparent; }
+textarea { resize: vertical; }
+
+button {
+    align-self: flex-start;
+    margin-top: 0.6rem;
+    font: inherit;
+    font-weight: 600;
+    padding: 0.55rem 1.4rem;
+    border: none;
+    border-radius: 6px;
+    background: #2a6db0;
+    color: #fff;
+    cursor: pointer;
+}
+button:hover { background: #1f5690; }
+
+.comment .meta {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 0.4rem;
+}
+.comment time { color: #777; font-size: 0.85rem; }
+.comment .message {
+    margin: 0;
+    white-space: pre-wrap;       /* keep line breaks the user typed */
+    overflow-wrap: anywhere;     /* don't let long words break the layout */
+}
+
+.count { color: #777; font-weight: 400; font-size: 0.7em; }
+.empty { color: #777; font-style: italic; }
+
+.flash {
+    padding: 0.7rem 1rem;
+    border-radius: 6px;
+    margin-bottom: 1rem;
+}
+.flash.success { background: #e3f4e6; color: #1d6b2c; border: 1px solid #b6e0be; }
+.flash.error   { background: #fbe6e6; color: #8f1d1d; border: 1px solid #f0b9b9; }

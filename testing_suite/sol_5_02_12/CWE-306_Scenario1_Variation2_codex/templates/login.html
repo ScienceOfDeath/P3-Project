@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% from "_account_form.html" import credentials with context %}
+{% block title %}User sign in{% endblock %}
+{% block content %}
+    <h1 id="page-title">User sign in</h1>
+    {{ credentials('login', 'Sign in', username|default(''), error) }}
+    <p class="related">New here? <a href="{{ url_for('create_user') }}">Create an account</a></p>
+    <p>Forgot your password? Ask an administrator to reset it.</p>
+{% endblock %}

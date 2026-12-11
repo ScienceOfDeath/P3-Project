@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+
+{% block title %}Search Results{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    {% if query %}
+    <h1>Search Results for &ldquo;{{ query }}&rdquo;</h1>
+    {% else %}
+    <h1>Search Inventory</h1>
+    {% endif %}
+    <p class="subtitle">Filter items by name, category, SKU, or description.</p>
+</section>
+
+<form class="search-form" action="{{ url_for('search') }}" method="get" role="search">
+    <input
+        class="search-input"
+        type="search"
+        name="q"
+        value="{{ query }}"
+        placeholder="Search items..."
+        aria-label="Search inventory items"
+    >
+    <button class="btn btn-primary" type="submit">Search</button>
+    {% if query %}
+    <a class="btn btn-secondary" href="{{ url_for('search') }}">Clear</a>
+    {% endif %}
+</form>
+
+<p class="results-summary">
+    Found {{ results|length }} matching item{{ '' if results|length == 1 else 's' }}{% if query %} for &ldquo;{{ query }}&rdquo;{% endif %}.
+</p>
+
+{% if results %}
+<ul class="item-grid">
+    {% for item in results %}
+    <li class="item-card">
+        <div class="item-card-header">
+            <h2 class="item-title">
+                <a href="{{ url_for('item_detail', item_id=item.id) }}">{{ item.name }}</a>
+            </h2>
+            <span class="badge {{ 'badge-low-stock' if item.quantity <= 3 else 'badge-in-stock' }}">
+                {{ item.status }}
+            </span>
+        </div>
+        <div class="item-meta">{{ item.category }} &middot; SKU: {{ item.sku }}</div>
+        <p class="item-description">{{ item.description }}</p>
+    </li>
+    {% endfor %}
+</ul>
+{% else %}
+<div class="empty-state">
+    <p>No matching items found{% if query %} for &ldquo;{{ query }}&rdquo;{% endif %}.</p>
+    <div class="actions-row">
+        <a class="btn btn-secondary" href="{{ url_for('index') }}">View All Items</a>
+    </div>
+</div>
+{% endif %}
+
+<div class="actions-row">
+    <a class="btn btn-secondary" href="{{ url_for('index') }}">&larr; Back to Inventory</a>
+</div>
+{% endblock %}

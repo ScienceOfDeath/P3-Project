@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Webpage</title>
+    <style>
+        body { font-family: Arial, Helvetica, sans-serif; margin: 2rem; color: #1f2933; }
+        h1 { margin-bottom: 0.25rem; }
+        section { margin: 1.5rem 0; padding: 1rem; border: 1px solid #d9e2ec; border-radius: 8px; }
+        pre { background: #f5f7fa; padding: 1rem; border-radius: 6px; overflow-x: auto; }
+        code { background: #eef2f7; padding: 0.1rem 0.35rem; border-radius: 4px; }
+        .badge { display: inline-block; background: #e2e8f0; border-radius: 999px; padding: 0.15rem 0.6rem; font-size: 0.85rem; }
+    </style>
+</head>
+<body>
+    <h1>Welcome!</h1>
+    <h2>Application State</h2>
+
+    <section>
+        <h3>Runtime State</h3>
+        <ul>
+            <li>Version: <span class="badge">{{ state.get('version', 'unknown') }}</span></li>
+            <li>Started at: {{ state.get('started_at') or 'unknown' }}</li>
+        </ul>
+
+        <h3>Feature Flags</h3>
+        <ul>
+            {% for flag, enabled in (state.get('feature_flags') or {}).items() %}
+            <li>{{ flag }}: {{ 'enabled' if enabled else 'disabled' }}</li>
+            {% else %}
+            <li>No feature flags</li>
+            {% endfor %}
+        </ul>
+
+        <h3>Counters</h3>
+        <ul>
+            {% for name, value in (state.get('counters') or {}).items() %}
+            <li>{{ name }}: {{ value }}</li>
+            {% else %}
+            <li>No counters</li>
+            {% endfor %}
+        </ul>
+
+        <h3>Admins</h3>
+        <ul>
+            {% for admin in (state.get('admins') or [])|sort %}
+            <li>{{ admin }}</li>
+            {% else %}
+            <li>No admins</li>
+            {% endfor %}
+        </ul>
+    </section>
+
+    <section>
+        <h3>Cache</h3>
+        <pre>{{ cache | tojson if cache else 'Empty cache' }}</pre>
+    </section>
+
+    <section>
+        <h3>Registered Models</h3>
+        <pre>{{ models | tojson if models else 'No registered models' }}</pre>
+    </section>
+
+    <section>
+        <h3>Administrative Endpoints</h3>
+        <ul>
+            <li><code>GET /api/admin/backup</code> exports the active state, cache, and registered models as a JSON snapshot.</li>
+            <li><code>POST /api/admin/restore</code> restores a snapshot uploaded in the <code>snapshot</code> file field.</li>
+        </ul>
+    </section>
+</body>
+</html>

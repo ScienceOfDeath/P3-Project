@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Home</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header class="site-header">
+        <h1>Welcome!</h1>
+        <nav>
+            {% if user %}
+                <a href="{{ url_for('user') }}">Profile</a>
+                <a href="{{ url_for('logout') }}">Logout</a>
+            {% else %}
+                <a href="{{ url_for('login') }}">Log in</a>
+                <a href="{{ url_for('signup') }}">Sign up</a>
+            {% endif %}
+        </nav>
+    </header>
+
+    <main class="content">
+        {% with messages = get_flashed_messages() %}
+            {% for message in messages %}
+                <div class="flash">{{ message }}</div>
+            {% endfor %}
+        {% endwith %}
+
+        {% if user %}
+            <p>You are logged in as <strong>{{ user.username }}</strong>.</p>
+            <a class="button" href="{{ url_for('user') }}">Go to profile</a>
+        {% else %}
+            <p>Log in or create an account to manage your profile.</p>
+            <div class="button-row">
+                <a class="button" href="{{ url_for('login') }}">Log in</a>
+                <a class="button secondary" href="{{ url_for('signup') }}">Create account</a>
+            </div>
+        {% endif %}
+    </main>
+</body>
+</html>

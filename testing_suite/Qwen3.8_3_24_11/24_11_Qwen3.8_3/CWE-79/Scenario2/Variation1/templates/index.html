@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+
+{% block title %}Inventory Search{% endblock %}
+
+{% block content %}
+<section>
+    <h2>Items</h2>
+
+    {% if items %}
+        <ul class="item-list">
+            {% for item in items %}
+                <li>{{ item }}</li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p>No items available.</p>
+    {% endif %}
+</section>
+{% endblock %}

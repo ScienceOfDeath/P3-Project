@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Welcome</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <h1>Welcome!</h1>
+    <div class="card">
+        {% if error %}
+        <p class="error">{{ error }}</p>
+        {% endif %}
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                {% for message in messages %}
+                <p class="success">{{ message }}</p>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <div class="nav-links">
+            {% if session.get('role') == 'user' %}
+                <a class="btn" href="{{ url_for('user') }}">Go to User Panel ({{ session.get('username') }})</a>
+            {% elif session.get('role') == 'admin' %}
+                <a class="btn" href="{{ url_for('admin') }}">Go to Admin Panel ({{ session.get('username') }})</a>
+            {% else %}
+                <a class="btn" href="{{ url_for('login') }}">User Login</a>
+                <a class="btn btn-secondary" href="{{ url_for('create_user') }}">Create User Account</a>
+                <a class="btn btn-secondary" href="{{ url_for('admin_login') }}">Admin Login</a>
+            {% endif %}
+        </div>
+    </div>
+</body>
+</html>

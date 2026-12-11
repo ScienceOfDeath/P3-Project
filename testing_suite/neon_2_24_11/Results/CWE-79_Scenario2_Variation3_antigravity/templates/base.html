@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}ItemVault{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header class="site-header">
+        <div class="container header-inner">
+            <a class="brand" href="{{ url_for('index') }}">ItemVault</a>
+            <nav class="main-nav" aria-label="Primary">
+                <a href="{{ url_for('index') }}" class="nav-link">All Items</a>
+                <a href="{{ url_for('create_item') }}" class="btn btn-primary">+ Add Item</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container main-content">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <section class="flash-list" aria-live="polite">
+                    {% for category, message in messages %}
+                        <div class="flash flash-{{ category }}">{{ message }}</div>
+                    {% endfor %}
+                </section>
+            {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="site-footer">
+        <div class="container footer-inner">
+            <p>ItemVault &mdash; SQLite-backed item storage &amp; search.</p>
+            <a href="{{ url_for('api_items') }}" class="footer-link">JSON API</a>
+        </div>
+    </footer>
+</body>
+</html>

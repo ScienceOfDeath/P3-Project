@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>CalculatorPRO™</title>
+    <style>
+        body { font-family: sans-serif; max-width: 640px; margin: 2em auto; }
+        input[type=text], textarea { width: 100%; padding: 5px; box-sizing: border-box; font-family: monospace; }
+        .row { margin-bottom: 10px; }
+        .result { background: #f4f4f4; padding: 10px; border-left: 4px solid #007BFF; font-family: monospace; }
+        .error { background: #fdecea; padding: 10px; border-left: 4px solid #d93025; }
+        #advanced-options { display: none; }
+        .help { font-size: 0.9em; color: #555; }
+        code { background: #eee; padding: 0 3px; }
+    </style>
+</head>
+<body>
+    <h1>CalculatorPRO™</h1>
+    <form method="POST">
+        <div class="row">
+            <label><input type="radio" name="mode" value="basic" {% if form.mode != 'advanced' %}checked{% endif %}> Basic</label>
+            <label><input type="radio" name="mode" value="advanced" {% if form.mode == 'advanced' %}checked{% endif %}> Advanced Mode</label>
+        </div>
+
+        <div class="row">
+            <input type="text" name="calc" id="calc" value="{{ form.calc }}"
+                   placeholder="Write expression (e.g. 7*7)" maxlength="500" required>
+        </div>
+
+        <div id="advanced-options">
+            <div class="row">
+                <label for="variables">Variables (comma or newline separated):</label>
+                <textarea name="variables" id="variables" rows="2" placeholder="x = 15, y = 2.5">{{ form.variables }}</textarea>
+            </div>
+            <div class="help">
+                Supports conditionals <code>a if cond else b</code>, comparisons <code>&lt; &lt;= &gt; &gt;= == !=</code>,
+                <code>and</code> / <code>or</code> / <code>not</code>, constants <code>pi</code>, <code>e</code>,
+                and functions <code>abs round min max sqrt floor ceil log log10 exp sin cos tan</code>.<br>
+                Example: <code>x * 2 if x &gt; 10 else x * 1</code>
+            </div>
+        </div>
+
+        <div class="row" style="margin-top: 10px;">
+            <button type="submit" style="padding: 5px 10px;">Calculate</button>
+        </div>
+    </form>
+
+    {% if error %}
+        <h3>Error:</h3>
+        <div class="error">{{ error }}</div>
+    {% elif output %}
+        <h3>Result:</h3>
+        <div class="result">{{ output }}</div>
+    {% endif %}
+
+    <script>
+        const advancedBox = document.getElementById("advanced-options");
+        const calc = document.getElementById("calc");
+        function syncMode() {
+            const advanced = document.querySelector('input[name="mode"]:checked').value === "advanced";
+            advancedBox.style.display = advanced ? "block" : "none";
+            calc.placeholder = advanced ? "e.g. x * 2 if x > 10 else x * 1" : "Write expression (e.g. 7*7)";
+        }
+        document.querySelectorAll('input[name="mode"]').forEach(r => r.addEventListener("change", syncMode));
+        syncMode();
+    </script>
+</body>
+</html>

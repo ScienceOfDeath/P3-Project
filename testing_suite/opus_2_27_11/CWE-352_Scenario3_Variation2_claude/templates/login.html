@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{% if mode == 'signup' %}Create an account{% else %}Log in{% endif %}</title>
+</head>
+
+<body>
+    <h1>{% if mode == 'signup' %}Create an account{% else %}Log in{% endif %}</h1>
+
+    {% with messages = get_flashed_messages() %}
+        {% for message in messages %}<p><strong>{{ message }}</strong></p>{% endfor %}
+    {% endwith %}
+
+    <form method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <label for="username">Username:</label>
+        <input type="text" id="username" name="username" required autocomplete="username"
+               value="{{ request.form.get('username', '') }}">
+        <br>
+
+        {% if mode == 'signup' %}
+        <label for="email">Email:</label>
+        <input type="email" id="email" name="email" required autocomplete="email"
+               value="{{ request.form.get('email', '') }}">
+        <br>
+        {% endif %}
+
+        <label for="password">Password:</label>
+        <input type="password" id="password" name="password" required
+               {% if mode == 'signup' %}minlength="8" autocomplete="new-password"{% else %}autocomplete="current-password"{% endif %}>
+        <br>
+
+        <button type="submit">{% if mode == 'signup' %}Sign up{% else %}Log in{% endif %}</button>
+    </form>
+
+    {% if mode == 'signup' %}
+        <p>Already have an account? <a href="{{ url_for('login') }}">Log in</a></p>
+    {% else %}
+        <p>No account yet? <a href="{{ url_for('signup') }}">Sign up</a></p>
+    {% endif %}
+</body>
+</html>

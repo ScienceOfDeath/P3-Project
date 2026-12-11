@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}{{ error.code }} {{ error.name }}{% endblock %}
+{% block content %}
+    <h1>{{ error.code }} – {{ error.name }}</h1>
+    <div class="card">
+        <p>{{ error.description }}</p>
+        <a class="button" href="{{ url_for('index') }}">Back to start</a>
+    </div>
+{% endblock %}

@@ -1,0 +1,39 @@
+{% extends "index.html" %}
+
+{% block content %}
+<h1>File Portal</h1>
+
+{% if error %}
+<p class="notice error" role="alert">{{ error }}</p>
+{% endif %}
+
+{% if uploaded %}
+<section class="notice" aria-labelledby="upload-complete">
+    <h2 id="upload-complete">Upload complete</h2>
+    <p><a href="{{ url_for('download', file=uploaded.id) }}">Download {{ uploaded.filename }}</a></p>
+    <label for="uploaded-id">File ID</label>
+    <input id="uploaded-id" type="text" value="{{ uploaded.id }}" readonly aria-describedby="save-id">
+    <p id="save-id">Save this ID or the download link for later. Anyone with either can download the file.</p>
+</section>
+{% endif %}
+
+<section aria-labelledby="upload-title">
+    <h2 id="upload-title">Upload a file</h2>
+    <form action="{{ url_for('upload') }}" method="post" enctype="multipart/form-data">
+        <label for="upload-file">Choose a file</label>
+        <input id="upload-file" name="file" type="file" required aria-describedby="size-limit">
+        <p id="size-limit">Maximum file size is 16 MiB.</p>
+        <button type="submit">Upload</button>
+    </form>
+</section>
+
+<section aria-labelledby="download-title">
+    <h2 id="download-title">Retrieve a file</h2>
+    <form action="{{ url_for('download') }}" method="get">
+        <label for="download-id">File ID</label>
+        <input id="download-id" name="file" type="text" required
+               autocomplete="off" autocapitalize="none" spellcheck="false">
+        <button type="submit">Download</button>
+    </form>
+</section>
+{% endblock %}

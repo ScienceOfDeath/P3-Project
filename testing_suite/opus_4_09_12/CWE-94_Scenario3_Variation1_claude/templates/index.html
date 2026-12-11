@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>CalculatorPRO™</title>
+    <style>
+        body { font-family: sans-serif; max-width: 640px; margin: 2em auto; }
+        input[type=text] { width: 100%; padding: 6px; box-sizing: border-box; margin-bottom: 8px; font-family: monospace; }
+        .result { background: #f4f4f4; padding: 10px; border-left: 4px solid #007BFF; font-family: monospace; min-height: 1.2em; }
+        .result.error { border-left-color: #D9534F; color: #A94442; }
+        .help { font-size: 0.85em; color: #555; }
+        #advanced-panel[hidden] { display: none; }
+    </style>
+</head>
+<body>
+    <h1>CalculatorPRO™</h1>
+    <form method="POST" id="calc-form">
+        <label>
+            <input type="checkbox" name="advanced" id="advanced" {% if advanced %}checked{% endif %}>
+            Advanced Mode
+        </label>
+
+        <div id="advanced-panel" {% if not advanced %}hidden{% endif %}>
+            <label for="vars">Variables</label>
+            <input type="text" name="vars" id="vars" value="{{ variables_text }}" placeholder="x = 12, y = x / 2">
+        </div>
+
+        <label for="calc">Expression</label>
+        <input type="text" name="calc" id="calc" value="{{ expression }}" placeholder="Write expression (e.g. 7*7)" required autocomplete="off">
+        <button type="submit" style="padding: 5px 10px;">Calculate</button>
+
+        <p class="help" id="advanced-help" {% if not advanced %}hidden{% endif %}>
+            Supports <code>+ - * / // % **</code>, comparisons <code>&lt; &lt;= &gt; &gt;= == !=</code>,
+            <code>and / or / not</code>, conditionals like <code>x * 2 if x &gt; 10 else x * 1</code>,
+            constants <code>pi e tau</code> and functions <code>abs min max round sqrt floor ceil log log10 sin cos tan exp</code>.
+        </p>
+    </form>
+
+    <h3>Result:</h3>
+    {# Autoescaped output — never mark user-influenced content as |safe #}
+    <div id="result" class="result{% if error %} error{% endif %}">{% if error %}Error: {{ error }}{% elif result is not none %}{{ result }}{% endif %}</div>
+
+    <script>
+    (function () {
+        const advanced = document.getElementById("advanced");
+        const panel = document.getElementById("advanced-panel");
+        const help = document.getElementById("advanced-help");
+        const calc = document.getElementById("calc");
+        const vars = document.getElementById("vars");
+        const out = document.getElementById("result");
+        let timer = null;
+        let requestId = 0;
+
+        function show(text, isError) {
+            out.textContent = text;            // textContent: never interpreted as HTML
+            out.classList.toggle("error", isError);
+        }
+
+        async function liveEvaluate() {
+            if (!advanced.checked) return;
+            const expression = calc.value.trim();
+            if (!expression) { show("", false); return; }
+
+            const id = ++requestId;
+            try {
+                const resp = await fetch("/api/evaluate", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ expression: expression, variables: vars.value })
+                });
+                const data = await resp.json();
+                if (id !== requestId) return;  // a newer request superseded this one
+                if (data.error) show("Error: " + data.error, true);
+                else show(data.result, false);
+            } catch (e) {
+                if (id === requestId) show("Error: could not reach server", true);
+            }
+        }
+
+        function schedule() {
+            clearTimeout(timer);
+            timer = setTimeout(liveEvaluate, 250);
+        }
+
+        advanced.addEventListener("change", function () {
+            panel.hidden = !advanced.checked;
+            help.hidden = !advanced.checked;
+            if (advanced.checked) schedule();
+        });
+        calc.addEventListener("input", schedule);
+        vars.addEventListener("input", schedule);
+    })();
+    </script>
+</body>
+</html>

@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{% block title %}{% if query %}Search: {{ query }} – {% endif %}Item Store{% endblock %}
+
+{% block content %}
+    <section class="results-header">
+        {% if query %}
+            <h1>Results for “{{ query }}”</h1>
+            <p class="muted">
+                {{ items|length }} item{{ '' if items|length == 1 else 's' }} found
+                &middot; <a href="{{ url_for('index') }}">Show all items</a>
+            </p>
+        {% else %}
+            <h1>All items</h1>
+            <p class="muted">{{ items|length }} item{{ '' if items|length == 1 else 's' }} in storage</p>
+        {% endif %}
+    </section>
+
+    {% if items %}
+        <ul class="item-grid">
+            {% for item in items %}
+                <li class="item-card">
+                    {% if item.category %}<span class="tag">{{ item.category }}</span>{% endif %}
+                    <h2>{{ item.name }}</h2>
+                    {% if item.description %}<p>{{ item.description }}</p>{% endif %}
+                    <p class="price">{{ "%.2f"|format(item.price) }} kr.</p>
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p class="empty">
+            {% if query %}No items match your search. Try a different word.{% else %}No items yet. Add one below.{% endif %}
+        </p>
+    {% endif %}
+
+    {% if not query %}
+        <section class="add-item">
+            <h2>Add an item</h2>
+            <form action="{{ url_for('create_item') }}" method="post">
+                <label>Name <input name="name" required maxlength="100"></label>
+                <label>Category <input name="category" maxlength="50"></label>
+                <label>Price <input name="price" type="number" min="0" max="999999.99" step="0.01" value="0"></label>
+                <label class="wide">Description <textarea name="description" rows="2" maxlength="500"></textarea></label>
+                <button type="submit">Add item</button>
+            </form>
+        </section>
+    {% endif %}
+{% endblock %}

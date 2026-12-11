@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Comments</title>
+    <style>
+        article { overflow-wrap: anywhere; }
+        .comment-message { white-space: pre-wrap; }
+    </style>
+</head>
+<body>
+    <main>
+        <h1>Comments</h1>
+        <p><a href="{{ url_for('index') }}">Leave a comment</a></p>
+        {% for comment in comments %}
+            <article>
+                <h2>{{ comment["name"] }}</h2>
+                <p class="comment-message">{{ comment["message"] }}</p>
+            </article>
+        {% else %}
+            <p>No comments yet.</p>
+        {% endfor %}
+    </main>
+</body>
+</html>

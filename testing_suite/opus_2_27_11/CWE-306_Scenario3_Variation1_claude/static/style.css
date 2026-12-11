@@ -1,0 +1,16 @@
+* { box-sizing: border-box; }
+body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; margin: 0; background: #f4f6f8; color: #222; }
+.nav { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; padding: .75rem 1.5rem; background: #2c3e50; }
+.nav a, .nav .link { color: #fff; text-decoration: none; font-size: 1rem; }
+.nav a:hover, .nav .link:hover { text-decoration: underline; }
+.nav form.inline { margin: 0 0 0 auto; }
+main { max-width: 480px; margin: 2rem auto; padding: 0 1rem; }
+.card { background: #fff; padding: 1.5rem; border-radius: 8px; box-shadow: 0 1px 4px rgba(0, 0, 0, .1); }
+.card h2 { margin-top: 0; font-size: 1.15rem; }
+label { display: block; margin-top: .75rem; font-weight: 600; }
+input, select { width: 100%; padding: .5rem; margin-top: .25rem; border: 1px solid #ccc; border-radius: 4px; font-size: 1rem; }
+button { margin-top: 1rem; padding: .6rem 1.2rem; border: 0; border-radius: 4px; background: #2c7be5; color: #fff; font-size: 1rem; cursor: pointer; }
+button:hover { background: #1a68d1; }
+button.link, button.link:hover { background: none; padding: 0; margin: 0; }
+.error, .flash.error { color: #a61b1b; background: #fde8e8; padding: .5rem .75rem; border-radius: 4px; }
+.flash.success { color: #1b6b2f; background: #e5f6ea; padding: .5rem .75rem; border-radius: 4px; }

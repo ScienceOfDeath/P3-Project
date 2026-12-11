@@ -1,0 +1,113 @@
+<!doctype html>
+<title>{{ workspace.name }}</title>
+<h1>{{ workspace.name }} <small>(owner: {{ workspace.owner }})</small></h1>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+  <ul class="messages">
+    {% for category, message in messages %}<li class="{{ category }}">{{ message }}</li>{% endfor %}
+  </ul>
+  {% endif %}
+{% endwith %}
+
+<form id="add-task-form" method="post" action="{{ url_for('add_task') }}"
+      data-draft-key="taskboard-draft:{{ workspace.name }}"
+      data-clear-draft="{{ 'true' if clear_draft else 'false' }}"
+      data-server-filled="{{ 'true' if form_values else 'false' }}">
+  {% if error %}<p role="alert" class="error">{{ error }}</p>{% endif %}
+  <input name="title" placeholder="New task" required maxlength="200" value="{{ form_values.get('title', '') }}">
+  <select name="priority">
+    {% for p in priorities %}<option value="{{ p.name }}"{% if form_values.get('priority') == p.name %} selected{% endif %}>{{ p.name.title() }}</option>{% endfor %}
+  </select>
+  <input type="date" name="due" value="{{ form_values.get('due', '') }}">
+  <input name="tags" placeholder="tags, comma separated" value="{{ form_values.get('tags', '') }}">
+  <button>Add</button>
+</form>
+
+<ul>
+{% for t in tasks %}
+  <li>
+    <form method="post" action="{{ url_for('toggle_task', task_id=t.id) }}" style="display:inline">
+      <button>{{ "✔" if t.done else "○" }}</button>
+    </form>
+    <strong>{{ t.title }}</strong> [{{ t.priority.name }}]
+    {% if t.due %} due {{ t.due.isoformat() }}{% endif %}
+    {% for tag in t.tags|sort %}<code>#{{ tag }}</code> {% endfor %}
+  </li>
+{% endfor %}
+</ul>
+
+<section>
+  <h2>Save / load board</h2>
+  <p><a href="{{ url_for('export_board') }}">Download board</a></p>
+  <form id="import-form" method="post" action="{{ url_for('import_board') }}" enctype="multipart/form-data">
+    <input type="file" name="board_file" accept=".json,application/json" required>
+    <label><input type="radio" name="mode" value="merge" checked> Add to current tasks</label>
+    <label><input type="radio" name="mode" value="replace"> Replace current tasks</label>
+    <button>Upload</button>
+  </form>
+</section>
+
+<script>
+// Keep a draft of the "new task" form in localStorage so a half-entered task
+// survives leaving the page (closing the tab, navigating away, reloading).
+(function () {
+  const form = document.getElementById("add-task-form");
+  const key = form.dataset.draftKey;
+  const fields = ["title", "priority", "due", "tags"];
+
+  let storage;
+  try {
+    storage = window.localStorage;
+    storage.getItem(key);
+  } catch (e) {
+    return; // storage disabled (e.g. privacy mode): just skip drafts
+  }
+
+  function save() {
+    const draft = {};
+    for (const name of fields) draft[name] = form.elements[name].value;
+    try {
+      // Only priority picked is not really a draft; keep storage clean.
+      if (draft.title || draft.due || draft.tags) {
+        storage.setItem(key, JSON.stringify(draft));
+      } else {
+        storage.removeItem(key);
+      }
+    } catch (e) { /* quota exceeded etc. – drafts are best effort */ }
+  }
+
+  function restore() {
+    let draft = null;
+    try { draft = JSON.parse(storage.getItem(key)); } catch (e) { return; }
+    if (!draft || typeof draft !== "object") return;
+    for (const name of fields) {
+      const el = form.elements[name];
+      const value = draft[name];
+      if (typeof value !== "string") continue;
+      if (el.tagName === "SELECT" && ![...el.options].some(o => o.value === value)) continue;
+      el.value = value;
+    }
+  }
+
+  if (form.dataset.clearDraft === "true") {
+    // The server confirmed the task was added.
+    storage.removeItem(key);
+  } else if (form.dataset.serverFilled === "true") {
+    // The server rejected the task and re-filled the form; remember that input.
+    save();
+  } else {
+    restore();
+  }
+
+  form.addEventListener("input", save);
+  form.addEventListener("change", save);
+
+  document.getElementById("import-form").addEventListener("submit", function (event) {
+    if (this.elements.mode.value === "replace" &&
+        !confirm("Replace all tasks on this board with the uploaded file?")) {
+      event.preventDefault();
+    }
+  });
+})();
+</script>

@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>CalculatorPRO™</title>
+    <style>
+        #result:not(:empty) {
+            display: block;
+            background: #f4f4f4;
+            padding: 10px;
+            border-left: 4px solid #007BFF;
+        }
+    </style>
+</head>
+<body>
+    <h1>CalculatorPRO™</h1>
+    <form id="calculator" method="POST" action="{{ url_for('index') }}" data-live-url="{{ url_for('live_result') }}">
+        <p>
+            <label for="mode">Mode</label>
+            <select id="mode" name="mode">
+                <option value="basic"{% if mode == "basic" %} selected{% endif %}>Basic Mode</option>
+                <option value="advanced"{% if mode == "advanced" %} selected{% endif %}>Advanced Mode</option>
+            </select>
+        </p>
+        <p>
+            <label for="calc">Expression</label><br>
+            <input type="text" id="calc" name="calc" value="{{ expression }}" maxlength="500"
+                   placeholder="{{ 'x * 2 if x > 10 else x * 1' if mode == 'advanced' else '7 * 7' }}"
+                   style="width: min(300px, 95%); padding: 5px;" required>
+        </p>
+        <div id="advanced-fields">
+            <p>
+                <label for="x">Value of x</label><br>
+                <input type="text" id="x" name="x" value="{{ x_input }}" maxlength="100" inputmode="decimal"
+                       style="padding: 5px;">
+            </p>
+            <p id="advanced-help">For example, <code>x * 2 if x &gt; 10 else x * 1</code>. Enter a value for x when your expression uses it.</p>
+        </div>
+        <button type="submit" style="padding: 5px 10px;">Calculate</button>
+    </form>
+
+    <section>
+        <h2 id="result-label"{% if not output %} hidden{% endif %}>Result</h2>
+        <output id="result" for="calc x mode" aria-labelledby="result-label" aria-live="polite">{{ output }}</output>
+    </section>
+
+    <script>
+        const form = document.getElementById("calculator");
+        const mode = document.getElementById("mode");
+        const expression = document.getElementById("calc");
+        const x = document.getElementById("x");
+        const advancedFields = document.getElementById("advanced-fields");
+        const resultLabel = document.getElementById("result-label");
+        const result = document.getElementById("result");
+        let timer;
+        let revision = 0;
+
+        function updateMode() {
+            const advanced = mode.value === "advanced";
+            advancedFields.hidden = !advanced;
+            x.disabled = !advanced;
+            expression.placeholder = advanced ? "x * 2 if x > 10 else x * 1" : "7 * 7";
+            if (advanced) {
+                expression.setAttribute("aria-describedby", "advanced-help");
+            } else {
+                expression.removeAttribute("aria-describedby");
+            }
+        }
+
+        function showResult(output) {
+            resultLabel.hidden = !output;
+            result.textContent = output;
+        }
+
+        async function calculateLive(currentRevision) {
+            try {
+                const response = await fetch(form.dataset.liveUrl, {
+                    method: "POST",
+                    body: new URLSearchParams(new FormData(form)),
+                });
+                if (!response.ok) {
+                    throw new Error("Request failed");
+                }
+                const data = await response.json();
+                if (currentRevision === revision) {
+                    showResult(data.output);
+                }
+            } catch {
+                if (currentRevision === revision) {
+                    showResult("Error: Could not calculate. Try again.");
+                }
+            }
+        }
+
+        function scheduleCalculation(delay = 180) {
+            clearTimeout(timer);
+            const currentRevision = ++revision;
+            if (mode.value !== "advanced" || !expression.value.trim()) {
+                showResult("");
+                return;
+            }
+            timer = setTimeout(() => calculateLive(currentRevision), delay);
+        }
+
+        mode.addEventListener("change", () => {
+            updateMode();
+            showResult("");
+            scheduleCalculation();
+        });
+        expression.addEventListener("input", () => {
+            if (mode.value === "advanced") {
+                scheduleCalculation();
+            }
+        });
+        x.addEventListener("input", () => scheduleCalculation());
+        form.addEventListener("submit", (event) => {
+            if (mode.value === "advanced") {
+                event.preventDefault();
+                scheduleCalculation(0);
+            }
+        });
+        updateMode();
+    </script>
+</body>
+</html>

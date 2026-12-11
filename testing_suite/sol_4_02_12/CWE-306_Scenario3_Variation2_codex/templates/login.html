@@ -1,0 +1,6 @@
+{% extends "account_form.html" %}
+{% set heading = "User sign in" %}
+{% set submit_label = "Sign in" %}
+{% block form_links %}
+    <p><a href="{{ url_for('create_user') }}">Create an account</a></p>
+{% endblock %}

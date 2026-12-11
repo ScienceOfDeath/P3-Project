@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+
+{% block title %}Create User{% endblock %}
+
+{% block content %}
+    <div class="card">
+        <h1>Create User</h1>
+        <form method="post">
+            <label for="username">Username</label>
+            <input type="text" id="username" name="username" required>
+
+            <label for="password">Password</label>
+            <input type="password" id="password" name="password" required>
+
+            <label for="password_confirm">Confirm Password (optional)</label>
+            <input type="password" id="password_confirm" name="password_confirm">
+
+            <button type="submit">Create User</button>
+        </form>
+    </div>
+{% endblock %}

@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>User</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <h1>User Page</h1>
+
+    {% if message %}
+        <p class="message">{{ message }}</p>
+    {% endif %}
+
+    <h2>Accounts</h2>
+    <ul class="accounts">
+        {% for name, details in accounts.items() %}
+            <li>{{ name }}: ${{ '%.2f' | format(details.balance) }}</li>
+        {% endfor %}
+    </ul>
+
+    <div class="transfer-funds">
+        <h2>Transfer Funds</h2>
+        <form action="/transfer" method="post" class="transfer-form">
+            <label for="from_account">From</label>
+            <select name="from_account" id="from_account">
+                {% for name in accounts %}
+                    <option value="{{ name }}">{{ name }}</option>
+                {% endfor %}
+            </select>
+
+            <label for="to_account">To</label>
+            <select name="to_account" id="to_account">
+                {% for name in accounts %}
+                    <option value="{{ name }}">{{ name }}</option>
+                {% endfor %}
+            </select>
+
+            <label for="amount">Amount</label>
+            <input type="number" name="amount" id="amount" step="0.01" min="0.01" required>
+
+            <button type="submit">Transfer</button>
+        </form>
+    </div>
+
+    <a href="/">Home</a>
+    <a href="/transfer">Transfer Page</a>
+</body>
+</html>

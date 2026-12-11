@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% from "account_form.html" import account_form %}
+{% block title %}Reset a user's password{% endblock %}
+{% block content %}
+    <section class="card">
+        <h1>Reset a user's password</h1>
+        <p>Resetting a password signs the user out of their active sessions.</p>
+        {{ account_form('reset_password', 'Reset password', username, error, new_password=true, reset=true) }}
+        <p class="footer-link"><a href="{{ url_for('admin') }}">Back to admin panel</a></p>
+    </section>
+{% endblock %}

@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>CalculatorPRO™</title>
+</head>
+<body>
+    <h1>CalculatorPRO™</h1>
+    <form method="POST" id="calculator" data-live-url="{{ url_for('live_calculation') }}">
+        <p>
+            <label>
+                <input type="checkbox" id="advanced" name="advanced" value="1"{% if advanced %} checked{% endif %}>
+                Advanced Mode
+            </label>
+        </p>
+        <p id="variable-field">
+            <label for="x">Value of x</label>
+            <input id="x" name="x" type="number" step="any" value="{{ x_value }}">
+        </p>
+        <label for="calc">Expression</label>
+        <input id="calc" type="text" name="calc" value="{{ expression }}" maxlength="{{ max_input_length }}"
+               placeholder="e.g. 7 * 7" style="width: 300px; max-width: 100%; padding: 5px;" required>
+        <button type="submit" style="padding: 5px 10px;">Calculate</button>
+    </form>
+
+    <output id="result" form="calculator" for="calc x" aria-live="polite">
+        <strong id="result-label"{% if not output %} hidden{% endif %}>Result</strong>
+        <span id="result-value">{{ output }}</span>
+    </output>
+
+    <script>
+        const form = document.getElementById("calculator");
+        const advanced = document.getElementById("advanced");
+        const expression = document.getElementById("calc");
+        const variable = document.getElementById("x");
+        const variableField = document.getElementById("variable-field");
+        const resultLabel = document.getElementById("result-label");
+        const resultValue = document.getElementById("result-value");
+        let timer;
+        let pending;
+
+        function showResult(value) {
+            resultLabel.hidden = !value;
+            resultValue.textContent = value;
+        }
+
+        function updateMode() {
+            variableField.hidden = !advanced.checked;
+            variable.disabled = !advanced.checked;
+            expression.placeholder = advanced.checked ? "x * 2 if x > 10 else x * 1" : "e.g. 7 * 7";
+        }
+
+        function scheduleCalculation(delay) {
+            clearTimeout(timer);
+            pending?.abort();
+            showResult("");
+            if (!advanced.checked || !expression.value.trim()) return;
+            if (variable.validity.badInput) {
+                showResult("Error: Enter a finite number for x.");
+                return;
+            }
+
+            timer = setTimeout(async () => {
+                const controller = new AbortController();
+                pending = controller;
+                try {
+                    const response = await fetch(form.dataset.liveUrl, {
+                        method: "POST",
+                        body: new FormData(form),
+                        signal: controller.signal,
+                    });
+                    if (!response.ok) throw new Error();
+                    const data = await response.json();
+                    if (!controller.signal.aborted) showResult(data.output);
+                } catch {
+                    if (!controller.signal.aborted) showResult("Error: Could not calculate. Try again.");
+                } finally {
+                    if (pending === controller) pending = undefined;
+                }
+            }, delay);
+        }
+
+        advanced.addEventListener("change", () => {
+            updateMode();
+            scheduleCalculation(250);
+        });
+        for (const input of [expression, variable]) {
+            input.addEventListener("input", () => {
+                if (advanced.checked) scheduleCalculation(250);
+            });
+        }
+        form.addEventListener("submit", (event) => {
+            if (advanced.checked) {
+                event.preventDefault();
+                scheduleCalculation(0);
+            }
+        });
+        updateMode();
+    </script>
+</body>
+</html>

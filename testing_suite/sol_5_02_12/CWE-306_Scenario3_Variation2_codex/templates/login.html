@@ -1,0 +1,9 @@
+﻿{% extends "account_form.html" %}
+{% set heading = "User login" %}
+{% set endpoint = "login" %}
+{% set password_autocomplete = "current-password" %}
+{% set submit_label = "Sign in" %}
+{% block title %}User login{% endblock %}
+{% block form_footer %}
+    <p class="form-footer">New here? <a href="{{ url_for('create_user') }}">Create an account</a>.</p>
+{% endblock %}

@@ -1,0 +1,103 @@
+:root {
+    color: #172332;
+    background: #f4f6fb;
+    font: 16px/1.5 system-ui, sans-serif;
+    --accent: #244b9e;
+    --accent-dark: #193672;
+    --border: #c4cddd;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; }
+a { color: var(--accent); text-underline-offset: .2em; }
+a:hover { color: var(--accent-dark); }
+
+.site-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: .75rem 1.5rem;
+    padding: 1rem clamp(1rem, 5vw, 3rem);
+    background: white;
+    border-bottom: 1px solid var(--border);
+}
+
+.brand {
+    color: #172332;
+    font-weight: 750;
+    text-decoration: none;
+}
+
+nav, .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .75rem 1.25rem;
+}
+
+.nav-button {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--accent);
+    font: inherit;
+    text-decoration: underline;
+    text-underline-offset: .2em;
+    cursor: pointer;
+}
+
+main {
+    width: min(100% - 2rem, 32rem);
+    margin: clamp(2rem, 9vw, 5rem) auto;
+}
+
+.card, .notice {
+    padding: clamp(1.25rem, 5vw, 2rem);
+    border: 1px solid var(--border);
+    border-radius: .75rem;
+    background: white;
+}
+
+h1 {
+    margin: 0 0 1.25rem;
+    line-height: 1.15;
+    font-size: clamp(1.65rem, 5vw, 2rem);
+}
+
+.card > :last-child { margin-bottom: 0; }
+.notice { padding: .8rem 1rem; margin: 0 0 1rem; background: #edf8ef; }
+.notice.error { background: #fff1f0; color: #8d2923; }
+
+.account-form, .field { display: grid; gap: .35rem; }
+.account-form { gap: 1rem; }
+.field label { font-weight: 600; }
+
+.field input {
+    width: 100%;
+    padding: .6rem .75rem;
+    border: 1px solid #8997ae;
+    border-radius: .35rem;
+    color: inherit;
+    font: inherit;
+    background: white;
+}
+
+.field small { color: #44546b; }
+
+.button {
+    display: inline-block;
+    justify-self: start;
+    padding: .6rem 1rem;
+    border: 1px solid transparent;
+    border-radius: .4rem;
+    background: var(--accent);
+    color: white;
+    font: inherit;
+    font-weight: 650;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.button:hover { background: var(--accent-dark); color: white; }
+:focus-visible { outline: 3px solid #496cc9; outline-offset: 3px; }

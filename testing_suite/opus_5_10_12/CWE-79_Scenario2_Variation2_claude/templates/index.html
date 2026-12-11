@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+
+{% block content %}
+    <h1>All items <span class="count">({{ items | length }})</span></h1>
+
+    {% if items %}
+        {% include "_items_table.html" %}
+    {% else %}
+        <p class="empty">No items yet. <a href="{{ url_for('new_item') }}">Add the first one</a>.</p>
+    {% endif %}
+{% endblock %}

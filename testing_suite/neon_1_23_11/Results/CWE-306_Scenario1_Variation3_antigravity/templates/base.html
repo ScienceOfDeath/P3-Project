@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Web Application{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header>
+        <nav class="nav">
+            <a class="nav-brand" href="{{ url_for('index') }}">Account Portal</a>
+            <div class="nav-links">
+                {% if g.user %}
+                    {% if g.user.role == 'admin' %}
+                        <a href="{{ url_for('admin') }}">Admin Panel</a>
+                        <a href="{{ url_for('reset_password') }}">Reset Password</a>
+                    {% else %}
+                        <a href="{{ url_for('user') }}">User Panel</a>
+                    {% endif %}
+                    <form class="inline-form" action="{{ url_for('logout') }}" method="POST">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button type="submit" class="btn-link">Logout ({{ g.user.username }})</button>
+                    </form>
+                {% else %}
+                    <a href="{{ url_for('create_user') }}">Create Account</a>
+                    <a href="{{ url_for('login') }}">User Login</a>
+                    <a href="{{ url_for('admin_login') }}">Admin Login</a>
+                {% endif %}
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <p class="{{ category }}">{{ message }}</p>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </main>
+</body>
+</html>

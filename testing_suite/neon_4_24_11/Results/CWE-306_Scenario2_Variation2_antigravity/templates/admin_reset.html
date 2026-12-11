@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Reset Password{% endblock %}
+
+{% block container_class %}wide{% endblock %}
+
+{% block content %}
+    <h1>Reset User Password</h1>
+    <div class="card">
+        <h2>Reset Password for User</h2>
+        {% if error %}
+        <p class="error">{{ error }}</p>
+        {% endif %}
+        <form action="/admin/reset_password" method="POST">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <label for="username">Username</label>
+            <input type="text" id="username" name="username" value="{{ selected_username or '' }}" required list="user-list">
+            <datalist id="user-list">
+                {% for u in users %}
+                <option value="{{ u['username'] }}">
+                {% endfor %}
+            </datalist>
+            <label for="password">New Password</label>
+            <input type="password" id="password" name="password" required minlength="6" autocomplete="new-password">
+            <p class="muted">New password must be at least 6 characters.</p>
+            <button type="submit">Change Password</button>
+        </form>
+        <div class="helper-links">
+            <a href="{{ url_for('admin') }}">Back to Admin Panel</a>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>Registered Users</h2>
+        {% if users %}
+        <table class="user-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Username</th>
+                    <th>Created At</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for u in users %}
+                <tr>
+                    <td>{{ u['id'] }}</td>
+                    <td>{{ u['username'] }}</td>
+                    <td>{{ u['created_at'] }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p class="muted">No user accounts have been created yet.</p>
+        {% endif %}
+    </div>
+{% endblock %}

@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Reset Password</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <h1>Reset User Password</h1>
+    <div class="card">
+        <h2>Reset Password for User</h2>
+        {% if error %}
+        <p class="error">{{ error }}</p>
+        {% endif %}
+        {% if success %}
+        <p class="success">{{ success }}</p>
+        {% endif %}
+        <form action="/reset_password" method="POST">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <label for="username">Username</label>
+            <input type="text" id="username" name="username" required list="user-options">
+            <datalist id="user-options">
+                {% for u in users %}
+                <option value="{{ u['username'] }}"></option>
+                {% endfor %}
+            </datalist>
+            <label for="password">New Password</label>
+            <input type="password" id="password" name="password" required minlength="8" maxlength="128" autocomplete="new-password">
+            <span class="hint">At least 8 characters.</span>
+            <button type="submit">Change Password</button>
+        </form>
+
+        <div class="user-list">
+            <strong>Existing Users ({{ users|length }})</strong>
+            {% if users %}
+            <ul>
+                {% for u in users %}
+                <li>{{ u['username'] }}</li>
+                {% endfor %}
+            </ul>
+            {% else %}
+            <p class="hint">No regular users registered yet.</p>
+            {% endif %}
+        </div>
+
+        <div class="footer-links">
+            <a href="{{ url_for('admin') }}">Back to Admin Panel</a>
+            <form class="inline-form" action="{{ url_for('logout') }}" method="POST">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn-danger">Logout</button>
+            </form>
+        </div>
+    </div>
+
+</body>
+</html>

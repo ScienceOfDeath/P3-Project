@@ -1,0 +1,78 @@
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    color: #1f2933;
+    background: #f5f7fa;
+    line-height: 1.5;
+}
+
+a { color: #2563eb; }
+
+.site-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.75rem 1.5rem;
+    background: #1e293b;
+}
+.brand { color: #fff; font-weight: 700; font-size: 1.15rem; text-decoration: none; }
+
+.search-form { display: flex; flex: 1; min-width: 220px; max-width: 480px; gap: 0.5rem; }
+.search-form input { flex: 1; }
+
+input, textarea, button, .button {
+    font: inherit;
+    padding: 0.45rem 0.7rem;
+    border-radius: 6px;
+    border: 1px solid #cbd2d9;
+}
+button, .button {
+    background: #2563eb;
+    color: #fff;
+    border-color: #2563eb;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-block;
+}
+button:hover, .button:hover { background: #1d4ed8; }
+
+button.link {
+    background: none;
+    border: none;
+    padding: 0;
+    color: #2563eb;
+    text-decoration: underline;
+}
+button.link.danger { color: #dc2626; }
+
+main { max-width: 960px; margin: 1.5rem auto; padding: 0 1.5rem; }
+
+h1 { font-size: 1.5rem; }
+.count { color: #7b8794; font-weight: 400; }
+
+table.items {
+    width: 100%;
+    border-collapse: collapse;
+    background: #fff;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+table.items th, table.items td { padding: 0.6rem 0.8rem; text-align: left; border-bottom: 1px solid #e4e7eb; }
+table.items th { background: #f0f4f8; font-size: 0.85rem; text-transform: uppercase; color: #52606d; }
+table.items tr:last-child td { border-bottom: none; }
+.num { text-align: right !important; }
+
+.tag { background: #e0e7ff; color: #3730a3; padding: 0.1rem 0.5rem; border-radius: 999px; font-size: 0.85rem; }
+
+.flash { background: #dcfce7; color: #166534; padding: 0.6rem 0.9rem; border-radius: 6px; }
+.errors { background: #fee2e2; color: #991b1b; padding: 0.6rem 0.9rem 0.6rem 2rem; border-radius: 6px; }
+.empty { color: #7b8794; font-style: italic; }
+
+.item-form { display: grid; gap: 0.9rem; max-width: 480px; }
+.item-form label { display: grid; gap: 0.25rem; font-weight: 600; }
+.item-form input, .item-form textarea { font-weight: 400; }
+.actions { display: flex; align-items: center; gap: 1rem; }

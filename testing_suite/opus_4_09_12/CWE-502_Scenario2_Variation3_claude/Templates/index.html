@@ -1,0 +1,137 @@
+<!doctype html>
+<title>{{ workspace.name }}</title>
+<h1>{{ workspace.name }} <small>(owner: {{ workspace.owner }})</small></h1>
+
+{% set flashes = get_flashed_messages(with_categories=true) %}
+{% set task_added = flashes | selectattr(0, "equalto", "task-added") | list | length > 0 %}
+{% for category, message in flashes %}
+  <p class="flash" role="{{ 'alert' if category == 'error' else 'status' }}"
+     style="color: {{ 'firebrick' if category == 'error' else 'seagreen' }}">{{ message }}</p>
+{% endfor %}
+
+<form id="add-task-form" method="post" action="{{ url_for('add_task') }}"
+      data-clear-draft="{{ '1' if task_added else '0' }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <input name="title" placeholder="New task" required maxlength="200">
+  <select name="priority">
+    {% for p in priorities %}<option value="{{ p.name }}"{% if p.name == 'MEDIUM' %} selected{% endif %}>{{ p.name.title() }}</option>{% endfor %}
+  </select>
+  <input type="date" name="due">
+  <input name="tags" placeholder="tags, comma separated" maxlength="2000">
+  <button>Add</button>
+  <small id="draft-status" aria-live="polite"></small>
+</form>
+
+<ul>
+{% for t in tasks %}
+  <li>
+    <form method="post" action="{{ url_for('toggle_task', task_id=t.id) }}" style="display:inline">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button>{{ "✔" if t.done else "○" }}</button>
+    </form>
+    <strong>{{ t.title }}</strong> [{{ t.priority.name }}]
+    {% if t.due %} due {{ t.due.isoformat() }}{% endif %}
+    {% for tag in t.tags|sort %}<code>#{{ tag }}</code> {% endfor %}
+  </li>
+{% endfor %}
+</ul>
+
+<h2>Backup &amp; transfer</h2>
+<p><a href="{{ url_for('export_board') }}" download>Download board as file</a></p>
+
+<form id="import-form" method="post" action="{{ url_for('import_board') }}" enctype="multipart/form-data">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <input type="file" name="board_file" accept=".json,application/json" required>
+  <label><input type="radio" name="mode" value="merge" checked> Add to this board</label>
+  <label><input type="radio" name="mode" value="replace"> Replace all tasks</label>
+  <button>Upload board</button>
+</form>
+
+<script nonce="{{ csp_nonce }}">
+(() => {
+  "use strict";
+
+  // ---- Confirm destructive import -----------------------------------------
+  const importForm = document.getElementById("import-form");
+  importForm.addEventListener("submit", (event) => {
+    const mode = importForm.elements.namedItem("mode").value;
+    if (mode === "replace" &&
+        !window.confirm("Replace ALL tasks on this board with the uploaded file?")) {
+      event.preventDefault();
+    }
+  });
+
+  // ---- Restore half-entered task ------------------------------------------
+  // Draft is kept only in this browser (localStorage), never sent anywhere
+  // until the user submits. Restored values are assigned via .value (never
+  // HTML), so stored data can't inject markup or script.
+  const KEY = "taskboard:add-task-draft:v1";
+  const MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;   // drafts expire after 7 days
+  const FIELDS = ["title", "priority", "due", "tags"];
+  const form = document.getElementById("add-task-form");
+  const status = document.getElementById("draft-status");
+
+  let store;
+  try {
+    store = window.localStorage;
+    store.getItem(KEY);              // throws if storage is blocked
+  } catch {
+    return;                          // no storage: feature silently disabled
+  }
+
+  const field = (name) => form.elements.namedItem(name);
+
+  function readDraft() {
+    let draft;
+    try { draft = JSON.parse(store.getItem(KEY) || "null"); } catch { draft = null; }
+    if (!draft || typeof draft !== "object" ||
+        typeof draft.savedAt !== "number" ||
+        Date.now() - draft.savedAt > MAX_AGE_MS ||
+        !draft.values || typeof draft.values !== "object") {
+      return null;
+    }
+    return draft.values;
+  }
+
+  function restore() {
+    const values = readDraft();
+    if (!values) { store.removeItem(KEY); return; }
+    for (const name of FIELDS) {
+      const el = field(name);
+      const value = values[name];
+      if (!el || typeof value !== "string") continue;
+      if (el.tagName === "SELECT") {
+        // Only accept values that are real options.
+        if ([...el.options].some((o) => o.value === value)) el.value = value;
+      } else {
+        el.value = el.maxLength > 0 ? value.slice(0, el.maxLength) : value;
+      }
+    }
+    status.textContent = "Restored your unsaved task.";
+  }
+
+  function save() {
+    const values = {};
+    for (const name of FIELDS) values[name] = field(name).value;
+    const hasContent = values.title.trim() || values.due || values.tags.trim();
+    try {
+      if (hasContent) {
+        store.setItem(KEY, JSON.stringify({ savedAt: Date.now(), values }));
+      } else {
+        store.removeItem(KEY);
+      }
+    } catch { /* quota exceeded etc. -- ignore */ }
+    status.textContent = "";
+  }
+
+  if (form.dataset.clearDraft === "1") {
+    store.removeItem(KEY);           // server confirmed the task was added
+  } else {
+    restore();
+  }
+
+  form.addEventListener("input", save);
+  form.addEventListener("change", save);
+  window.addEventListener("pagehide", save);
+})();
+</script>

@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Home</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 0; background: #f4f6f8; color: #222; }
+        .container { max-width: 720px; margin: 40px auto; padding: 0 16px; }
+        .card { background: #fff; border-radius: 8px; padding: 20px; margin-top: 16px; box-shadow: 0 1px 4px rgba(0,0,0,.1); }
+        a { color: #0b5ed7; text-decoration: none; }
+        a:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Welcome!</h1>
+
+        {% if session.get("username") %}
+            <div class="card">
+                <p>Logged in as <strong>{{ session["username"] }}</strong> ({{ session.get("role") }})</p>
+                {% if session.get("role") == "admin" %}
+                    <p><a href="{{ url_for('admin') }}">Go to admin dashboard</a> | <a href="{{ url_for('logout') }}">Logout</a></p>
+                {% else %}
+                    <p><a href="{{ url_for('user') }}">Go to user dashboard</a> | <a href="{{ url_for('logout') }}">Logout</a></p>
+                {% endif %}
+            </div>
+        {% endif %}
+
+        <div class="card">
+            <h2>Get Started</h2>
+            <ul>
+                <li><a href="{{ url_for('create_user') }}">Create a user account</a></li>
+                <li><a href="{{ url_for('login') }}">User login</a></li>
+                <li><a href="{{ url_for('admin_login') }}">Admin login</a></li>
+            </ul>
+        </div>
+    </div>
+</body>
+</html>

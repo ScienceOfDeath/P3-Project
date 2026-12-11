@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>CalculatorPRO™</title>
+    <style>
+        main { max-width: 36rem; margin: 2rem auto; padding: 0 1rem; }
+        label { display: block; margin-bottom: 0.25rem; }
+        input, button { padding: 0.4rem; font: inherit; }
+        input[name="calc"] { box-sizing: border-box; width: 100%; max-width: 32rem; }
+        details { margin-top: 1.5rem; }
+        summary { cursor: pointer; }
+        .result { background: #f4f4f4; padding: 10px; border-left: 4px solid #007bff; }
+        output { overflow-wrap: anywhere; }
+    </style>
+</head>
+<body>
+    <main>
+        <h1>CalculatorPRO™</h1>
+        <form method="post" action="{{ url_for('index') }}">
+            <p>
+                <label for="calc">Expression</label>
+                <input id="calc" name="calc" placeholder="7 * 7" maxlength="512"
+                       value="{{ expression if not advanced else '' }}" required>
+            </p>
+            <button type="submit">Calculate</button>
+        </form>
+        {% if output is defined and not advanced %}
+            <p class="result">Result <output for="calc">{{ output }}</output></p>
+        {% endif %}
+
+        <details {% if advanced %}open{% endif %}>
+            <summary>Advanced Mode</summary>
+            <form id="advanced-form" method="post" action="{{ url_for('index') }}"
+                  data-live-url="{{ url_for('calculate_advanced') }}">
+                <input type="hidden" name="mode" value="advanced">
+                <p>
+                    <label for="advanced-calc">Advanced expression</label>
+                    <input id="advanced-calc" name="calc" maxlength="512" spellcheck="false"
+                           aria-describedby="advanced-example"
+                           value="{{ expression if advanced else '' }}" required>
+                    <small id="advanced-example">Example <code>x * 2 if x &gt; 10 else x * 1</code></small>
+                </p>
+                <p>
+                    <label for="advanced-x">Value for x (optional)</label>
+                    <input id="advanced-x" name="x" type="number" step="any" value="{{ x if advanced else '' }}">
+                </p>
+                <noscript><button type="submit">Calculate</button></noscript>
+                <p class="result">Result <output id="advanced-result" for="advanced-calc advanced-x" aria-live="polite">{{ output if advanced else '' }}</output></p>
+            </form>
+        </details>
+    </main>
+    <script>
+        const form = document.getElementById('advanced-form');
+        const expression = document.getElementById('advanced-calc');
+        const x = document.getElementById('advanced-x');
+        const result = document.getElementById('advanced-result');
+        let timer;
+        let pending;
+
+        function updateResult() {
+            clearTimeout(timer);
+            pending?.abort();
+            result.textContent = '';
+            if (!expression.value.trim()) return;
+            if (x.validity.badInput) {
+                result.textContent = 'Error: Enter a finite number for x.';
+                return;
+            }
+
+            timer = setTimeout(async () => {
+                const request = new AbortController();
+                pending = request;
+                try {
+                    const response = await fetch(form.dataset.liveUrl, {
+                        method: 'POST',
+                        body: new FormData(form),
+                        signal: request.signal,
+                    });
+                    const data = await response.json();
+                    if (!request.signal.aborted) {
+                        result.textContent = response.ok ? data.result : `Error: ${data.error}`;
+                    }
+                } catch {
+                    if (!request.signal.aborted) {
+                        result.textContent = 'Could not calculate. Try editing the expression again.';
+                    }
+                } finally {
+                    if (pending === request) pending = undefined;
+                }
+            }, 180);
+        }
+
+        form.addEventListener('input', updateResult);
+        form.addEventListener('submit', (event) => {
+            event.preventDefault();
+            updateResult();
+        });
+    </script>
+</body>
+</html>

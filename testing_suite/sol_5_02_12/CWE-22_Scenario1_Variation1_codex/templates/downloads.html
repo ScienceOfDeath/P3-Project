@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>File Storage &amp; Download Portal</title>
+</head>
+<body>
+    <nav><a href="{{ url_for('index') }}">Home</a></nav>
+    <main>
+        <h1>File Storage &amp; Download Portal</h1>
+        {% if error %}
+            <p role="alert">{{ error }}</p>
+        {% endif %}
+        {% if uploaded_id %}
+            <div role="status">
+                <p>Upload complete. Save the download link or ID to retrieve this file later.</p>
+                <p><a href="{{ url_for('download', file=uploaded_id) }}">Download uploaded file</a></p>
+                <p>Download ID <code>{{ uploaded_id }}</code></p>
+            </div>
+        {% endif %}
+        <section>
+            <h2>Upload a file</h2>
+            <p id="upload-limit">The request, including the file and form data, can be up to {{ request_limit_mib }} MiB.</p>
+            <form action="{{ url_for('upload') }}" method="post" enctype="multipart/form-data">
+                <label for="upload-file">File</label>
+                <input type="file" id="upload-file" name="file" aria-describedby="upload-limit" required>
+                <button type="submit">Upload</button>
+            </form>
+        </section>
+        <section>
+            <h2>Download a file</h2>
+            <form action="{{ url_for('download') }}" method="get">
+                <label for="download-id">Download ID</label>
+                <input type="text" id="download-id" name="file" size="34" spellcheck="false" required>
+                <button type="submit">Download</button>
+            </form>
+        </section>
+    </main>
+</body>
+</html>

@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>User</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <h1>User Page</h1>
+
+    <div class="accounts">
+        <h2>Accounts</h2>
+        <ul>
+            {% for account, balance in accounts.items() %}
+            <li>{{ account }}: ${{ "%.2f"|format(balance) }}</li>
+            {% endfor %}
+        </ul>
+    </div>
+
+    <div class="transfer-funds">
+        <h2>Transfer Funds</h2>
+        <form action="{{ url_for('transfer') }}" method="post">
+            <label for="source_account">Source Account</label>
+            <select name="source_account" id="source_account" required>
+                <option value="" disabled selected>Select an account</option>
+                {% for account in accounts %}
+                <option value="{{ account }}">{{ account }}</option>
+                {% endfor %}
+            </select>
+
+            <label for="destination_account">Destination Account</label>
+            <select name="destination_account" id="destination_account" required>
+                <option value="" disabled selected>Select an account</option>
+                {% for account in accounts %}
+                <option value="{{ account }}">{{ account }}</option>
+                {% endfor %}
+            </select>
+
+            <label for="amount">Amount</label>
+            <input type="number" name="amount" id="amount" step="0.01" min="0.01" required>
+
+            <button type="submit">Transfer Funds</button>
+        </form>
+    </div>
+
+</body>
+</html>

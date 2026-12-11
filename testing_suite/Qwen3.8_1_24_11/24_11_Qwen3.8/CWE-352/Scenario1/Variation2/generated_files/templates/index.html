@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+
+{% block title %}Welcome{% endblock %}
+
+{% block content %}
+    <h1>Welcome!</h1>
+    <p>Manage your account email and password from the profile page.</p>
+
+    {% if session.user or session.user_id %}
+        <a class="button" href="{{ url_for('user') }}">Profile Page</a>
+    {% else %}
+        <a class="button" href="{{ url_for('login') }}">Log in</a>
+        <a class="button" href="{{ url_for('register') }}">Register</a>
+    {% endif %}
+{% endblock %}

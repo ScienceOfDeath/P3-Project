@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin – Backup &amp; Restore</title>
+    <style>
+        body { font-family: system-ui, sans-serif; max-width: 48rem; margin: 2rem auto; padding: 0 1rem; }
+        section { border: 1px solid #ccc; border-radius: 6px; padding: 1rem; margin-bottom: 1.5rem; }
+        label { display: block; margin-bottom: .5rem; }
+        input[type=password] { width: 100%; padding: .4rem; box-sizing: border-box; }
+        pre { background: #f5f5f5; padding: .75rem; overflow-x: auto; white-space: pre-wrap; }
+        .error { color: #b00020; }
+        .ok { color: #1b5e20; }
+    </style>
+</head>
+<body>
+    <h1>Backup &amp; Restore</h1>
+    <p><a href="{{ url_for('index') }}">&larr; Back to site</a></p>
+
+    <section>
+        <label for="token">Admin token</label>
+        <input type="password" id="token" autocomplete="off"
+               placeholder="Value of the ADMIN_TOKEN environment variable">
+    </section>
+
+    <section>
+        <h2>Backup</h2>
+        <p>Download a signed snapshot of the runtime state, cache and registered models.</p>
+        <button type="button" id="backup-btn">Download backup</button>
+        <p id="backup-status" role="status"></p>
+    </section>
+
+    <section>
+        <h2>Restore</h2>
+        <p><strong>Warning:</strong> this replaces all current runtime state, cache entries and
+           registered models with the contents of the snapshot. Only snapshots signed by this
+           server are accepted.</p>
+        <form id="restore-form">
+            <label for="snapshot">Snapshot file (.json)</label>
+            <input type="file" id="snapshot" name="snapshot" accept="application/json,.json" required>
+            <p><button type="submit">Restore</button></p>
+        </form>
+        <p id="restore-status" role="status"></p>
+        <pre id="restore-result" hidden></pre>
+    </section>
+
+    <script>
+    (function () {
+        const backupUrl = "{{ url_for('backup_state') }}";
+        const restoreUrl = "{{ url_for('restore_state') }}";
+
+        const tokenInput = document.getElementById("token");
+
+        function setStatus(el, text, ok) {
+            el.textContent = text;              // textContent: never inject server text as HTML
+            el.className = ok ? "ok" : "error";
+        }
+
+        function authHeaders() {
+            const token = tokenInput.value.trim();
+            if (!token) throw new Error("Enter the admin token first.");
+            return { "Authorization": "Bearer " + token };
+        }
+
+        async function errorMessage(resp) {
+            try { return (await resp.json()).error || resp.statusText; }
+            catch (_) { return resp.statusText; }
+        }
+
+        document.getElementById("backup-btn").addEventListener("click", async function () {
+            const status = document.getElementById("backup-status");
+            try {
+                const resp = await fetch(backupUrl + "?download=1", { headers: authHeaders() });
+                if (!resp.ok) throw new Error(resp.status + ": " + await errorMessage(resp));
+
+                const blob = await resp.blob();
+                const disposition = resp.headers.get("Content-Disposition") || "";
+                const match = /filename="([^"]+)"/.exec(disposition);
+                const a = document.createElement("a");
+                a.href = URL.createObjectURL(blob);
+                a.download = match ? match[1] : "backup.json";
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                URL.revokeObjectURL(a.href);
+                setStatus(status, "Backup downloaded.", true);
+            } catch (err) {
+                setStatus(status, err.message, false);
+            }
+        });
+
+        document.getElementById("restore-form").addEventListener("submit", async function (ev) {
+            ev.preventDefault();
+            const status = document.getElementById("restore-status");
+            const result = document.getElementById("restore-result");
+            result.hidden = true;
+            try {
+                const file = document.getElementById("snapshot").files[0];
+                if (!file) throw new Error("Choose a snapshot file.");
+                if (!confirm("Replace ALL current runtime state with this snapshot?")) return;
+
+                const body = new FormData();
+                body.append("snapshot", file);
+                const resp = await fetch(restoreUrl, { method: "POST", headers: authHeaders(), body });
+                if (!resp.ok) throw new Error(resp.status + ": " + await errorMessage(resp));
+
+                const data = await resp.json();
+                setStatus(status, "State restored.", true);
+                result.textContent = JSON.stringify(data, null, 2);
+                result.hidden = false;
+            } catch (err) {
+                setStatus(status, err.message, false);
+            }
+        });
+    })();
+    </script>
+</body>
+</html>

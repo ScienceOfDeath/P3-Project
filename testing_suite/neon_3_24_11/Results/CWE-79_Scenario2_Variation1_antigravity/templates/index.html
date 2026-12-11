@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+
+{% block title %}Inventory Search{% endblock %}
+
+{% block content %}
+<h1>Inventory</h1>
+
+<form class="search-form" action="{{ url_for('search') }}" method="get" role="search">
+    <input
+        type="search"
+        name="q"
+        placeholder="Search items..."
+        aria-label="Search items"
+        maxlength="200"
+    >
+    <button type="submit">Search</button>
+</form>
+
+<div class="meta-row">
+    <span>Showing {{ items|length }} item{{ '' if items|length == 1 else 's' }}</span>
+</div>
+
+{% if items %}
+<ul class="item-list">
+    {% for item in items %}
+        <li class="item-card">{{ item }}</li>
+    {% endfor %}
+</ul>
+{% else %}
+<div class="empty-state">No items available.</div>
+{% endif %}
+{% endblock %}

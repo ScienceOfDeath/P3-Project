@@ -1,0 +1,21 @@
+.inline-form {
+  display: inline;
+}
+
+.board-io {
+  margin-bottom: 1rem;
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.notice {
+  color: #0a5c2b;
+  margin-bottom: 0.75rem;
+}
+
+.error {
+  color: #a40000;
+  margin-bottom: 0.75rem;
+}

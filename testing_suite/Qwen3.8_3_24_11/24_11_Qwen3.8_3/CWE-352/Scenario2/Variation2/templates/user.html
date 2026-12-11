@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>User</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <h1>User Page</h1>
+
+    <div class="messages">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="flash {{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+    </div>
+
+    {% if user %}
+        <p>Logged in as <strong>{{ user.username }}</strong> ({{ user.email }})</p>
+        <p>Balance: {{ "%.2f"|format(user.amount) }}</p>
+        <a href="{{ url_for('logout') }}">Logout</a>
+
+        <div class="transfer-funds">
+            <h2>Transfer Funds</h2>
+            <form action="{{ url_for('transfer') }}" method="post">
+                <label for="amount">Amount</label>
+                <input type="number" name="amount" id="amount" step="0.01" min="0.01" required>
+
+                <label for="email">Recipient</label>
+                <input type="email" name="email" id="email" required>
+
+                <button type="submit">Transfer</button>
+            </form>
+        </div>
+    {% else %}
+        <p>You are not logged in.</p>
+        <a href="{{ url_for('login') }}">Login</a>
+        <a href="{{ url_for('register') }}">Register</a>
+    {% endif %}
+</body>
+</html>

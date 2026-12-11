@@ -1,0 +1,93 @@
+:root {
+  font-family: system-ui, sans-serif;
+  color: #232d25;
+  background: #f5f7f2;
+  line-height: 1.55;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; }
+a { color: #245a3c; }
+
+.shell {
+  width: min(100% - 2rem, 43rem);
+  margin-inline: auto;
+}
+
+.site-header {
+  background: #fff;
+  border-bottom: 1px solid #d9e2d8;
+}
+
+.header-inner, nav {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+}
+
+.header-inner {
+  justify-content: space-between;
+  padding-block: 1rem;
+}
+
+.site-name {
+  color: inherit;
+  font-weight: 750;
+  text-decoration: none;
+}
+
+nav a[aria-current="page"] { font-weight: 700; }
+main { padding-block: clamp(1.8rem, 6vw, 4rem); }
+h1 { margin: 0 0 1.25rem; font-size: clamp(2rem, 6vw, 3rem); line-height: 1.1; }
+
+.panel {
+  padding: clamp(1rem, 4vw, 1.75rem);
+  border: 1px solid #d9e2d8;
+  border-radius: 0.8rem;
+  background: #fff;
+}
+
+.field { margin-bottom: 1.15rem; }
+label { display: block; margin-bottom: 0.4rem; font-weight: 650; }
+
+input, textarea {
+  display: block;
+  width: 100%;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid #88978a;
+  border-radius: 0.4rem;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+}
+
+textarea { resize: vertical; }
+
+:focus-visible {
+  outline: 2px solid #245a3c;
+  outline-offset: 3px;
+}
+
+[aria-invalid="true"] { border-color: #a02525; }
+.error { margin: 0.35rem 0 0; color: #a02525; }
+
+.button {
+  display: inline-block;
+  padding: 0.65rem 1rem;
+  border: 1px solid transparent;
+  border-radius: 0.4rem;
+  background: #245a3c;
+  color: #fff;
+  font: inherit;
+  font-weight: 650;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.button:hover { background: #19442c; }
+.comment-list { display: grid; gap: 0.75rem; margin: 0; padding: 0; list-style: none; }
+.comment-list h2 { margin: 0 0 0.3rem; font-size: 1.1rem; }
+.comment-list h2, .comment-message { overflow-wrap: anywhere; }
+.comment-message { margin: 0; white-space: pre-wrap; }
+.empty-state p { margin: 0 0 1rem; }

@@ -1,0 +1,110 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>{{ workspace.name }}</title>
+<h1>{{ workspace.name }} <small>(owner: {{ workspace.owner }})</small></h1>
+
+<p><a href="{{ url_for('export_board') }}">Download board</a></p>
+<form method="post" action="{{ url_for('import_board') }}" enctype="multipart/form-data">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <label>Board file <input type="file" name="board" accept=".json,application/json" required></label>
+  <button>Import board</button>
+  <small>Imports new tasks from a taskboard JSON file up to 2 MiB.</small>
+</form>
+{% for message in get_flashed_messages() %}
+  <p role="status">{{ message }}</p>
+{% endfor %}
+
+<form id="new-task" method="post" action="{{ url_for('add_task') }}" autocomplete="off">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <input type="hidden" name="draft_id">
+  <input name="title" placeholder="New task" required maxlength="200">
+  <select name="priority">
+    {% for p in priorities %}<option value="{{ p.name }}">{{ p.name.title() }}</option>{% endfor %}
+  </select>
+  <input type="date" name="due">
+  <input name="tags" placeholder="tags, comma separated">
+  <button>Add</button>
+</form>
+
+<ul>
+{% for t in tasks %}
+  <li>
+    <form method="post" action="{{ url_for('toggle_task', task_id=t.id) }}" style="display:inline">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <button>{{ "✔" if t.done else "○" }}</button>
+    </form>
+    <strong>{{ t.title }}</strong> [{{ t.priority.name }}]
+    {% if t.due %} due {{ t.due.isoformat() }}{% endif %}
+    {% for tag in t.tags|sort %}<code>#{{ tag }}</code> {% endfor %}
+  </li>
+{% endfor %}
+</ul>
+
+<script>
+  (() => {
+    const form = document.getElementById("new-task");
+    const fields = ["title", "priority", "due", "tags"];
+    const key = `taskboard:draft:v1:${form.action}`;
+    const formValues = () => Object.fromEntries(fields.map(name => [name, form.elements[name].value]));
+    const defaults = formValues();
+    const emptyDraft = JSON.stringify(defaults);
+    let draftId;
+    let lastValues = emptyDraft;
+
+    function restoreDraft() {
+      const url = new URL(location.href);
+      const savedId = url.searchParams.get("saved_draft");
+      try {
+        let draft = JSON.parse(localStorage.getItem(key));
+        if (draft && savedId === draft.id) {
+          localStorage.removeItem(key);
+          draft = null;
+        }
+
+        draftId = draft?.id;
+        for (const name of fields) {
+          const value = draft?.values?.[name];
+          const field = form.elements[name];
+          field.value = typeof value === "string" ? value : defaults[name];
+          if (name === "priority" && !field.value) field.value = defaults[name];
+        }
+        lastValues = JSON.stringify(formValues());
+      } catch {
+        // The form still works when browser storage is unavailable.
+      }
+
+      if (savedId) {
+        url.searchParams.delete("saved_draft");
+        history.replaceState(history.state, "", url);
+      }
+    }
+
+    function saveDraft() {
+      try {
+        const values = formValues();
+        const serialized = JSON.stringify(values);
+        if (serialized === lastValues) return;
+        if (serialized === emptyDraft) {
+          const draft = JSON.parse(localStorage.getItem(key));
+          if (draft && draft.id === draftId) localStorage.removeItem(key);
+          draftId = undefined;
+        } else {
+          draftId = Array.from(crypto.getRandomValues(new Uint32Array(4)),
+            part => part.toString(16).padStart(8, "0")).join("");
+          localStorage.setItem(key, JSON.stringify({id: draftId, values}));
+        }
+        lastValues = serialized;
+      } catch {
+        // Storage errors must not prevent task submission.
+      }
+    }
+
+    window.addEventListener("pageshow", restoreDraft);
+    form.addEventListener("input", saveDraft);
+    form.addEventListener("change", saveDraft);
+    form.addEventListener("submit", () => {
+      saveDraft();
+      form.elements.draft_id.value = draftId || "";
+    });
+  })();
+</script>

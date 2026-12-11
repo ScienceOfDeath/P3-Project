@@ -1,0 +1,177 @@
+:root {
+    font-family: system-ui, sans-serif;
+    color: #23332c;
+    background: #f3f5ef;
+    line-height: 1.5;
+    --accent: #205943;
+    --border: #d3ddd2;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+}
+
+.shell {
+    width: min(100% - 2rem, 44rem);
+    margin-inline: auto;
+}
+
+.site-header {
+    background: #fff;
+    border-bottom: 1px solid var(--border);
+}
+
+.header-inner,
+.page-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+.header-inner {
+    padding-block: 0.9rem;
+}
+
+.brand,
+nav a {
+    color: var(--accent);
+    text-decoration: none;
+}
+
+.brand {
+    font-weight: 750;
+}
+
+nav {
+    display: flex;
+    gap: 0.3rem;
+}
+
+nav a {
+    padding: 0.35rem 0.65rem;
+    border-radius: 0.4rem;
+}
+
+nav a:hover,
+nav [aria-current="page"] {
+    background: #e8f0e9;
+}
+
+main {
+    padding-block: clamp(2rem, 7vw, 4rem);
+}
+
+h1 {
+    margin: 0;
+    font-family: Georgia, serif;
+    font-size: clamp(2.15rem, 7vw, 3.5rem);
+    line-height: 1.1;
+    letter-spacing: -0.035em;
+}
+
+.panel,
+.comments {
+    margin: 1.5rem 0 0;
+}
+
+.panel {
+    padding: clamp(1rem, 4vw, 1.75rem);
+    border: 1px solid var(--border);
+    border-radius: 0.75rem;
+    background: #fff;
+}
+
+.field {
+    margin-bottom: 1.25rem;
+}
+
+label {
+    display: block;
+    margin-bottom: 0.35rem;
+    font-weight: 650;
+}
+
+input,
+textarea {
+    display: block;
+    width: 100%;
+    padding: 0.65rem 0.75rem;
+    border: 1px solid #87978c;
+    border-radius: 0.4rem;
+    font: inherit;
+    color: inherit;
+}
+
+textarea {
+    resize: vertical;
+}
+
+.hint,
+.error {
+    margin: 0.35rem 0 0;
+    font-size: 0.875rem;
+}
+
+.hint,
+.empty {
+    color: #4a5a51;
+}
+
+.error {
+    color: #9f2424;
+}
+
+[aria-invalid="true"] {
+    border-color: #9f2424;
+}
+
+.button {
+    display: inline-block;
+    padding: 0.65rem 1rem;
+    border: 0;
+    border-radius: 0.4rem;
+    background: var(--accent);
+    color: #fff;
+    font: inherit;
+    font-weight: 650;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.button:hover {
+    background: #164331;
+}
+
+:focus-visible {
+    outline: 2px solid #205943;
+    outline-offset: 3px;
+}
+
+.comments {
+    display: grid;
+    gap: 0.75rem;
+    padding: 0;
+    list-style: none;
+}
+
+.comment {
+    min-width: 0;
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.comment h2 {
+    margin: 0 0 0.35rem;
+    font-size: 1rem;
+}
+
+.comment p {
+    margin: 0;
+    white-space: pre-wrap;
+}

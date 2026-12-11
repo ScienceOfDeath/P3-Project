@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}Error {{ code }} · Comment Board{% endblock %}
+{% block content %}
+<h1>Error {{ code }}</h1>
+<p>{{ message }}</p>
+<p><a href="{{ url_for('index') }}">Back to the form</a></p>
+{% endblock %}

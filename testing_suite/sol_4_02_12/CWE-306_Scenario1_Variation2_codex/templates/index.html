@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Accounts{% endblock %}
+{% block content %}
+    <section class="card">
+        {% if g.account %}
+            <h1>Welcome, {{ g.account['username'] }}</h1>
+            <a class="button" href="{{ url_for(g.account['role']) }}">Open your account</a>
+        {% else %}
+            <h1>Welcome</h1>
+            <div class="actions">
+                <a class="button" href="{{ url_for('login') }}">User sign in</a>
+                <a href="{{ url_for('create_user') }}">Create an account</a>
+            </div>
+        {% endif %}
+    </section>
+{% endblock %}

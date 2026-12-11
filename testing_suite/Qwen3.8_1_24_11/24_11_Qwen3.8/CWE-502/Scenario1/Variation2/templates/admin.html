@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin</title>
+</head>
+<body>
+    <h1>Admin</h1>
+
+    <section>
+        <h2>Backup</h2>
+        <ul>
+            <li><a href="/api/admin/backup">Download JSON snapshot</a></li>
+            <li><a href="/api/admin/backup?format=yaml">Download YAML snapshot</a></li>
+            <li><a href="/api/admin/backup?format=zip">Download ZIP archive</a></li>
+        </ul>
+    </section>
+
+    <section>
+        <h2>Restore</h2>
+        <form action="/api/admin/restore" method="post" enctype="multipart/form-data">
+            <label for="snapshot">Snapshot text (JSON or YAML):</label><br>
+            <textarea id="snapshot" name="snapshot" rows="12" cols="80"></textarea><br>
+            <label for="snapshot_file">Or upload a snapshot file/archive:</label><br>
+            <input type="file" id="snapshot_file" name="snapshot" accept=".json,.yaml,.yml,.zip"><br>
+            <button type="submit">Restore</button>
+        </form>
+    </section>
+</body>
+</html>

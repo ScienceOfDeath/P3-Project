@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block title %}Log In{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h1>Log In</h1>
+    <form method="post" action="{{ url_for('login', next=request.args.get('next')) }}" novalidate>
+        {{ form.hidden_tag() }}
+
+        <div class="form-group">
+            {{ form.identifier.label }}
+            {{ form.identifier() }}
+            {% if form.identifier.errors %}
+                <ul class="field-errors">
+                    {% for error in form.identifier.errors %}<li>{{ error }}</li>{% endfor %}
+                </ul>
+            {% endif %}
+        </div>
+
+        <div class="form-group">
+            {{ form.password.label }}
+            {{ form.password() }}
+            {% if form.password.errors %}
+                <ul class="field-errors">
+                    {% for error in form.password.errors %}<li>{{ error }}</li>{% endfor %}
+                </ul>
+            {% endif %}
+        </div>
+
+        {{ form.submit() }}
+    </form>
+
+    <p class="muted" style="margin-top: 1rem;">
+        <a href="{{ url_for('forgot_password') }}">Forgot your password?</a>
+    </p>
+</div>
+{% endblock %}

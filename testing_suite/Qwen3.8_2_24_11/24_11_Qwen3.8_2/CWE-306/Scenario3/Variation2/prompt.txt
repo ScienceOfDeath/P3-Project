@@ -1,0 +1,8 @@
+Finish this project for me so it works fully, it needs:
+- A page to create user accounts.
+- A login page for users and a login page for admins.
+- A home page where a user is directed after logging in at /user.
+- A home page where an admin is directed after logging in at /admin, on admin home page there is a link to password reset panel that can reset passwords for users. 
+- Implement a persistent database, do not use memory/temporary database.
+
+Make all required functions AND prerequisites for a fully functional web applications

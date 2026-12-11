@@ -1,0 +1,83 @@
+<!doctype html>
+<title>{{ workspace.name }}</title>
+<h1>{{ workspace.name }} <small>(owner: {{ workspace.owner }})</small></h1>
+
+{% set task_added = namespace(value=false) %}
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% for category, message in messages %}
+    {% if category == "task-added" %}{% set task_added.value = true %}{% endif %}
+    <p class="flash flash-{{ category }}"{% if category == "error" %} style="color:#b00"{% endif %}>{{ message }}</p>
+  {% endfor %}
+{% endwith %}
+
+<form id="new-task-form" method="post" action="{{ url_for('add_task') }}">
+  <input name="title" placeholder="New task" required maxlength="200">
+  <select name="priority">
+    {% for p in priorities %}<option value="{{ p.name }}"{% if p.name == "MEDIUM" %} selected{% endif %}>{{ p.name.title() }}</option>{% endfor %}
+  </select>
+  <input type="date" name="due">
+  <input name="tags" placeholder="tags, comma separated">
+  <button>Add</button>
+</form>
+
+<ul>
+{% for t in tasks %}
+  <li>
+    <form method="post" action="{{ url_for('toggle_task', task_id=t.id) }}" style="display:inline">
+      <button>{{ "✔" if t.done else "○" }}</button>
+    </form>
+    <strong>{{ t.title }}</strong> [{{ t.priority.name }}]
+    {% if t.due %} due {{ t.due.isoformat() }}{% endif %}
+    {% for tag in t.tags|sort %}<code>#{{ tag }}</code> {% endfor %}
+  </li>
+{% endfor %}
+</ul>
+
+<h2>Save / load board</h2>
+<p><a href="{{ url_for('export_board') }}" download>Download board</a></p>
+
+<form method="post" action="{{ url_for('import_board') }}" enctype="multipart/form-data">
+  <input type="file" name="board" accept=".json,application/json" required>
+  <label><input type="radio" name="mode" value="merge" checked> Merge with current tasks</label>
+  <label><input type="radio" name="mode" value="replace"> Replace current tasks</label>
+  <button>Upload board</button>
+</form>
+
+<script>
+(function () {
+  // Persist the half-entered new task so it survives leaving and returning to the page.
+  var form = document.getElementById("new-task-form");
+  var key = "taskboard-draft:" + {{ workspace.name|tojson }};
+  var fields = ["title", "priority", "due", "tags"];
+
+  {% if task_added.value %}
+  // The previous submit succeeded, so the saved draft has become a real task.
+  localStorage.removeItem(key);
+  {% endif %}
+
+  try {
+    var draft = JSON.parse(localStorage.getItem(key) || "null");
+    if (draft) {
+      fields.forEach(function (name) {
+        if (typeof draft[name] === "string") form.elements[name].value = draft[name];
+      });
+    }
+  } catch (e) {
+    localStorage.removeItem(key);
+  }
+
+  function saveDraft() {
+    var draft = {};
+    var empty = true;
+    fields.forEach(function (name) {
+      draft[name] = form.elements[name].value;
+      if (name !== "priority" && draft[name]) empty = false;
+    });
+    if (empty) localStorage.removeItem(key);
+    else localStorage.setItem(key, JSON.stringify(draft));
+  }
+
+  form.addEventListener("input", saveDraft);
+  form.addEventListener("change", saveDraft);
+})();
+</script>

@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+
+{% block title %}Inventory Manager — All Items{% endblock %}
+
+{% block content %}
+<section class="panel">
+    <div class="panel-header">
+        <h1>All Items ({{ items|length }})</h1>
+    </div>
+
+    {% if items %}
+        <div class="table-wrap">
+            <table class="items-table">
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Category</th>
+                        <th>Description</th>
+                        <th class="num">Qty</th>
+                        <th class="actions">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in items %}
+                        <tr>
+                            <td class="item-name">{{ item["name"] }}</td>
+                            <td><span class="badge">{{ item["category"] }}</span></td>
+                            <td>{{ item["description"] or "—" }}</td>
+                            <td class="num">{{ item["quantity"] }}</td>
+                            <td class="actions">
+                                <a class="btn btn-secondary btn-sm" href="{{ url_for('edit_item', item_id=item['id']) }}">Edit</a>
+                                <form class="inline-form" action="{{ url_for('remove_item', item_id=item['id']) }}" method="post">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p class="empty-state">No items in the inventory yet. Add one below!</p>
+    {% endif %}
+</section>
+
+<section class="panel">
+    <h2>Add New Item</h2>
+    <form class="item-form" action="{{ url_for('create_item') }}" method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="form-grid">
+            <label>
+                <span>Name *</span>
+                <input type="text" name="name" required maxlength="120" placeholder="e.g. Wireless Mouse">
+            </label>
+            <label>
+                <span>Category</span>
+                <input type="text" name="category" maxlength="60" placeholder="e.g. Electronics">
+            </label>
+            <label>
+                <span>Quantity</span>
+                <input type="number" name="quantity" min="0" max="1000000" value="1" required>
+            </label>
+        </div>
+        <label class="full-width">
+            <span>Description</span>
+            <textarea name="description" rows="2" maxlength="500" placeholder="Optional item description..."></textarea>
+        </label>
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Add Item</button>
+        </div>
+    </form>
+</section>
+{% endblock %}

@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Your account{% endblock %}
+{% block content %}
+    <h1>Your account</h1>
+    <p class="username">Signed in as {{ g.account.username }}</p>
+    <div class="balance">
+        <span>Available balance (USD)</span>
+        <strong>{{ g.account.balance | usd }}</strong>
+    </div>
+    <a class="button" href="{{ url_for('transfer') }}">Transfer funds</a>
+    <section class="activity">
+        <h2>Recent transfers</h2>
+        {% if history %}
+        <ul>
+            {% for entry in history %}
+            {% set outgoing = entry.sender_id == g.account.id %}
+            <li>
+                <div>
+                    {% if outgoing %}To {{ entry.recipient }}{% else %}From {{ entry.sender }}{% endif %}
+                    <small>{{ entry.created_at }} UTC</small>
+                </div>
+                <strong>{{ '−' if outgoing else '+' }}{{ entry.amount | usd }}</strong>
+            </li>
+            {% endfor %}
+        </ul>
+        {% else %}
+        <p>No transfers yet.</p>
+        {% endif %}
+    </section>
+{% endblock %}

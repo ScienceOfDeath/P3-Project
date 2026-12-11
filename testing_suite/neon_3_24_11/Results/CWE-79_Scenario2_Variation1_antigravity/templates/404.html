@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+
+{% block title %}Page Not Found - Inventory{% endblock %}
+
+{% block content %}
+<div class="error-box">
+    <h1>404 &mdash; Page Not Found</h1>
+    <p>The page you requested could not be found.</p>
+    <a class="back-link" href="{{ url_for('index') }}">&larr; Return to Inventory</a>
+</div>
+{% endblock %}

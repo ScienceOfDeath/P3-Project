@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% if query %}Search results | {% endif %}Equipment inventory</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='inventory.css') }}">
+</head>
+<body>
+    <header class="site-header">
+        <div class="container">
+            <a class="brand" href="{{ url_for('index') }}">
+                <span class="brand-icon" aria-hidden="true"></span>
+                Inventory
+            </a>
+        </div>
+    </header>
+
+    <main class="container">
+        <h1>Equipment inventory</h1>
+
+        <form class="search-form" action="{{ url_for('search') }}" method="get" role="search">
+            <label for="inventory-query">Search by item name</label>
+            <div class="search-controls">
+                <input id="inventory-query" type="search" name="q" value="{{ query }}" placeholder="e.g. patch cable">
+                <button type="submit">Search</button>
+            </div>
+        </form>
+
+        <section class="inventory" aria-labelledby="inventory-heading">
+            <div class="inventory-header">
+                <h2 id="inventory-heading">{{ 'Search results' if query else 'All items' }}</h2>
+                <span class="item-count">{{ items|length }} {{ 'item' if items|length == 1 else 'items' }}</span>
+            </div>
+            {% if items %}
+                <ul class="item-list" role="list">
+                    {% for item in items %}
+                        <li>
+                            <span class="item-icon" aria-hidden="true"></span>
+                            {{ item }}
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p class="inventory-empty">{{ 'No matching items found.' if query else 'There are no items in the inventory.' }}</p>
+            {% endif %}
+        </section>
+        {% if query %}
+            <a class="clear-search" href="{{ url_for('index') }}">Clear search</a>
+        {% endif %}
+    </main>
+</body>
+</html>

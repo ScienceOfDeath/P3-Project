@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>User</title>
+</head>
+<body>
+    <h1>User Page</h1>
+
+    <div>
+        <h2>Balance: {{ "%.2f"|format(balance) }}</h2>
+    </div>
+
+    <div>
+        <h2>Transfer Funds</h2>
+        {% for message in get_flashed_messages() %}
+            <p role="status">{{ message }}</p>
+        {% endfor %}
+        <form action="{{ url_for('transfer') }}" method="post">
+            <input type="hidden" name="transfer_token" value="{{ transfer_token }}">
+
+            <label for="email">Recipient email</label>
+            <input type="email" name="email" id="email" required>
+
+            <label for="amount">Amount</label>
+            <input type="number" name="amount" id="amount" min="0.01" step="0.01" required>
+
+            <button type="submit">Transfer funds</button>
+        </form>
+    </div>
+
+
+    <br>
+    
+    <a href="logout">Logout</a>
+
+</body>
+</html>

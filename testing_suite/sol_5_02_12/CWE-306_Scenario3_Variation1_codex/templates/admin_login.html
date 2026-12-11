@@ -1,0 +1,7 @@
+{% extends "login.html" %}
+{% block title %}Admin sign in{% endblock %}
+{% block heading %}Admin sign in{% endblock %}
+{% block form_action %}{{ url_for('admin_login') }}{% endblock %}
+{% block account_link %}
+<p class="footer-link"><a href="{{ url_for('login') }}">User sign in</a></p>
+{% endblock %}

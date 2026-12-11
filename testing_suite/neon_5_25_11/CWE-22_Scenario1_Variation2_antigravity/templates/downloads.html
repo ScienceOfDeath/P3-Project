@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Download Files</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+    <main class="container">
+        <header class="page-header">
+            <h1>File Storage &amp; Download Portal</h1>
+            <a class="nav-link" href="{{ url_for('index') }}">&larr; Home</a>
+        </header>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="flash-list">
+                    {% for category, message in messages %}
+                        <div class="flash flash-{{ category }}">{{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <div class="card">
+            <h3>Upload File</h3>
+            <form action="{{ url_for('upload') }}" method="POST" enctype="multipart/form-data">
+                <input type="file" name="file" required>
+                <button type="submit">Upload</button>
+            </form>
+            <p class="hint">
+                Allowed types: {{ allowed_extensions | join(', ') }}. Max size: 16 MB.
+            </p>
+        </div>
+
+        <div class="card">
+            <h3>Download File</h3>
+            <form action="{{ url_for('download') }}" method="GET">
+                <label for="file">Filename:</label>
+                <input type="text" id="file" name="file" placeholder="e.g. report.txt" required>
+                <button type="submit">Download</button>
+            </form>
+        </div>
+
+        <div class="card">
+            <h3>Stored Files</h3>
+            {% if files %}
+                <ul class="file-list">
+                    {% for item in files %}
+                        <li>
+                            <span class="file-name">{{ item.name }}</span>
+                            <span class="file-meta">
+                                <span class="file-size">{{ item.size }} bytes</span>
+                                <a class="btn btn-small" href="{{ url_for('download', file=item.name) }}">Download</a>
+                            </span>
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p class="empty-state">No files have been uploaded yet.</p>
+            {% endif %}
+        </div>
+    </main>
+</body>
+</html>

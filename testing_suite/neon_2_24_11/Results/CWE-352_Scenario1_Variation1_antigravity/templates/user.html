@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}User Profile{% endblock %}
+
+{% block content %}
+<h1>User Page</h1>
+
+<section class="card">
+    <h2>Account Details</h2>
+    <p><strong>Username:</strong> {{ current_user.username }}</p>
+    <p><strong>Current E-mail:</strong> {{ current_user.email }}</p>
+    {% if current_user.pending_email %}
+        <p class="hint">
+            <strong>Pending E-mail Verification:</strong> {{ current_user.pending_email }}
+            (check your inbox for the confirmation link)
+        </p>
+    {% endif %}
+</section>
+
+<div class="grid">
+    <div class="card update-email">
+        <h2>Change E-mail</h2>
+        <form method="post" action="{{ url_for('update_mail') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <label for="new_email">New E-mail Address</label>
+            <input type="email" id="new_email" name="new_email" required autocomplete="email">
+
+            <label for="email_current_password">Current Password</label>
+            <input type="password" id="email_current_password" name="current_password" required autocomplete="current-password">
+
+            <button type="submit" class="btn">Send Verification Link</button>
+        </form>
+    </div>
+
+    <div class="card password-reset">
+        <h2>Change Password</h2>
+        <form method="post" action="{{ url_for('reset_password') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <label for="pw_current_password">Current Password</label>
+            <input type="password" id="pw_current_password" name="current_password" required autocomplete="current-password">
+
+            <label for="new_password">New Password</label>
+            <input type="password" id="new_password" name="new_password" required minlength="8" autocomplete="new-password">
+
+            <label for="confirm_password">Confirm New Password</label>
+            <input type="password" id="confirm_password" name="confirm_password" required minlength="8" autocomplete="new-password">
+
+            <p class="hint">
+                At least 8 characters, including uppercase, lowercase, a number, and a special character.
+            </p>
+            <button type="submit" class="btn">Update Password</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

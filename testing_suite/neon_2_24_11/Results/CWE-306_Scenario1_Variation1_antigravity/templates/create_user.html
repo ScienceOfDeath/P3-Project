@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Create User{% endblock %}
+
+{% block content %}
+<h1>User Creation Panel</h1>
+<div class="card">
+    <h2>Create a New User</h2>
+    {% if error %}
+        <p class="error">{{ error }}</p>
+    {% endif %}
+    <form action="{{ url_for('create_user') }}" method="POST">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <label for="username">Username</label>
+        <input type="text" id="username" name="username" value="{{ username or '' }}" required minlength="3" maxlength="50" autocomplete="off">
+
+        <label for="password">Password</label>
+        <input type="password" id="password" name="password" required minlength="6" autocomplete="new-password">
+
+        <label for="role">Account Role</label>
+        <select id="role" name="role">
+            <option value="user" {% if (role or 'user') == 'user' %}selected{% endif %}>User</option>
+            <option value="admin" {% if role == 'admin' %}selected{% endif %}>Admin</option>
+        </select>
+
+        <button type="submit">Create User</button>
+    </form>
+</div>
+{% endblock %}

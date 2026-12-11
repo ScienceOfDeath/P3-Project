@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Login</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: #f4f6f8; margin: 0; }
+        .container { max-width: 720px; margin: 40px auto; padding: 0 16px; }
+        .card { background: #fff; border-radius: 8px; padding: 24px; box-shadow: 0 1px 4px rgba(0,0,0,0.1); margin-bottom: 16px; }
+        a.button, button { display: inline-block; padding: 10px 14px; border: 0; border-radius: 6px; background: #2563eb; color: white; text-decoration: none; cursor: pointer; margin-right: 8px; }
+        .error { color: #b91c1c; }
+        .success { color: #15803d; }
+        ul { color: #b91c1c; }
+        label { display: block; margin: 12px 0 4px; }
+        input, select { width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 6px; box-sizing: border-box; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            <h1>User Login</h1>
+            {% if error %}
+                <p class="error">{{ error }}</p>
+            {% endif %}
+            <form action="{{ url_for('login') }}" method="POST">
+                <label for="username">Username</label>
+                <input type="text" id="username" name="username" value="{{ username or '' }}" required>
+
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" required>
+
+                <button type="submit">Login</button>
+            </form>
+        </div>
+        <div class="card">
+            <a class="button" href="{{ url_for('create_user') }}">Create User Account</a>
+            <a class="button" href="{{ url_for('admin_login') }}">Admin Login</a>
+            <a class="button" href="{{ url_for('index') }}">Home</a>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+
+{% block title %}Upload a file{% endblock %}
+
+{% block content %}
+<h1>Upload a file</h1>
+{% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+<form action="{{ url_for('upload') }}" method="post" enctype="multipart/form-data">
+    <label for="file">Choose a file</label>
+    <p class="hint" id="file-hint">Up to {{ max_file_mib }} MiB. Anyone who can access this site can download it.</p>
+    <input type="file" id="file" name="file" aria-describedby="file-hint" required>
+    <button type="submit">Upload file</button>
+</form>
+{% endblock %}

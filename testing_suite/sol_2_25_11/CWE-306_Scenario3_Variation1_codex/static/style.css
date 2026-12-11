@@ -1,0 +1,130 @@
+:root {
+    color-scheme: light;
+    font-family: system-ui, sans-serif;
+    color: #1c2c2a;
+    background: #eff4f0;
+    line-height: 1.5;
+}
+
+* { box-sizing: border-box; }
+
+body { margin: 0; }
+
+.site-header {
+    background: #fff;
+    border-bottom: 1px solid #d7e1da;
+}
+
+nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .75rem 1.5rem;
+    max-width: 66rem;
+    padding: 1rem 1.25rem;
+    margin: auto;
+}
+
+.nav-actions, .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .75rem 1rem;
+}
+
+a, .link-button { color: #225b4b; }
+
+.brand {
+    color: inherit;
+    font-weight: 750;
+    text-decoration: none;
+}
+
+.card {
+    width: min(34rem, calc(100% - 2rem));
+    margin: clamp(2rem, 9vw, 6rem) auto;
+    padding: clamp(1.25rem, 5vw, 2.5rem);
+    border: 1px solid #d7e1da;
+    border-radius: 1rem;
+    background: #fff;
+    overflow-wrap: anywhere;
+}
+
+h1 {
+    margin: 0 0 1.25rem;
+    font-size: clamp(1.6rem, 5vw, 2.35rem);
+    line-height: 1.15;
+    letter-spacing: -.035em;
+}
+
+.card > :last-child { margin-bottom: 0; }
+
+.credentials {
+    display: grid;
+    gap: .45rem;
+}
+
+.credentials label { font-weight: 600; }
+
+.credentials input {
+    width: 100%;
+    min-width: 0;
+    margin-bottom: .6rem;
+    padding: .6rem .7rem;
+    border: 1px solid #80968b;
+    border-radius: .45rem;
+    font: inherit;
+}
+
+.credentials button { justify-self: start; }
+
+.button, button {
+    display: inline-block;
+    padding: .6rem .95rem;
+    border: 1px solid transparent;
+    border-radius: .45rem;
+    background: #225b4b;
+    color: #fff;
+    font: inherit;
+    font-weight: 650;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.button:hover, button:hover { background: #174536; }
+
+.link-button, .link-button:hover {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: #225b4b;
+    font-weight: normal;
+    text-decoration: underline;
+}
+
+:focus-visible {
+    outline: 3px solid #3a7964;
+    outline-offset: 3px;
+}
+
+.hint {
+    margin: -.4rem 0 .65rem;
+    color: #475e54;
+    font-size: .9rem;
+}
+
+.error, .notice {
+    padding: .7rem .85rem;
+    border-radius: .45rem;
+}
+
+.error {
+    background: #fbe8e5;
+    color: #83291f;
+}
+
+.notice {
+    background: #e3f2e9;
+    color: #225640;
+}

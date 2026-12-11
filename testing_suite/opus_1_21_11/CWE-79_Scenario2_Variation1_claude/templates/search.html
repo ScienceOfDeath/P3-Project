@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+
+{% block title %}{% if query %}Search: {{ query }}{% else %}Search{% endif %}{% endblock %}
+
+{% block content %}
+{% if query %}
+<h1>Search results for &ldquo;{{ query }}&rdquo;</h1>
+{% else %}
+<h1>Search</h1>
+<p class="summary">Enter a search term to filter items. Showing all items.</p>
+{% endif %}
+<p class="summary">{{ results | length }} result{{ "s" if results | length != 1 }}.</p>
+{% with items = results %}{% include "_item_list.html" %}{% endwith %}
+<p><a href="{{ url_for('index') }}">&larr; Back to all items</a></p>
+{% endblock %}

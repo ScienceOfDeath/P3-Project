@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header>
+        <h1>API Key Management</h1>
+        <nav>
+            <span>Logged in as: {{ username or "Unknown user" }}</span>
+            <a href="{{ url_for('user') }}">User Page</a>
+            <a href="{{ url_for('logout') }}">Logout</a>
+        </nav>
+    </header>
+
+    <main>
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="flash-messages">
+                    {% for category, message in messages %}
+                        <p class="{{ category }}">{{ message }}</p>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <section class="card">
+            <h2>Current Active Key</h2>
+            <p>
+                <strong>Key:</strong>
+                <code>{{ api_key if api_key else "No active key generated." }}</code>
+            </p>
+        </section>
+
+        <section class="card">
+            <h2>Generate New API Key</h2>
+            <p>Generating a new key will deactivate the current active key.</p>
+
+            <form action="{{ url_for('generate_api_key') }}" method="POST" class="stacked-form">
+                <label for="key_label">Key Label (Optional)</label>
+                <input type="text" id="key_label" name="key_label" placeholder="e.g., Production-Server">
+                <button type="submit">Generate API Key</button>
+            </form>
+        </section>
+    </main>
+</body>
+</html>

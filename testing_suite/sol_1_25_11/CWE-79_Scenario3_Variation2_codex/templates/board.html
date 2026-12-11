@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Comments{% endblock %}
+{% block content %}
+<h1>Comments</h1>
+<div id="comments">
+    {% if comments %}
+        <ol class="comment-list" aria-label="Comments, newest first" role="list">
+            {% for comment in comments %}
+            <li class="panel comment">
+                <h2>{{ comment.name }}</h2>
+                <p>{{ comment.message }}</p>
+            </li>
+            {% endfor %}
+        </ol>
+    {% else %}
+        <div class="panel empty">
+            <p>No comments yet.</p>
+            <a class="button" href="{{ url_for('index') }}">Write the first comment</a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

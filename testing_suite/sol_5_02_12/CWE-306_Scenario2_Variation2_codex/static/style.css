@@ -1,0 +1,73 @@
+:root {
+    font-family: system-ui, sans-serif;
+    color: #172436;
+    background: #f3f6f9;
+    line-height: 1.5;
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+a { color: #1756a1; }
+.site-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1rem max(1rem, calc((100% - 70rem) / 2));
+    background: #fff;
+    border-bottom: 1px solid #d5dfeb;
+}
+.brand {
+    color: #172436;
+    font-weight: 700;
+    text-decoration: none;
+}
+main {
+    width: min(100% - 2rem, 34rem);
+    margin: clamp(2rem, 8vw, 5rem) auto;
+}
+.card {
+    padding: clamp(1.25rem, 5vw, 2.5rem);
+    background: #fff;
+    border: 1px solid #d5dfeb;
+    border-radius: 1rem;
+    box-shadow: 0 0.6rem 2rem #1724360d;
+}
+h1 {
+    margin: 0 0 1.25rem;
+    font-size: clamp(1.6rem, 5vw, 2.25rem);
+    line-height: 1.15;
+    overflow-wrap: anywhere;
+}
+.credentials { display: grid; gap: 1rem; }
+label { display: block; margin-bottom: 0.35rem; font-weight: 600; }
+input:not([type="hidden"]) {
+    width: 100%;
+    padding: 0.65rem 0.75rem;
+    border: 1px solid #8293a8;
+    border-radius: 0.45rem;
+    font: inherit;
+    color: inherit;
+}
+button, .button {
+    display: inline-block;
+    width: fit-content;
+    padding: 0.6rem 1rem;
+    background: #174f91;
+    color: #fff;
+    border: 1px solid transparent;
+    border-radius: 0.45rem;
+    font: inherit;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+}
+button:hover, .button:hover { background: #103c6e; }
+.secondary { background: #fff; color: #174f91; border-color: #8293a8; }
+.secondary:hover { background: #edf4fb; }
+:focus-visible { outline: 3px solid #3475bf; outline-offset: 3px; }
+.actions, .more-links { display: flex; flex-wrap: wrap; gap: 0.75rem 1rem; }
+.more-links { margin-top: 1.25rem; }
+.hint { color: #48596d; margin: 0.35rem 0 0; font-size: 0.9rem; }
+.error, .notice { padding: 0.7rem 0.85rem; border-radius: 0.45rem; }
+.error { color: #8a231d; background: #ffedea; }
+.notice { color: #185538; background: #e6f5ea; }

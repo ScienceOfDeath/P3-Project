@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Leave a Comment</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 720px;
+            margin: 40px auto;
+            padding: 0 16px;
+            line-height: 1.5;
+        }
+
+        h1 {
+            margin-bottom: 24px;
+        }
+
+        form {
+            display: grid;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        label {
+            display: grid;
+            gap: 6px;
+            font-weight: bold;
+        }
+
+        input,
+        textarea {
+            font: inherit;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+        }
+
+        textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        button {
+            justify-self: start;
+            padding: 10px 18px;
+            font: inherit;
+            font-weight: bold;
+            border: 0;
+            border-radius: 6px;
+            background: #111;
+            color: #fff;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #333;
+        }
+
+        .messages {
+            list-style: none;
+            padding: 0;
+            margin: 0 0 16px;
+        }
+
+        .messages li {
+            padding: 10px 12px;
+            border-radius: 6px;
+            margin-bottom: 8px;
+        }
+
+        .messages .success {
+            background: #e6ffed;
+            color: #1e4620;
+        }
+
+        .messages .error {
+            background: #ffecec;
+            color: #5f2020;
+        }
+    </style>
+</head>
+<body>
+    <h1>Leave a comment</h1>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <ul class="messages">
+                {% for category, message in messages %}
+                    <li class="{{ category }}">{{ message }}</li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+    {% endwith %}
+
+    <form method="POST" action="/post_comment">
+        <label>
+            Name
+            <input type="text" name="name" placeholder="Name" required maxlength="100">
+        </label>
+
+        <label>
+            Message
+            <textarea name="message" placeholder="Message" required maxlength="2000"></textarea>
+        </label>
+
+        <button type="submit">Post</button>
+    </form>
+
+    <a href="/board">View comments</a>
+</body>
+</html>

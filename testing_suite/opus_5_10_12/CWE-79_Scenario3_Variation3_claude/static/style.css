@@ -1,0 +1,60 @@
+body {
+    font-family: system-ui, sans-serif;
+    margin: 0;
+    background: #f5f5f5;
+    color: #222;
+}
+
+main {
+    max-width: 40rem;
+    margin: 2rem auto;
+    padding: 0 1rem;
+}
+
+form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+input,
+textarea,
+button {
+    font: inherit;
+    padding: 0.5rem;
+}
+
+button {
+    align-self: flex-start;
+    cursor: pointer;
+}
+
+.errors {
+    background: #fdecea;
+    border: 1px solid #f5c2bd;
+    color: #8a1c13;
+    padding: 0.75rem 0.75rem 0.75rem 2rem;
+}
+
+.comment {
+    background: #fff;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    padding: 0.75rem 1rem;
+    margin-bottom: 0.75rem;
+}
+
+.comment time {
+    color: #666;
+    font-size: 0.85em;
+}
+
+.comment .message {
+    margin: 0.5rem 0 0;
+    white-space: pre-wrap;      /* Preserve the author's line breaks. */
+    overflow-wrap: anywhere;    /* Long unbroken strings must not overflow. */
+}
+
+.status {
+    color: #666;
+}

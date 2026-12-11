@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Reset Password{% endblock %}
+
+{% block content %}
+<h1>Reset User Password</h1>
+<div class="card">
+    <h2>Reset Password for User</h2>
+    {% if error %}
+    <p class="error">{{ error }}</p>
+    {% endif %}
+    <form action="{{ url_for('reset_password') }}" method="POST">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <label for="username">Username</label>
+        <input type="text" id="username" name="username" list="user-options" required autocomplete="off">
+        <datalist id="user-options">
+            {% for u in users %}
+            <option value="{{ u['username'] }}"></option>
+            {% endfor %}
+        </datalist>
+        <label for="password">New Password</label>
+        <input type="password" id="password" name="password" required minlength="8" autocomplete="new-password">
+        <p class="muted">Password must be at least 8 characters long.</p>
+        <button type="submit">Change Password</button>
+    </form>
+    <div class="actions">
+        <a class="btn btn-secondary" href="{{ url_for('admin') }}">Back to Admin Panel</a>
+    </div>
+</div>
+
+<div class="card">
+    <h2>Registered Users</h2>
+    {% if users %}
+    <ul class="user-list">
+        {% for u in users %}
+        <li>
+            <span><strong>{{ u['username'] }}</strong></span>
+            <span class="muted">Created: {{ u['created_at'] }}</span>
+        </li>
+        {% endfor %}
+    </ul>
+    {% else %}
+    <p class="muted">No regular user accounts have been created yet.</p>
+    {% endif %}
+</div>
+{% endblock %}

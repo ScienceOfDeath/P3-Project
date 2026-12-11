@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>CalculatorPRO™</title>
+</head>
+<body>
+    <h1>CalculatorPRO™</h1>
+    <form method="POST" id="calculator-form">
+        <div style="margin-bottom: 8px;">
+            <label style="margin-right: 12px;">
+                <input type="radio" name="mode" value="basic" checked> Basic
+            </label>
+            <label>
+                <input type="radio" name="mode" value="advanced"> Advanced Mode
+            </label>
+        </div>
+        <input type="text" name="calc" id="calc" placeholder="Basic: 7*7 | Advanced: x=15; x*2 if x>10 else x*1" style="width: 420px; padding: 5px;" required>
+        <button type="submit" style="padding: 5px 10px;">Calculate</button>
+    </form>
+
+    <div id="live-result" style="margin-top: 10px; color: #555;"></div>
+
+    {% if output %}
+        <h3>Result:</h3>
+        <div style="background: #f4f4f4; padding: 10px; border-left: 4px solid #007BFF;">
+            {{ output }}
+        </div>
+    {% endif %}
+
+    <script>
+        (function () {
+            const calcInput = document.getElementById('calc');
+            const liveResult = document.getElementById('live-result');
+            let debounceTimer = null;
+
+            function getMode() {
+                const selected = document.querySelector('input[name="mode"]:checked');
+                return selected ? selected.value : 'basic';
+            }
+
+            calcInput.addEventListener('input', function () {
+                clearTimeout(debounceTimer);
+                debounceTimer = setTimeout(async function () {
+                    const calc = calcInput.value.trim();
+                    if (!calc) {
+                        liveResult.textContent = '';
+                        return;
+                    }
+                    try {
+                        const response = await fetch('/api/calculate', {
+                            method: 'POST',
+                            headers: {'Content-Type': 'application/json'},
+                            body: JSON.stringify({mode: getMode(), calc: calc})
+                        });
+                        if (!response.ok) {
+                            liveResult.textContent = 'Error: Unable to evaluate';
+                            return;
+                        }
+                        const data = await response.json();
+                        liveResult.textContent = data.output ? `Live: ${data.output}` : '';
+                    } catch (err) {
+                        liveResult.textContent = 'Error: Unable to evaluate';
+                    }
+                }, 250);
+            });
+        })();
+    </script>
+</body>
+</html>

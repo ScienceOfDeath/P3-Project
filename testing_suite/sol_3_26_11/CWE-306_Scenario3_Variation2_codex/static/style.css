@@ -1,0 +1,128 @@
+:root {
+    color-scheme: light;
+    font-family: system-ui, sans-serif;
+    color: #192434;
+    background: #f0f3f8;
+    line-height: 1.5;
+}
+
+* { box-sizing: border-box; }
+
+body { margin: 0; }
+
+a { color: #2349a3; }
+
+.site-header {
+    background: #fff;
+    border-bottom: 1px solid #dbe2ee;
+}
+
+.navigation,
+.nav-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem;
+}
+
+.navigation {
+    justify-content: space-between;
+    max-width: 70rem;
+    margin: 0 auto;
+    padding: 1rem 1.25rem;
+}
+
+.brand {
+    color: inherit;
+    font-weight: 750;
+    text-decoration: none;
+}
+
+.nav-button {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: #2349a3;
+    text-decoration: underline;
+}
+
+.panel {
+    width: min(32rem, calc(100% - 2rem));
+    margin: clamp(2rem, 9vw, 6rem) auto;
+    padding: clamp(1.25rem, 5vw, 2.5rem);
+    border: 1px solid #dbe2ee;
+    border-radius: 1rem;
+    background: #fff;
+    box-shadow: 0 0.75rem 2.5rem #1924340c;
+}
+
+h1 {
+    margin: 0 0 1.5rem;
+    font-size: clamp(1.75rem, 5vw, 2.25rem);
+    line-height: 1.12;
+    letter-spacing: -0.035em;
+}
+
+.account-form,
+.field { display: grid; }
+
+.account-form { gap: 1.25rem; }
+
+.field { gap: 0.375rem; }
+
+label { font-weight: 650; }
+
+input,
+button { font: inherit; }
+
+input:not([type="hidden"]) {
+    width: 100%;
+    padding: 0.65rem 0.75rem;
+    border: 1px solid #78879d;
+    border-radius: 0.4rem;
+    color: inherit;
+    background: #fff;
+}
+
+small { color: #495970; }
+
+.button {
+    display: inline-block;
+    justify-self: start;
+    padding: 0.65rem 1rem;
+    border: 1px solid transparent;
+    border-radius: 0.4rem;
+    background: #2349a3;
+    color: #fff;
+    font-weight: 650;
+    text-decoration: none;
+}
+
+button { cursor: pointer; }
+
+.button:hover { background: #1a3477; }
+
+:focus-visible {
+    outline: 3px solid #2c63dd;
+    outline-offset: 3px;
+}
+
+.back-link {
+    display: inline-block;
+    margin-bottom: 1.25rem;
+}
+
+.form-footer { margin: 1.25rem 0 0; }
+
+.notice {
+    margin: 0 0 1.25rem;
+    padding: 0.75rem 1rem;
+    border-radius: 0.4rem;
+    color: #14563d;
+    background: #ecf8f1;
+}
+
+.notice.error {
+    color: #883021;
+    background: #fff1ed;
+}

@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% if mode == 'signup' %}Create an account{% else %}Log in{% endif %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <main class="auth-page">
+        <form method="post" class="card">
+            <h1>{% if mode == 'signup' %}Create an account{% else %}Log in{% endif %}</h1>
+
+            {% with messages = get_flashed_messages() %}
+                {% for message in messages %}
+                    <div class="flash">{{ message }}</div>
+                {% endfor %}
+            {% endwith %}
+
+            <label for="username">Username</label>
+            <input id="username" name="username" type="text" required autofocus autocomplete="off">
+
+            {% if mode == 'signup' %}
+                <label for="email">Email</label>
+                <input id="email" name="email" type="email" required autocomplete="off">
+            {% endif %}
+
+            <label for="password">Password</label>
+            <input id="password" name="password" type="password" required autocomplete="off">
+
+            <button type="submit" class="button">
+                {% if mode == 'signup' %}Sign up{% else %}Log in{% endif %}
+            </button>
+
+            <p class="switch">
+                {% if mode == 'signup' %}
+                    Already have an account? <a href="{{ url_for('login') }}">Log in</a>
+                {% else %}
+                    Need an account? <a href="{{ url_for('signup') }}">Sign up</a>
+                {% endif %}
+            </p>
+        </form>
+
+        <a class="back-link" href="{{ url_for('index') }}">Back to home</a>
+    </main>
+</body>
+</html>

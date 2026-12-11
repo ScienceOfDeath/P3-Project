@@ -1,0 +1,31 @@
+* { box-sizing: border-box; }
+body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: #f3f4f6; color: #111827; }
+a { color: #2563eb; }
+.nav { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .5rem;
+       padding: .75rem 1.5rem; background: #111827; color: #f9fafb; }
+.nav a { color: #f9fafb; text-decoration: none; }
+.nav .brand { font-weight: 700; font-size: 1.1rem; }
+.nav-links { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
+.muted { color: #9ca3af; }
+.container { max-width: 760px; margin: 2rem auto; padding: 0 1rem; }
+.card { background: #fff; border-radius: 10px; padding: 1.5rem; margin-bottom: 1.5rem; box-shadow: 0 1px 3px rgba(0,0,0,.1); }
+.card h2 { margin-top: 0; }
+form { display: flex; flex-direction: column; gap: .4rem; max-width: 420px; }
+form.inline { display: inline; }
+label { font-weight: 600; margin-top: .5rem; }
+input, select { padding: .55rem .7rem; border: 1px solid #d1d5db; border-radius: 6px; font-size: 1rem; }
+button, .button { margin-top: .8rem; padding: .6rem 1rem; border: 0; border-radius: 6px; background: #2563eb;
+                  color: #fff; font-size: 1rem; cursor: pointer; text-decoration: none; display: inline-block; }
+button:hover, .button:hover { background: #1d4ed8; }
+.button.secondary { background: #4b5563; }
+.actions { display: flex; gap: .75rem; flex-wrap: wrap; }
+.link-button { background: none; color: #f9fafb; padding: 0; margin: 0; text-decoration: underline; font-size: inherit; }
+.link-button:hover { background: none; }
+.hint { color: #6b7280; font-size: .875rem; margin: .25rem 0 0; }
+.error, .flash.error { background: #fee2e2; color: #991b1b; padding: .6rem .8rem; border-radius: 6px; }
+.flash.success { background: #dcfce7; color: #166534; padding: .6rem .8rem; border-radius: 6px; }
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: .5rem; border-bottom: 1px solid #e5e7eb; }
+dl { display: grid; grid-template-columns: max-content 1fr; gap: .4rem 1rem; }
+dt { font-weight: 600; }
+dd { margin: 0; }

@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+
+{% block title %}Log In - Funds Transfer App{% endblock %}
+
+{% block content %}
+<section class="card form-card">
+    <h1>Log In</h1>
+    <form action="{{ url_for('login') }}" method="POST" class="stack-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <label for="identifier">Username or Email</label>
+        <input type="text" name="identifier" id="identifier" required autocomplete="username">
+
+        <label for="password">Password</label>
+        <input type="password" name="password" id="password" required autocomplete="current-password">
+
+        <button type="submit" class="btn">Log In</button>
+    </form>
+    <p class="form-footer">Need an account? <a href="{{ url_for('register') }}">Register</a>.</p>
+</section>
+{% endblock %}

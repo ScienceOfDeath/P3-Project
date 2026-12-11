@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+
+{% block title %}Add item - Inventory Search{% endblock %}
+
+{% block content %}
+    <h1>Add item</h1>
+
+    <form class="item-form" method="post" action="{{ url_for('new_item') }}" novalidate>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <label for="name">Name *</label>
+        <input id="name" name="name" value="{{ data.name }}" maxlength="100" required>
+        {% if errors.name %}<p class="error">{{ errors.name }}</p>{% endif %}
+
+        <label for="category">Category</label>
+        <input id="category" name="category" value="{{ data.category }}" maxlength="50">
+        {% if errors.category %}<p class="error">{{ errors.category }}</p>{% endif %}
+
+        <label for="quantity">Quantity</label>
+        <input id="quantity" name="quantity" type="number" min="0" max="1000000" step="1" value="{{ data.quantity }}">
+        {% if errors.quantity %}<p class="error">{{ errors.quantity }}</p>{% endif %}
+
+        <label for="description">Description</label>
+        <textarea id="description" name="description" rows="4" maxlength="1000">{{ data.description }}</textarea>
+        {% if errors.description %}<p class="error">{{ errors.description }}</p>{% endif %}
+
+        <button type="submit">Save item</button>
+    </form>
+{% endblock %}

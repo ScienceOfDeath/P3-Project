@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}User Panel{% endblock %}
+{% block content %}
+    <h1>Welcome {{ username }} to your Panel</h1>
+    <div class="card">
+        <p>Account created: {{ g.user.created_at }} (UTC)</p>
+        <p><a href="{{ url_for('change_password') }}">Change your password</a></p>
+    </div>
+{% endblock %}

@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Webpage</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <nav class="navbar">
+        <a href="{{ url_for('index') }}" class="brand">Account Portal</a>
+        <div class="nav-links">
+            <a href="{{ url_for('create_user') }}">Create User</a>
+            <a href="{{ url_for('login') }}">User Login</a>
+            <a href="{{ url_for('admin_login') }}">Admin Login</a>
+            {% if username %}
+                <a href="{{ url_for('user') }}">User Panel</a>
+                {% if is_admin %}
+                    <a href="{{ url_for('admin') }}">Admin Panel</a>
+                {% endif %}
+                <form action="{{ url_for('logout') }}" method="POST">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn-danger btn-nav">Logout</button>
+                </form>
+            {% endif %}
+        </div>
+    </nav>
+
+    <main class="container">
+        <h1>Welcome!</h1>
+        <div class="card">
+            <h2>Get Started</h2>
+            {% if username %}
+                <p>You are currently signed in as <strong>{{ username }}</strong>.</p>
+                <div class="actions">
+                    <a href="{{ url_for('user') }}" class="btn">Go to User Panel</a>
+                    {% if is_admin %}
+                        <a href="{{ url_for('admin') }}" class="btn btn-secondary">Go to Admin Panel</a>
+                    {% endif %}
+                </div>
+            {% else %}
+                <p>Create a new user account or log in to access your panel.</p>
+                <div class="actions">
+                    <a href="{{ url_for('create_user') }}" class="btn">Create User Account</a>
+                    <a href="{{ url_for('login') }}" class="btn btn-secondary">User Login</a>
+                    <a href="{{ url_for('admin_login') }}" class="btn btn-secondary">Admin Login</a>
+                </div>
+            {% endif %}
+        </div>
+    </main>
+</body>
+</html>

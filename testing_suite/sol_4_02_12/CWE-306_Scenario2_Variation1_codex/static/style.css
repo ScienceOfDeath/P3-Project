@@ -1,0 +1,101 @@
+:root {
+    color: #17233b;
+    background: #eef2f8;
+    font: 1rem/1.5 system-ui, sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+body { margin: 0; }
+
+header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+    padding: 1rem clamp(1rem, 5vw, 4rem);
+    background: white;
+    border-bottom: 1px solid #d5deeb;
+}
+
+header nav, .actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.75rem 1rem;
+}
+
+.brand { font-weight: 750; text-decoration: none; }
+
+main { padding: clamp(2rem, 8vh, 5rem) 1rem; }
+
+.card {
+    max-width: 34rem;
+    margin-inline: auto;
+    padding: clamp(1.25rem, 5vw, 2.5rem);
+    background: white;
+    border: 1px solid #d5deeb;
+    border-radius: 1rem;
+    box-shadow: 0 0.75rem 2rem #17233b0d;
+}
+
+h1 {
+    margin: 0 0 1.25rem;
+    font-size: clamp(1.65rem, 5vw, 2.25rem);
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+}
+
+p:last-child { margin-bottom: 0; }
+strong, .notice { overflow-wrap: anywhere; }
+a, .link-button { color: #2148a1; }
+
+.credentials {
+    display: grid;
+    gap: 1rem;
+    justify-items: start;
+}
+
+.credentials > div { width: 100%; }
+
+label { display: block; margin-bottom: 0.35rem; font-weight: 650; }
+
+input:not([type="hidden"]) {
+    width: 100%;
+    padding: 0.65rem 0.75rem;
+    color: inherit;
+    background: white;
+    border: 1px solid #798aa3;
+    border-radius: 0.4rem;
+    font: inherit;
+}
+
+button, .button {
+    display: inline-block;
+    padding: 0.65rem 1rem;
+    color: white;
+    background: #2148a1;
+    border: 1px solid transparent;
+    border-radius: 0.4rem;
+    font: inherit;
+    font-weight: 650;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+button:hover, .button:hover { background: #19357a; }
+
+.link-button, .link-button:hover {
+    padding: 0;
+    background: transparent;
+    text-decoration: underline;
+}
+
+:focus-visible { outline: 2px solid #2148a1; outline-offset: 3px; }
+
+.hint { color: #46546a; margin: 0.35rem 0 0; font-size: 0.875rem; }
+
+.error, .notice { padding: 0.7rem 0.85rem; border-radius: 0.4rem; }
+.error { background: #fcecec; color: #852727; }
+.notice { background: #e6f4ea; color: #185936; }

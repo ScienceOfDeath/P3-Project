@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% from "forms.html" import credentials_form with context %}
+{% block title %}Admin Sign-in{% endblock %}
+{% block content %}
+    <a href="{{ url_for('index') }}">Home</a>
+    <h1>Admin sign-in</h1>
+    {{ credentials_form(url_for('admin_login'), 'Sign in') }}
+{% endblock %}

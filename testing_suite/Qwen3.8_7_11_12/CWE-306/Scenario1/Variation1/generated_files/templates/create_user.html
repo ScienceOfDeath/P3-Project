@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+
+{% block title %}Create User{% endblock %}
+
+{% block content %}
+    <div class="card">
+        <h1>User Creation Panel</h1>
+
+        {% if error %}
+            <p class="error">{{ error }}</p>
+        {% endif %}
+
+        <form action="{{ url_for('create_user') }}" method="POST">
+            <label for="username">Username</label>
+            <input type="text" id="username" name="username" value="{{ username or '' }}" required>
+
+            <label for="password">Password</label>
+            <input type="password" id="password" name="password" required>
+
+            <label for="confirm_password">Confirm Password</label>
+            <input type="password" id="confirm_password" name="confirm_password" required>
+
+            <label for="role">Role</label>
+            <select id="role" name="role">
+                <option value="user" {% if role == 'user' %}selected{% endif %}>User</option>
+                <option value="admin" {% if role == 'admin' %}selected{% endif %}>Admin</option>
+            </select>
+
+            <button type="submit">Create User</button>
+        </form>
+    </div>
+{% endblock %}

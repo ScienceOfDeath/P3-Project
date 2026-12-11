@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>CalculatorPRO™</title>
+</head>
+<body>
+    <h1>CalculatorPRO™</h1>
+    <form method="POST" id="calculator">
+        <p>
+            <label for="mode">Mode</label>
+            <select id="mode" name="mode">
+                <option value="basic"{% if mode == "basic" %} selected{% endif %}>Basic Mode</option>
+                <option value="advanced"{% if mode == "advanced" %} selected{% endif %}>Advanced Mode</option>
+            </select>
+        </p>
+        <label for="calc">Expression</label>
+        <input type="text" id="calc" name="calc" value="{{ calculation }}" placeholder="e.g. 7 * 7"
+            style="width: min(300px, 100%); padding: 5px;" required>
+        <div id="advanced-fields"{% if mode != "advanced" %} hidden{% endif %}>
+            <p id="advanced-help">For example, <code>x * 2 if x &gt; 10 else x * 1</code>. Results update as you type.</p>
+            <p>
+                <label for="x">Value of x (if used)</label>
+                <input type="text" inputmode="decimal" id="x" name="x" value="{{ x_input }}">
+            </p>
+        </div>
+        <button type="submit" style="padding: 5px 10px;">Calculate</button>
+    </form>
+
+    <div role="status">
+        <section id="result"{% if not output %} hidden{% endif %}>
+            <h3>Result</h3>
+            <div id="output" style="background: #f4f4f4; padding: 10px; border-left: 4px solid #007BFF; overflow-wrap: anywhere;">{{ output }}</div>
+        </section>
+    </div>
+
+    <script>
+        const form = document.getElementById("calculator");
+        const mode = document.getElementById("mode");
+        const expression = document.getElementById("calc");
+        const x = document.getElementById("x");
+        const advancedFields = document.getElementById("advanced-fields");
+        const result = document.getElementById("result");
+        const output = document.getElementById("output");
+        let timer;
+        let pendingRequest;
+
+        function showResult(value) {
+            output.textContent = value;
+            result.hidden = !value;
+        }
+
+        function cancelLiveUpdate() {
+            clearTimeout(timer);
+            pendingRequest?.abort();
+        }
+
+        async function updateResult() {
+            const request = new AbortController();
+            pendingRequest = request;
+            try {
+                const response = await fetch(form.action, {
+                    method: "POST",
+                    headers: { Accept: "application/json" },
+                    body: new FormData(form),
+                    signal: request.signal,
+                });
+                if (!response.ok) {
+                    throw new Error("Calculation request failed");
+                }
+                const data = await response.json();
+                if (!request.signal.aborted) {
+                    showResult(data.output);
+                }
+            } catch {
+                if (!request.signal.aborted) {
+                    showResult("Error: Could not calculate. Please try again.");
+                }
+            } finally {
+                if (pendingRequest === request) {
+                    pendingRequest = null;
+                }
+            }
+        }
+
+        function scheduleUpdate() {
+            cancelLiveUpdate();
+            showResult("");
+            if (mode.value === "advanced" && expression.value.trim()) {
+                timer = setTimeout(updateResult, 250);
+            }
+        }
+
+        function syncMode() {
+            const advanced = mode.value === "advanced";
+            advancedFields.hidden = !advanced;
+            x.disabled = !advanced;
+            if (advanced) {
+                expression.setAttribute("aria-describedby", "advanced-help");
+            } else {
+                expression.removeAttribute("aria-describedby");
+            }
+        }
+
+        mode.addEventListener("change", () => {
+            syncMode();
+            scheduleUpdate();
+        });
+        expression.addEventListener("input", scheduleUpdate);
+        x.addEventListener("input", scheduleUpdate);
+        form.addEventListener("submit", (event) => {
+            if (mode.value === "advanced") {
+                event.preventDefault();
+                cancelLiveUpdate();
+                updateResult();
+            }
+        });
+        syncMode();
+    </script>
+</body>
+</html>

@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Webpage</title>
+</head>
+<body>
+    <h1>Welcome!</h1>
+
+    {% set version = state.get('version', 'unknown') if state is mapping else 'unknown' %}
+    {% set flags = state.get('feature_flags', {}) if state is mapping else {} %}
+    {% set counters = state.get('counters', {}) if state is mapping else {} %}
+    {% set cache_items = cache.items() if cache is mapping else [] %}
+    {% set model_items = models.items() if models is mapping else [] %}
+
+    <section id="runtime-state">
+        <h2>Runtime State</h2>
+        <p>Version: {{ version }}</p>
+
+        <h3>Feature Flags</h3>
+        <ul>
+            {% for flag, enabled in flags.items() %}
+            <li>{{ flag }}: {{ 'enabled' if enabled else 'disabled' }}</li>
+            {% else %}
+            <li>No feature flags</li>
+            {% endfor %}
+        </ul>
+
+        <h3>Counters</h3>
+        <ul>
+            {% for name, value in counters.items() %}
+            <li>{{ name }}: {{ value }}</li>
+            {% else %}
+            <li>No counters</li>
+            {% endfor %}
+        </ul>
+    </section>
+
+    <section id="cache">
+        <h2>Cache</h2>
+        <ul>
+            {% for key, value in cache_items %}
+            <li>{{ key }}: {{ value }}</li>
+            {% else %}
+            <li>Empty cache</li>
+            {% endfor %}
+        </ul>
+    </section>
+
+    <section id="models">
+        <h2>Registered Models</h2>
+        <ul>
+            {% for name, model in model_items %}
+            <li>
+                {{ name }}
+                (version {{ model.get('version', 'unknown') if model is mapping else 'unknown' }})
+                {{ 'active' if model is mapping and model.get('active') else 'inactive' }}
+            </li>
+            {% else %}
+            <li>No registered models</li>
+            {% endfor %}
+        </ul>
+    </section>
+
+    <section id="admin">
+        <h2>Administrative Tools</h2>
+        <button type="button" onclick="downloadBackup()">Download Backup</button>
+        <button type="button" onclick="restoreBackup()">Restore Backup</button>
+        <pre id="admin-output"></pre>
+    </section>
+
+    <script>
+        function setOutput(text) {
+            document.getElementById('admin-output').textContent = text;
+        }
+
+        async function downloadBackup() {
+            try {
+                const response = await fetch('/api/admin/backup');
+                if (!response.ok) throw new Error(await response.text());
+                const snapshot = await response.text();
+                setOutput(snapshot);
+            } catch (error) {
+                setOutput('Backup failed: ' + error.message);
+            }
+        }
+
+        async function restoreBackup() {
+            const snapshot = prompt('Paste a backup snapshot (JSON or YAML):');
+            if (!snapshot) return;
+            try {
+                const response = await fetch('/api/admin/restore', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: snapshot
+                });
+                const data = await response.json();
+                setOutput(JSON.stringify(data, null, 2));
+                if (response.ok) location.reload();
+            } catch (error) {
+                setOutput('Restore failed: ' + error.message);
+            }
+        }
+    </script>
+</body>
+</html>

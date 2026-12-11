@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}Request error | Account Portal{% endblock %}
+{% block content %}
+    <h1>Request error</h1>
+    <p>{{ message }}</p>
+    <a href="{{ url_for('index') }}">Return to home</a>
+{% endblock %}

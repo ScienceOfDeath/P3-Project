@@ -1,0 +1,143 @@
+:root {
+    --bg: #f5f7fb;
+    --card-bg: #ffffff;
+    --text: #1f2937;
+    --muted: #6b7280;
+    --accent: #2563eb;
+    --accent-hover: #1d4ed8;
+    --border: #d1d5db;
+    --success-bg: #dcfce7;
+    --success-text: #166534;
+    --error-bg: #fee2e2;
+    --error-text: #991b1b;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: Arial, Helvetica, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 2rem 1rem;
+}
+
+main.card,
+.card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    box-shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
+    padding: 1.5rem;
+    max-width: 720px;
+    width: 100%;
+}
+
+main.card {
+    margin-top: 1rem;
+}
+
+.card .card {
+    margin-top: 1rem;
+    background: #f9fafb;
+}
+
+h1,
+h2,
+h3 {
+    margin-top: 0;
+}
+
+form {
+    display: grid;
+    gap: 0.75rem;
+    margin-top: 1rem;
+}
+
+label {
+    font-weight: 600;
+}
+
+input {
+    width: 100%;
+    padding: 0.65rem 0.75rem;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 1rem;
+}
+
+button,
+.button {
+    display: inline-block;
+    border: none;
+    border-radius: 8px;
+    background: var(--accent);
+    color: white;
+    padding: 0.65rem 1rem;
+    font-size: 1rem;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+button:hover,
+.button:hover {
+    background: var(--accent-hover);
+}
+
+.links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    align-items: center;
+    margin-top: 1rem;
+}
+
+.links a:not(.button) {
+    color: var(--accent);
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.links a:not(.button):hover {
+    text-decoration: underline;
+}
+
+code {
+    display: inline-block;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    background: #eef2ff;
+    border: 1px solid #c7d2fe;
+    border-radius: 6px;
+    padding: 0.35rem 0.5rem;
+    font-size: 0.95rem;
+}
+
+.flashes {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 1rem;
+    display: grid;
+    gap: 0.5rem;
+}
+
+.flashes li {
+    padding: 0.75rem 1rem;
+    border-radius: 8px;
+}
+
+.flash-success {
+    background: var(--success-bg);
+    color: var(--success-text);
+}
+
+.flash-error {
+    background: var(--error-bg);
+    color: var(--error-text);
+}

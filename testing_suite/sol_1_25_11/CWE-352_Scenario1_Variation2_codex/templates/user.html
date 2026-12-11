@@ -1,0 +1,42 @@
+﻿{% extends "base.html" %}
+{% block title %}Account settings{% endblock %}
+{% block content %}
+    <h1>Account settings</h1>
+    <p>Signed in as <strong>{{ g.user.email }}</strong></p>
+
+    <section aria-labelledby="email-heading">
+        <h2 id="email-heading">Change email address</h2>
+        <form action="{{ url_for('pages.update_email') }}" method="post">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <label for="new-email">New email address</label>
+            <input id="new-email" name="email" inputmode="email" autocomplete="email" required>
+            <label for="email-current-password">Current password</label>
+            <input id="email-current-password" name="current_password" type="password"
+                   autocomplete="current-password" required>
+            <button type="submit">Update email</button>
+        </form>
+    </section>
+
+    <section aria-labelledby="password-heading">
+        <h2 id="password-heading">Change password</h2>
+        <form action="{{ url_for('pages.reset_password') }}" method="post">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <label for="password-current-password">Current password</label>
+            <input id="password-current-password" name="current_password" type="password"
+                   autocomplete="current-password" required>
+            <label for="new-password">New password</label>
+            <input id="new-password" name="password" type="password" autocomplete="new-password"
+                   aria-describedby="password-length" minlength="{{ min_password_length }}" required>
+            <small id="password-length">Use {{ min_password_length }} to {{ max_password_length }} characters.</small>
+            <label for="confirm-password">Confirm new password</label>
+            <input id="confirm-password" name="confirm_password" type="password"
+                   autocomplete="new-password" required>
+            <button type="submit">Change password</button>
+        </form>
+    </section>
+
+    <form action="{{ url_for('pages.logout') }}" method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="secondary" type="submit">Sign out</button>
+    </form>
+{% endblock %}

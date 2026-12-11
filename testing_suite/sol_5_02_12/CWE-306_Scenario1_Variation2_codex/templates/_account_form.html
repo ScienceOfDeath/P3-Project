@@ -1,0 +1,22 @@
+{% macro credentials(endpoint, submit, username='', error=none, new_password=false, password_label='Password') %}
+{% if error %}
+<p class="notice notice-error" role="alert">{{ error }}</p>
+{% endif %}
+<form class="credentials" action="{{ url_for(endpoint) }}" method="post">
+    <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}">
+    <label for="username">Username</label>
+    <input id="username" name="username" value="{{ username }}" autocomplete="username"
+           autocapitalize="none" spellcheck="false" maxlength="64" required>
+    <label for="password">{{ password_label }}</label>
+    <input id="password" name="password" type="password" maxlength="128" required
+           {% if new_password %}
+           autocomplete="new-password" minlength="8" aria-describedby="password-hint"
+           {% else %}
+           autocomplete="current-password"
+           {% endif %}>
+    {% if new_password %}
+    <p class="hint" id="password-hint">Use at least 8 characters.</p>
+    {% endif %}
+    <button class="primary" type="submit">{{ submit }}</button>
+</form>
+{% endmacro %}

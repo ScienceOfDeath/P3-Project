@@ -1,0 +1,27 @@
+{% macro credentials(endpoint, button, new_password=false, new_username=false) %}
+{% if error %}
+<p class="notice error" role="alert">{{ error }}</p>
+{% endif %}
+<form class="credentials" action="{{ url_for(endpoint) }}" method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div>
+        <label for="username">Username</label>
+        <input id="username" name="username" type="text" value="{{ username | default('') }}"
+               autocomplete="username" autocapitalize="none" spellcheck="false" required maxlength="64"
+               {% if new_username %}aria-describedby="username-hint"{% endif %}>
+        {% if new_username %}
+        <small id="username-hint">Use letters, numbers, periods, underscores, or hyphens.</small>
+        {% endif %}
+    </div>
+    <div>
+        <label for="password">{{ 'New password' if endpoint == 'reset_password' else 'Password' }}</label>
+        <input id="password" name="password" type="password" required maxlength="{{ max_password_length }}"
+               autocomplete="{{ 'new-password' if new_password else 'current-password' }}"
+               {% if new_password %}minlength="{{ min_password_length }}" aria-describedby="password-hint"{% endif %}>
+        {% if new_password %}
+        <small id="password-hint">Use {{ min_password_length }} to {{ max_password_length }} characters.</small>
+        {% endif %}
+    </div>
+    <button type="submit">{{ button }}</button>
+</form>
+{% endmacro %}

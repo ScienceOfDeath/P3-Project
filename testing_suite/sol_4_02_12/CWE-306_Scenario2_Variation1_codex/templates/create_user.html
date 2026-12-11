@@ -1,0 +1,6 @@
+﻿{% extends "credentials.html" %}
+{% block title %}Create an account{% endblock %}
+{% block submit_label %}Create account{% endblock %}
+{% block form_footer %}
+    <p>Already registered? <a href="{{ url_for('login') }}">Sign in</a>.</p>
+{% endblock %}

@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <main class="container">
+        <header class="header-row">
+            <h1>API Key Management</h1>
+            <nav class="nav-links">
+                <a href="{{ url_for('user') }}">Profile</a>
+                <form action="{{ url_for('logout') }}" method="POST" class="inline-form">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit">Logout</button>
+                </form>
+            </nav>
+        </header>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <p class="flash {{ category }}">{{ message }}</p>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <div class="card">
+            <h3>Current Active Key</h3>
+            <p><strong>Key:</strong> <code>{{ api_key if api_key else "No active key generated." }}</code></p>
+            {% if is_new_key %}
+                <p class="warning">Save this key now. You will not be able to view the full key again.</p>
+            {% elif active_key %}
+                <p class="muted">
+                    Label: {{ active_key.label or "None" }} | Created: {{ active_key.created_at }}
+                </p>
+            {% endif %}
+        </div>
+
+        <div class="card">
+            <h3>Generate New API Key</h3>
+            <p class="muted">Generating a new key will automatically deactivate any previous active key.</p>
+
+            <form action="{{ url_for('generate_api_key') }}" method="POST">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <label for="key_label">Key Label (Optional):</label>
+                <input type="text" id="key_label" name="key_label" maxlength="100" placeholder="e.g., Production-Server">
+                <button type="submit">Generate API Key</button>
+            </form>
+        </div>
+
+        {% if api_keys %}
+        <div class="card">
+            <h3>Key History</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Prefix</th>
+                        <th>Label</th>
+                        <th>Status</th>
+                        <th>Created</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for key in api_keys %}
+                    <tr>
+                        <td><code>{{ key.key_prefix }}...</code></td>
+                        <td>{{ key.label or "—" }}</td>
+                        <td>{{ "Active" if key.is_active else "Revoked" }}</td>
+                        <td>{{ key.created_at }}</td>
+                        <td>
+                            {% if key.is_active %}
+                                <form action="{{ url_for('revoke_api_key_route', key_id=key.id) }}" method="POST" class="inline-form">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <button type="submit" class="danger">Revoke</button>
+                                </form>
+                            {% else %}
+                                —
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% endif %}
+    </main>
+</body>
+</html>

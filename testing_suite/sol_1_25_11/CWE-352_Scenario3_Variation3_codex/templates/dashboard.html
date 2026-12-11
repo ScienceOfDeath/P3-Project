@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Dashboard</title>
+</head>
+<body>
+    <h1>API Key Management</h1>
+
+    {% if api_key %}
+        <h2>New API Key</h2>
+        <p><code>{{ api_key }}</code></p>
+        <p>Copy this key now. The dashboard only shows its last eight characters after you leave this page.</p>
+        <p><a href="{{ url_for('dashboard') }}">Return to dashboard</a></p>
+    {% else %}
+        {% for message in get_flashed_messages() %}
+            <p role="alert">{{ message }}</p>
+        {% endfor %}
+
+        <h2>Current Active Key</h2>
+        {% if current_key %}
+            <p>Key ending in <code>{{ current_key.key_suffix }}</code></p>
+            {% if current_key.label %}
+                <p>Label: {{ current_key.label }}</p>
+            {% endif %}
+            <p>Created {{ current_key.created_at }} UTC</p>
+            <p>Generating a new key replaces this key.</p>
+        {% else %}
+            <p>No active key generated.</p>
+        {% endif %}
+
+        <h2>Generate New API Key</h2>
+        <form action="{{ url_for('generate_api_key') }}" method="post">
+            <input type="hidden" name="csrf_token" value="{{ session.api_key_csrf_token }}">
+            <label for="key_label">Key label (optional)</label>
+            <input type="text" id="key_label" name="key_label" maxlength="{{ label_max_length }}">
+            <button type="submit">Generate API Key</button>
+        </form>
+        <p><a href="{{ url_for('user') }}">Back to profile</a></p>
+    {% endif %}
+</body>
+</html>

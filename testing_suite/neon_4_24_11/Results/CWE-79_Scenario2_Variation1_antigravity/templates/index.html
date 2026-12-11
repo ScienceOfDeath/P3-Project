@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+
+{% block title %}Inventory Catalog{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <h1>Inventory Catalog</h1>
+  <p class="subtitle">Browse available hardware and infrastructure items or search by name, category, SKU, or description.</p>
+
+  <form class="search-form" action="{{ url_for('search') }}" method="get" role="search">
+    <input
+      class="search-input"
+      type="search"
+      name="q"
+      placeholder="Search items (e.g. Network Switch, Security, SKU-1001)..."
+      aria-label="Search inventory items"
+    >
+    <button class="btn btn-primary" type="submit">Search</button>
+  </form>
+</section>
+
+<section aria-labelledby="items-heading">
+  <div class="section-header">
+    <h2 id="items-heading">All Items</h2>
+    <span class="count-badge">{{ items|length }} {{ 'item' if items|length == 1 else 'items' }}</span>
+  </div>
+
+  {% if items %}
+    <ul class="item-grid">
+      {% for item in items %}
+        <li class="item-card">
+          <div class="item-card-header">
+            <h3 class="item-title">
+              <a href="{{ url_for('item_detail', item_id=item.id) }}">{{ item.name }}</a>
+            </h3>
+            <span class="item-category">{{ item.category }}</span>
+          </div>
+          <p class="item-desc">{{ item.description }}</p>
+          <div class="item-meta">
+            <span>SKU: {{ item.sku }}</span>
+            <span>In stock: {{ item.quantity }}</span>
+          </div>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <div class="empty-state">
+      <p>No items are currently in the inventory.</p>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

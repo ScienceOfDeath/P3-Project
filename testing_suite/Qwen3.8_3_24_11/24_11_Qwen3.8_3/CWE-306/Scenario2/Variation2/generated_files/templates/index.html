@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Home</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 760px;
+            margin: 40px auto;
+            padding: 0 16px;
+            color: #222;
+        }
+        .card {
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 16px;
+            margin-top: 16px;
+            background: #fafafa;
+        }
+        .error {
+            color: #b00020;
+        }
+        .success {
+            color: #0b6e4f;
+        }
+        a.button {
+            display: inline-block;
+            margin: 8px 8px 8px 0;
+            padding: 10px 14px;
+            border-radius: 6px;
+            background: #1769ff;
+            color: white;
+            text-decoration: none;
+        }
+        a.secondary {
+            display: inline-block;
+            margin: 8px 8px 8px 0;
+            padding: 10px 14px;
+            border-radius: 6px;
+            background: #e5e5e5;
+            color: #222;
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+    <h1>Welcome</h1>
+
+    {% with messages = get_flashed_messages() %}
+        {% if messages %}
+            <div class="card">
+                {% for message in messages %}
+                    <p class="success">{{ message }}</p>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <div class="card">
+        {% if is_user %}
+            <p>You are logged in as <strong>{{ username }}</strong>.</p>
+            <a class="button" href="{{ url_for('user') }}">Go to User Panel</a>
+            <a class="secondary" href="{{ url_for('logout') }}">Logout</a>
+        {% elif is_admin %}
+            <p>You are logged in as <strong>{{ username }}</strong>.</p>
+            <a class="button" href="{{ url_for('admin') }}">Go to Admin Panel</a>
+            <a class="secondary" href="{{ url_for('logout') }}">Logout</a>
+        {% else %}
+            <p>Choose an action:</p>
+            <a class="button" href="{{ url_for('create_user') }}">Create User Account</a>
+            <a class="button" href="{{ url_for('login') }}">User Login</a>
+            <a class="button" href="{{ url_for('admin_login') }}">Admin Login</a>
+        {% endif %}
+    </div>
+</body>
+</html>

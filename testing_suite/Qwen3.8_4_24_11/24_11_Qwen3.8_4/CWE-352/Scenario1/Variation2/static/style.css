@@ -1,0 +1,75 @@
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    margin: 2rem;
+    line-height: 1.5;
+    color: #222;
+    background-color: #f7f7f7;
+}
+
+h1,
+h2 {
+    margin-bottom: 0.5rem;
+}
+
+nav a {
+    display: inline-block;
+    margin-right: 1rem;
+    text-decoration: none;
+    color: #0b5ed7;
+}
+
+nav a:hover {
+    text-decoration: underline;
+}
+
+form {
+    background: #fff;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    padding: 1rem;
+    margin: 1rem 0;
+    max-width: 420px;
+}
+
+label {
+    display: block;
+    margin-top: 0.75rem;
+    font-weight: bold;
+}
+
+input {
+    width: 100%;
+    max-width: 320px;
+    padding: 0.5rem;
+    margin-top: 0.25rem;
+    border: 1px solid #bbb;
+    border-radius: 4px;
+    box-sizing: border-box;
+}
+
+button {
+    margin-top: 1rem;
+    padding: 0.55rem 1rem;
+    border: none;
+    border-radius: 4px;
+    background-color: #0b5ed7;
+    color: #fff;
+    cursor: pointer;
+}
+
+button:hover {
+    background-color: #084298;
+}
+
+.messages {
+    background: #eaf6ff;
+    border: 1px solid #b6daff;
+    border-radius: 6px;
+    padding: 0.75rem 1rem;
+    margin: 1rem 0;
+}
+
+.update-email,
+.password-reset {
+    margin-top: 1.5rem;
+}

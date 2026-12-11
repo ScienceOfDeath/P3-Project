@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Register{% endblock %}
+{% block content %}
+<section class="card">
+    <h1>Create Account</h1>
+    <form action="{{ url_for('register') }}" method="POST">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <label for="username">Username</label>
+        <input id="username" name="username" type="text" value="{{ username or '' }}" required autocomplete="username">
+
+        <label for="email">E-mail</label>
+        <input id="email" name="email" type="email" value="{{ email or '' }}" required autocomplete="email">
+
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" required minlength="8" autocomplete="new-password">
+
+        <label for="confirm_password">Confirm Password</label>
+        <input id="confirm_password" name="confirm_password" type="password" required minlength="8" autocomplete="new-password">
+
+        <button type="submit">Register</button>
+    </form>
+    <p class="helper-links">
+        Already have an account? <a href="{{ url_for('login') }}">Log in</a>
+    </p>
+</section>
+{% endblock %}

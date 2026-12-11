@@ -1,0 +1,18 @@
+<table class="items">
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Description</th>
+            <th class="num">Quantity</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for item in items %}
+            <tr>
+                <td>{{ item.name }}</td>
+                <td>{{ item.description }}</td>
+                <td class="num">{{ item.quantity }}</td>
+            </tr>
+        {% endfor %}
+    </tbody>
+</table>

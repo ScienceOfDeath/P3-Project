@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Comments · Message Board{% endblock %}
+{% block content %}
+<h1>Comments</h1>
+<p><a href="{{ url_for('index') }}">Write a comment</a></p>
+
+<div id="comments" aria-live="polite">
+    <p class="status">Loading comments…</p>
+</div>
+<noscript><p class="status">JavaScript is required to display comments.</p></noscript>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+{% endblock %}

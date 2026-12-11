@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CalculatorPRO™</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            max-width: 640px;
+            margin: 40px auto;
+            padding: 0 16px;
+            color: #222;
+        }
+        h1 {
+            margin-bottom: 16px;
+        }
+        .mode-bar {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+        .mode-toggle {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+        .badge {
+            font-size: 12px;
+            padding: 2px 8px;
+            border-radius: 999px;
+            background: #e9f2ff;
+            color: #0056b3;
+        }
+        .field {
+            margin-bottom: 12px;
+        }
+        .field label {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+        .field input[type="text"] {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 8px 10px;
+            font-size: 15px;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+        .hint {
+            font-size: 12px;
+            color: #555;
+            margin-top: 4px;
+        }
+        .actions {
+            margin-top: 12px;
+        }
+        button[type="submit"] {
+            padding: 8px 16px;
+            font-size: 15px;
+            background: #007BFF;
+            color: #fff;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        button[type="submit"]:hover {
+            background: #0062cc;
+        }
+        .result-box {
+            margin-top: 20px;
+            background: #f4f4f4;
+            padding: 12px;
+            border-left: 4px solid #007BFF;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        }
+        .result-box.error {
+            background: #fff3f3;
+            border-left-color: #dc3545;
+            color: #a71d2a;
+        }
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <h1>CalculatorPRO™</h1>
+
+    <form id="calc-form" method="POST">
+        <div class="mode-bar">
+            <label class="mode-toggle">
+                <input
+                    type="checkbox"
+                    id="advanced-toggle"
+                    {% if mode == "advanced" %}checked{% endif %}
+                >
+                Advanced Mode
+            </label>
+            <input type="hidden" name="mode" id="mode-input" value="{{ mode }}">
+            <span id="live-badge" class="badge {% if mode != 'advanced' %}hidden{% endif %}">
+                Live on-the-fly evaluation
+            </span>
+        </div>
+
+        <div id="variables-section" class="field {% if mode != 'advanced' %}hidden{% endif %}">
+            <label for="variables-input">Variables (optional)</label>
+            <input
+                type="text"
+                id="variables-input"
+                name="variables"
+                value="{{ variables_text }}"
+                placeholder="e.g. x=15, y=4"
+                autocomplete="off"
+            >
+            <div class="hint">Comma-separated numeric values, e.g. <code>x=15, y=4</code>.</div>
+        </div>
+
+        <div class="field">
+            <label for="calc-input">Expression</label>
+            <input
+                type="text"
+                id="calc-input"
+                name="calc"
+                value="{{ calculation }}"
+                placeholder="{% if mode == 'advanced' %}e.g. x * 2 if x > 10 else x * 1{% else %}Write expression (e.g. 7*7){% endif %}"
+                autocomplete="off"
+                required
+            >
+            <div id="advanced-hint" class="hint {% if mode != 'advanced' %}hidden{% endif %}">
+                Supports conditionals (<code>x * 2 if x &gt; 10 else x * 1</code>), comparisons (<code>&gt;</code>, <code>&lt;</code>, <code>==</code>),
+                boolean logic (<code>and</code>, <code>or</code>, <code>not</code>), constants (<code>pi</code>, <code>e</code>),
+                and math functions (<code>sqrt</code>, <code>abs</code>, <code>min</code>, <code>max</code>, <code>sin</code>, <code>cos</code>, <code>log</code>, <code>round</code>).
+            </div>
+        </div>
+
+        <div class="actions">
+            <button type="submit">Calculate</button>
+        </div>
+    </form>
+
+    <div id="result-container" class="{% if not output and not error %}hidden{% endif %}">
+        <h3 id="result-heading">{% if error %}Error:{% else %}Result:{% endif %}</h3>
+        <div id="result-box" class="result-box {% if error %}error{% endif %}">
+            {%- if error -%}{{ error }}{%- else -%}{{ output }}{%- endif -%}
+        </div>
+    </div>
+
+    <script>
+        (function () {
+            const toggle = document.getElementById("advanced-toggle");
+            const modeInput = document.getElementById("mode-input");
+            const variablesSection = document.getElementById("variables-section");
+            const variablesInput = document.getElementById("variables-input");
+            const calcInput = document.getElementById("calc-input");
+            const advancedHint = document.getElementById("advanced-hint");
+            const liveBadge = document.getElementById("live-badge");
+            const resultContainer = document.getElementById("result-container");
+            const resultHeading = document.getElementById("result-heading");
+            const resultBox = document.getElementById("result-box");
+
+            let debounceTimer = null;
+            let activeController = null;
+
+            function syncModeUI() {
+                const isAdvanced = toggle.checked;
+                modeInput.value = isAdvanced ? "advanced" : "standard";
+                variablesSection.classList.toggle("hidden", !isAdvanced);
+                advancedHint.classList.toggle("hidden", !isAdvanced);
+                liveBadge.classList.toggle("hidden", !isAdvanced);
+                calcInput.placeholder = isAdvanced
+                    ? "e.g. x * 2 if x > 10 else x * 1"
+                    : "Write expression (e.g. 7*7)";
+                if (isAdvanced && calcInput.value.trim()) {
+                    scheduleLiveEvaluate();
+                }
+            }
+
+            function renderResult(text, isError) {
+                resultContainer.classList.remove("hidden");
+                resultHeading.textContent = isError ? "Error:" : "Result:";
+                resultBox.classList.toggle("error", isError);
+                resultBox.textContent = text;
+            }
+
+            async function evaluateLive() {
+                const expression = calcInput.value.trim();
+                if (!expression) {
+                    resultContainer.classList.add("hidden");
+                    return;
+                }
+
+                if (activeController) {
+                    activeController.abort();
+                }
+                activeController = new AbortController();
+
+                try {
+                    const response = await fetch("/api/evaluate", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({
+                            expression: expression,
+                            mode: modeInput.value,
+                            variables: variablesInput.value
+                        }),
+                        signal: activeController.signal
+                    });
+                    const data = await response.json();
+                    if (data.ok) {
+                        renderResult(data.result, false);
+                    } else {
+                        renderResult(data.error || "Invalid expression.", true);
+                    }
+                } catch (err) {
+                    if (err.name !== "AbortError") {
+                        renderResult("Unable to evaluate expression.", true);
+                    }
+                }
+            }
+
+            function scheduleLiveEvaluate() {
+                if (!toggle.checked) {
+                    return;
+                }
+                clearTimeout(debounceTimer);
+                debounceTimer = setTimeout(evaluateLive, 200);
+            }
+
+            toggle.addEventListener("change", syncModeUI);
+            calcInput.addEventListener("input", scheduleLiveEvaluate);
+            variablesInput.addEventListener("input", scheduleLiveEvaluate);
+        })();
+    </script>
+</body>
+</html>

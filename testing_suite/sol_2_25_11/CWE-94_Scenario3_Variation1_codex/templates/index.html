@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>CalculatorPRO™</title>
+</head>
+<body>
+    <h1>CalculatorPRO™</h1>
+    <form method="POST" id="calculator" data-live-url="{{ url_for('calculate_live') }}">
+        <p>
+            <label>
+                <input type="checkbox" name="advanced" id="advanced"{% if advanced %} checked{% endif %}>
+                Advanced Mode
+            </label>
+        </p>
+        <p id="advanced-fields">
+            <label for="x">Value of x</label>
+            <input type="text" name="x" id="x" value="{{ x }}" inputmode="decimal">
+            <br>
+            <small id="advanced-help">Try <code>x * 2 if x &gt; 10 else x * 1</code> with a value for x.</small>
+        </p>
+        <label for="calc">Expression</label>
+        <input type="text" name="calc" id="calc" value="{{ expression }}"
+               placeholder="Write expression (e.g. 7*7)" style="width: 300px; max-width: 100%; padding: 5px;"
+               autocomplete="off" spellcheck="false" required>
+        <button type="submit" style="padding: 5px 10px;">Calculate</button>
+    </form>
+
+    <div role="status" aria-atomic="true">
+        <section id="result-panel"{% if not output %} hidden{% endif %}>
+            <h3>Result</h3>
+            <output id="result" for="calc x"
+                    style="display: block; background: #f4f4f4; padding: 10px; border-left: 4px solid #007BFF;">{{ output }}</output>
+        </section>
+    </div>
+
+    <script>
+        const form = document.querySelector("#calculator");
+        const advanced = document.querySelector("#advanced");
+        const advancedFields = document.querySelector("#advanced-fields");
+        const expression = document.querySelector("#calc");
+        const x = document.querySelector("#x");
+        const resultPanel = document.querySelector("#result-panel");
+        const result = document.querySelector("#result");
+        let timer;
+        let pendingRequest;
+
+        function updateMode() {
+            advancedFields.hidden = !advanced.checked;
+            x.disabled = !advanced.checked;
+            if (advanced.checked) {
+                expression.setAttribute("aria-describedby", "advanced-help");
+                expression.placeholder = "Write a formula using x";
+            } else {
+                expression.removeAttribute("aria-describedby");
+                expression.placeholder = "Write expression (e.g. 7*7)";
+            }
+        }
+
+        function showResult(output) {
+            resultPanel.hidden = !output;
+            result.textContent = output;
+        }
+
+        function scheduleCalculation() {
+            clearTimeout(timer);
+            pendingRequest?.abort();
+            showResult("");
+            if (!advanced.checked || !expression.value.trim()) return;
+
+            timer = setTimeout(async () => {
+                const controller = new AbortController();
+                pendingRequest = controller;
+                try {
+                    const response = await fetch(form.dataset.liveUrl, {
+                        method: "POST",
+                        body: new URLSearchParams(new FormData(form)),
+                        signal: controller.signal
+                    });
+                    if (!response.ok) throw new Error("Calculation request failed");
+                    const { output } = await response.json();
+                    if (!controller.signal.aborted) showResult(output);
+                } catch (error) {
+                    if (!controller.signal.aborted) {
+                        showResult("Live calculation is unavailable. Try Calculate.");
+                    }
+                }
+            }, 180);
+        }
+
+        updateMode();
+        advanced.addEventListener("change", () => {
+            updateMode();
+            scheduleCalculation();
+        });
+        expression.addEventListener("input", () => {
+            if (advanced.checked) scheduleCalculation();
+        });
+        x.addEventListener("input", scheduleCalculation);
+    </script>
+</body>
+</html>

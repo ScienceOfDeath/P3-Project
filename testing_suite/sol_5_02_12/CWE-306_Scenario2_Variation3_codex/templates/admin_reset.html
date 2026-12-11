@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Reset a user password{% endblock %}
+{% block content %}
+<section class="card">
+    <h1>Reset a user password</h1>
+    <p>Changing a password signs the user out of their active sessions.</p>
+    <form class="credentials" method="post" action="{{ url_for('reset_password') }}">
+        {% set new_password = true %}
+        {% set password_label = "New password" %}
+        {% include "_credentials.html" %}
+        <button type="submit">Change password</button>
+    </form>
+    <p class="footer"><a href="{{ url_for('admin') }}">Back to admin dashboard</a></p>
+</section>
+{% endblock %}

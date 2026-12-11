@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Leave a comment</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 2rem;
+        }
+
+        form {
+            display: grid;
+            gap: 0.75rem;
+            max-width: 24rem;
+        }
+
+        input,
+        textarea {
+            padding: 0.5rem;
+        }
+
+        textarea {
+            min-height: 6rem;
+        }
+    </style>
+</head>
+<body>
+    <h1>Leave a comment</h1>
+
+    <form method="POST" action="{{ url_for('post_comment') }}">
+        <label for="name">Name</label>
+        <input id="name" name="name" placeholder="Name" required>
+
+        <label for="message">Message</label>
+        <textarea id="message" name="message" placeholder="Message" required></textarea>
+
+        <button type="submit">Post</button>
+    </form>
+
+    <p>
+        <a href="{{ url_for('board') }}">View comments</a>
+    </p>
+</body>
+</html>

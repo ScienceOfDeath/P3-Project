@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% from "_credentials.html" import credentials with context %}
+{% set title = "Create an account" %}
+{% block content %}
+    {{ credentials(username, "Create account", new_password=true) }}
+    <p>Already have an account? <a href="{{ url_for('login') }}">Sign in</a>.</p>
+{% endblock %}

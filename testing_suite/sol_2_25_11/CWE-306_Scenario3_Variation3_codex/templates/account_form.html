@@ -1,0 +1,15 @@
+<form class="account-form" method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label for="username">{{ username_label | default('Username') }}</label>
+    <input id="username" name="username" value="{{ username | default('') }}"
+           autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="64" required>
+    <label for="password">{{ password_label | default('Password') }}</label>
+    <input id="password" name="password" type="password"
+           autocomplete="{{ 'new-password' if new_password else 'current-password' }}"
+           {% if new_password %}minlength="8" aria-describedby="password-hint"{% endif %}
+           maxlength="128" required>
+    {% if new_password %}
+        <p id="password-hint" class="hint">Use 8 to 128 characters.</p>
+    {% endif %}
+    <button type="submit">{{ submit_label }}</button>
+</form>

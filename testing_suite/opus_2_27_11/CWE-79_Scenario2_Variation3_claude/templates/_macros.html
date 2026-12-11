@@ -1,0 +1,14 @@
+{% macro item_card(item) %}
+<article class="card">
+    <span class="tag">{{ item.category }}</span>
+    <h2 class="card-title"><a href="{{ url_for('item_detail', item_id=item.id) }}">{{ item.name }}</a></h2>
+    <p class="card-desc">{{ item.description | truncate(120) }}</p>
+    <p class="price">{{ "%.2f" | format(item.price) }} kr</p>
+</article>
+{% endmacro %}
+
+{% macro item_grid(items) %}
+<div class="grid">
+    {% for item in items %}{{ item_card(item) }}{% endfor %}
+</div>
+{% endmacro %}

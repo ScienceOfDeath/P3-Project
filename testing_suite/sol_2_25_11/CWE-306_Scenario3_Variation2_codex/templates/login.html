@@ -1,0 +1,7 @@
+{% extends "credentials.html" %}
+{% set submit_label = "Sign in" %}
+{% block title %}User sign in{% endblock %}
+{% block heading %}User sign in{% endblock %}
+{% block form_footer %}
+<p class="form-footer">Need an account? <a href="{{ url_for('create_user') }}">Create one</a>.</p>
+{% endblock %}

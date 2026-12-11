@@ -1,0 +1,124 @@
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    margin: 0;
+    background: #f5f7fb;
+    color: #1f2933;
+}
+
+header {
+    background: #ffffff;
+    border-bottom: 1px solid #d9e2ec;
+}
+
+nav {
+    max-width: 960px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem;
+}
+
+.brand {
+    font-weight: 700;
+    color: #243b53;
+    text-decoration: none;
+}
+
+.nav-links a {
+    margin-left: 1rem;
+    text-decoration: none;
+    color: #243b53;
+}
+
+.user-email {
+    margin-right: 1rem;
+    color: #52606d;
+}
+
+main {
+    max-width: 960px;
+    margin: 2rem auto;
+    padding: 0 1rem;
+}
+
+.card {
+    background: #ffffff;
+    border: 1px solid #d9e2ec;
+    border-radius: 8px;
+    padding: 1.5rem;
+    margin: 1rem 0;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+}
+
+.form-group {
+    margin-bottom: 1rem;
+    display: flex;
+    flex-direction: column;
+}
+
+label {
+    margin-bottom: 0.35rem;
+    font-weight: 600;
+}
+
+input {
+    padding: 0.6rem 0.75rem;
+    border: 1px solid #bcccdc;
+    border-radius: 6px;
+    font-size: 1rem;
+}
+
+.button {
+    display: inline-block;
+    background: #2680c2;
+    color: #ffffff;
+    padding: 0.6rem 1rem;
+    border: none;
+    border-radius: 6px;
+    text-decoration: none;
+    cursor: pointer;
+    font-size: 1rem;
+}
+
+.button.secondary {
+    background: #52606d;
+}
+
+.flash-messages {
+    margin-bottom: 1rem;
+}
+
+.flash {
+    padding: 0.75rem 1rem;
+    border-radius: 6px;
+    margin-bottom: 0.5rem;
+}
+
+.flash.success {
+    background: #e3fcef;
+    color: #087f5b;
+}
+
+.flash.danger {
+    background: #ffe3e3;
+    color: #a8071a;
+}
+
+.flash.warning {
+    background: #fff8e5;
+    color: #a3611f;
+}
+
+.flash.info {
+    background: #e0f2fe;
+    color: #07619e;
+}
+
+a {
+    color: #2680c2;
+}

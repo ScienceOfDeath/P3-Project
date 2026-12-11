@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Welcome{% endblock %}
+{% block content %}
+    <h1>Welcome!</h1>
+    <div class="card">
+        {% if current_user %}
+            <p>You are logged in as <strong>{{ current_user.username }}</strong>.</p>
+        {% else %}
+            <p>Log in to your account or create a new one.</p>
+            <div class="actions">
+                <a class="button" href="{{ url_for('login') }}">Log in</a>
+                <a class="button secondary" href="{{ url_for('create_user') }}">Create account</a>
+            </div>
+        {% endif %}
+    </div>
+{% endblock %}

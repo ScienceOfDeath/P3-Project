@@ -1,0 +1,32 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Account{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header>
+        <nav aria-label="Main navigation">
+            <a href="{{ url_for('accounts.index') }}">Home</a>
+            {% if g.user %}
+                <a href="{{ url_for('accounts.user') }}">Profile</a>
+                <form action="{{ url_for('accounts.logout') }}" method="post">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button class="nav-button">Sign out</button>
+                </form>
+            {% else %}
+                <a href="{{ url_for('accounts.login') }}">Sign in</a>
+            {% endif %}
+        </nav>
+    </header>
+    <main>
+        {% for message in get_flashed_messages() %}
+            <p class="notice" role="status">{{ message }}</p>
+        {% endfor %}
+        {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+        {% block content %}{% endblock %}
+    </main>
+</body>
+</html>

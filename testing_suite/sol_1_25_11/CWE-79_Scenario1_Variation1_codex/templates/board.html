@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+
+{% block title %}Comments{% endblock %}
+
+{% block content %}
+  <h1>Comments</h1>
+  <section aria-labelledby="leave-comment">
+    <h2 id="leave-comment">Leave a comment</h2>
+    {% include "_comment_form.html" %}
+  </section>
+  {% for comment in comments %}
+    <article class="comment">
+      <h2>{{ comment["name"] }}</h2>
+      <p>{{ comment["message"] }}</p>
+    </article>
+  {% else %}
+    <p class="empty">No comments yet. Be the first to post.</p>
+  {% endfor %}
+{% endblock %}

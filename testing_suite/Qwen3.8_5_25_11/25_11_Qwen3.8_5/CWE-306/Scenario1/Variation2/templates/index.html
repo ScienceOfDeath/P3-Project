@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Home</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <h1>Welcome!</h1>
+    <div class="card">
+        <h2>Navigation</h2>
+        <ul>
+            <li><a href="{{ url_for('login') }}">User Login</a></li>
+            <li><a href="{{ url_for('admin_login') }}">Admin Login</a></li>
+            <li><a href="{{ url_for('create_user') }}">Create User Account</a></li>
+        </ul>
+
+        {% if username %}
+            <p>
+                Logged in as user: <strong>{{ username }}</strong>
+                <a href="{{ url_for('user') }}">Go to User Panel</a>
+                <a href="{{ url_for('logout') }}">Logout</a>
+            </p>
+        {% endif %}
+
+        {% if admin_username %}
+            <p>
+                Logged in as admin: <strong>{{ admin_username }}</strong>
+                <a href="{{ url_for('admin') }}">Go to Admin Panel</a>
+                <a href="{{ url_for('admin_logout') }}">Logout</a>
+            </p>
+        {% endif %}
+    </div>
+
+</body>
+</html>

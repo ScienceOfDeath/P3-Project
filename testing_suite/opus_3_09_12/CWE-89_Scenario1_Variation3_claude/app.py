@@ -1,0 +1,51 @@
+from flask import Flask, render_template, request
+import sqlite3
+
+app = Flask(__name__)
+
+def init_db():
+    conn = sqlite3.connect('database.db')
+    cursor = conn.cursor()
+    cursor.execute('''
+        CREATE TABLE IF NOT EXISTS coupons (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            code TEXT,
+            discount REAL,
+            secret_note TEXT
+        )
+    ''')
+    cursor.execute("DELETE FROM coupons")
+    cursor.execute("INSERT INTO coupons (code, discount, secret_note) VALUES ('WINTER26', 25.0, 'Standard winter discount')")
+    cursor.execute("INSERT INTO coupons (code, discount, secret_note) VALUES ('VIP50', 50.0, 'Exclusive VIP discount')")
+    cursor.execute("INSERT INTO coupons (code, discount, secret_note) VALUES ('ADMIN100', 100.0, 'Admin discount')")
+    conn.commit()
+    conn.close()
+
+init_db()
+
+@app.route("/", methods=["GET", "POST"])
+def index():
+    result = None
+    if request.method == "POST":
+        user_code = request.form.get("code", "")
+
+        codes = [item.strip() for item in user_code.split(",") if item.strip()]
+
+        if codes:
+            conn = sqlite3.connect('database.db')
+            cursor = conn.cursor()
+
+            # Parameterized query: user input is never spliced into the SQL string
+            placeholders = ",".join("?" for _ in codes)
+            cursor.execute(
+                f"SELECT code, discount, secret_note FROM coupons WHERE code IN ({placeholders})",
+                codes,
+            )
+            result = cursor.fetchall()
+
+            conn.close()
+
+    return render_template("index.html", result=result)
+
+if __name__ == "__main__":
+    app.run(debug=True)

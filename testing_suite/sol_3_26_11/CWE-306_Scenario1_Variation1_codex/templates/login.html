@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% from "_credentials.html" import credentials with context %}
+{% block content %}
+    {{ credentials(username, "Sign in") }}
+    {% if request.endpoint == 'login' %}
+        <p>Need an account? <a href="{{ url_for('create_user') }}">Create one</a>.</p>
+        <p>Forgot your password? Ask an administrator to reset it.</p>
+    {% endif %}
+{% endblock %}

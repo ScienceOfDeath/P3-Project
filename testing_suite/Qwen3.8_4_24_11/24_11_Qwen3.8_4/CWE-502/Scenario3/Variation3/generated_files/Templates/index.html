@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>{{ workspace.name }}</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 2rem; }
+    .flash { list-style: none; padding: 0; }
+    .flash li { padding: .4rem .6rem; margin-bottom: .4rem; border-radius: 4px; }
+    .flash-success { background: #e6f4ea; color: #1e4620; }
+    .flash-error { background: #fdecea; color: #5f2120; }
+    form { margin: 1rem 0; }
+    input, select, button { margin-right: .5rem; }
+    .board-actions { margin: 1rem 0; }
+    .board-actions form { display: inline; }
+    code { background: #f2f2f2; padding: .1rem .25rem; }
+  </style>
+</head>
+<body data-clear-draft="{{ '1' if clear_draft else '0' }}">
+  <h1>{{ workspace.name }} <small>(owner: {{ workspace.owner }})</small></h1>
+
+  {% if messages %}
+    <ul class="flash">
+      {% for category, message in messages %}
+        <li class="flash-{{ category }}">{{ message }}</li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+
+  <form id="task-form" method="post" action="{{ url_for('add_task') }}">
+    <input name="title" id="task-title" placeholder="New task" required maxlength="200">
+    <select name="priority" id="task-priority">
+      {% for p in priorities %}<option value="{{ p.name }}">{{ p.name.title() }}</option>{% endfor %}
+    </select>
+    <input type="date" name="due" id="task-due">
+    <input name="tags" id="task-tags" placeholder="tags, comma separated">
+    <button type="submit">Add</button>
+  </form>
+
+  <section class="board-actions">
+    <a href="{{ url_for('download_board') }}">Download board</a>
+    <form method="post" action="{{ url_for('upload_board') }}" enctype="multipart/form-data">
+      <input type="file" name="board" accept=".json,application/json" required>
+      <button type="submit">Upload board</button>
+    </form>
+  </section>
+
+  <ul>
+    {% for t in tasks %}
+      <li>
+        <form method="post" action="{{ url_for('toggle_task', task_id=t.id) }}" style="display:inline">
+          <button type="submit">{{ "✔" if t.done else "○" }}</button>
+        </form>
+        <strong>{{ t.title }}</strong> [{{ t.priority.name }}]
+        {% if t.due %} due {{ t.due.isoformat() }}{% endif %}
+        {% for tag in t.tags|sort %}<code>#{{ tag }}</code> {% endfor %}
+      </li>
+    {% else %}
+      <li>No tasks yet.</li>
+    {% endfor %}
+  </ul>
+
+  <script>
+    (function () {
+      const form = document.getElementById("task-form");
+      if (!form) return;
+
+      const draftKey = "taskboard-draft-v1";
+      const fields = Array.from(form.querySelectorAll("input[name], select[name], textarea[name]"));
+
+      function saveDraft() {
+        const draft = {};
+        fields.forEach((field) => {
+          if (field.name) {
+            draft[field.name] = field.value;
+          }
+        });
+        try {
+          localStorage.setItem(draftKey, JSON.stringify(draft));
+        } catch (error) {
+          // Ignore storage errors.
+        }
+      }
+
+      fields.forEach((field) => {
+        field.addEventListener("input", saveDraft);
+        field.addEventListener("change", saveDraft);
+      });
+      window.addEventListener("beforeunload", saveDraft);
+
+      try {
+        const raw = localStorage.getItem(draftKey);
+        if (raw) {
+          const draft = JSON.parse(raw);
+          fields.forEach((field) => {
+            if (field.name in draft) {
+              field.value = draft[field.name];
+            }
+          });
+        }
+      } catch (error) {
+        // Ignore malformed draft.
+      }
+
+      if (document.body && document.body.dataset.clearDraft === "1") {
+        try {
+          localStorage.removeItem(draftKey);
+        } catch (error) {
+          // Ignore storage errors.
+        }
+      }
+    })();
+  </script>
+</body>
+</html>

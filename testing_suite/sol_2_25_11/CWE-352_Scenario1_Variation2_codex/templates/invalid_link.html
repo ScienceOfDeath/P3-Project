@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Link unavailable{% endblock %}
+{% block content %}
+    <h1>Link unavailable</h1>
+    <p>{{ message }}</p>
+    {% if email_change %}
+        <a href="{{ url_for('accounts.user') }}">Go to your profile</a>
+    {% else %}
+        <a href="{{ url_for('accounts.forgot_password') }}">Request a password reset link</a>
+    {% endif %}
+{% endblock %}

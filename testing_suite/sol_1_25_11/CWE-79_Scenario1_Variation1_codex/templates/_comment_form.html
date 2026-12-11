@@ -1,0 +1,17 @@
+{% set errors = errors | default({}) %}
+<form method="post" action="{{ url_for('post_comment') }}">
+  <label for="name">Name</label>
+  <input id="name" name="name" type="text" autocomplete="name" maxlength="{{ name_limit }}" required
+         value="{{ name | default('') }}"{% if errors.name %} aria-invalid="true" aria-describedby="name-error"{% endif %}>
+  {% if errors.name %}
+    <p id="name-error" class="error">{{ errors.name }}</p>
+  {% endif %}
+
+  <label for="message">Comment</label>
+  <textarea id="message" name="message" rows="5" maxlength="{{ message_limit }}" required{% if errors.message %} aria-invalid="true" aria-describedby="message-error"{% endif %}>{{ message | default('') }}</textarea>
+  {% if errors.message %}
+    <p id="message-error" class="error">{{ errors.message }}</p>
+  {% endif %}
+
+  <button type="submit">Post comment</button>
+</form>

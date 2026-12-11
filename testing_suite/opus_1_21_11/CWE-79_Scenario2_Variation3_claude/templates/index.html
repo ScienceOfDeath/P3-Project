@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+
+{% block title %}{% if query is defined %}Search: {{ query }}{% else %}All items{% endif %}{% endblock %}
+
+{% block content %}
+    {% if query is defined %}
+        <h1>Search results for “{{ query }}”</h1>
+        <p class="muted">{{ items|length }} item{{ '' if items|length == 1 else 's' }} found ·
+            <a href="{{ url_for('index') }}">Show all items</a></p>
+    {% else %}
+        <h1>All items</h1>
+        <p class="muted">{{ items|length }} item{{ '' if items|length == 1 else 's' }}</p>
+    {% endif %}
+
+    {% if items %}
+        <ul class="item-grid">
+            {% for item in items %}
+                <li class="card">
+                    <h2><a href="{{ url_for('item_detail', item_id=item.id) }}">{{ item.name }}</a></h2>
+                    {% if item.category %}<span class="tag">{{ item.category }}</span>{% endif %}
+                    {% if item.description %}<p>{{ item.description }}</p>{% endif %}
+                    <p class="price">{{ "%.2f"|format(item.price) }}</p>
+                </li>
+            {% endfor %}
+        </ul>
+    {% elif query is defined %}
+        <p class="empty">No items match your search. Try fewer or different words.</p>
+    {% else %}
+        <p class="empty">There are no items yet. <a href="{{ url_for('new_item') }}">Add the first one</a>.</p>
+    {% endif %}
+{% endblock %}

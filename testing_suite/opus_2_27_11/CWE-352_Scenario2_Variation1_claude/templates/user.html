@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}User{% endblock %}
+{% block content %}
+    <h1>User Page</h1>
+    <p class="balance">Balance: <strong>${{ g.user.balance_cents | money }}</strong></p>
+
+    <div class="transfer-funds card">
+        <h2>Transfer Funds</h2>
+        <form method="post" action="{{ url_for('transfer') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="request_id" value="{{ request_id }}">
+            <label>Recipient username
+                <input name="recipient" required autocomplete="off">
+            </label>
+            <label>Amount ($, max {{ limit_cents | money }})
+                <input name="amount" required inputmode="decimal"
+                       pattern="\d+(\.\d{1,2})?" placeholder="0.00">
+            </label>
+            <label>Note (optional)
+                <input name="note" maxlength="140">
+            </label>
+            <button type="submit">Send</button>
+        </form>
+    </div>
+
+    <div class="history">
+        <h2>Recent Transfers</h2>
+        {% if history %}
+            <table>
+                <thead><tr><th>Date</th><th>Details</th><th>Note</th><th class="num">Amount</th></tr></thead>
+                <tbody>
+                {% for t in history %}
+                    <tr>
+                        <td>{{ t.created_at }}</td>
+                        <td>{% if t.outgoing %}To {{ t.recipient }}{% else %}From {{ t.sender }}{% endif %}</td>
+                        <td>{{ t.note }}</td>
+                        <td class="num {{ 'out' if t.outgoing else 'in' }}">
+                            {{ '-' if t.outgoing else '+' }}${{ t.amount_cents | money }}
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <p>No transfers yet.</p>
+        {% endif %}
+    </div>
+{% endblock %}

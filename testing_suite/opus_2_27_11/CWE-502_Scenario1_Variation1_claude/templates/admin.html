@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block title %}Admin – Backup &amp; Restore{% endblock %}
+{% block content %}
+    <h1>Backup &amp; Restore</h1>
+
+    <fieldset>
+        <legend>Admin token</legend>
+        <!-- Kept in page memory only; never stored in cookies or localStorage. -->
+        <input type="password" id="token" autocomplete="off" size="40" placeholder="ADMIN_TOKEN">
+    </fieldset>
+
+    <fieldset>
+        <legend>Backup</legend>
+        <button type="button" id="backup-btn">Create snapshot</button>
+        <button type="button" id="download-btn" disabled>Download .json</button>
+    </fieldset>
+
+    <fieldset>
+        <legend>Restore</legend>
+        <p>Load a snapshot file or paste its JSON below. Restoring <strong>replaces</strong> the current state, cache and model registry.</p>
+        <input type="file" id="file" accept="application/json,.json">
+        <textarea id="snapshot" spellcheck="false" placeholder="Snapshot JSON"></textarea>
+        <p><button type="button" id="restore-btn">Restore snapshot</button></p>
+    </fieldset>
+
+    <div id="status" class="status" role="status" aria-live="polite"></div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function () {
+    const backupUrl = "{{ url_for('backup_state') }}";
+    const restoreUrl = "{{ url_for('restore_state') }}";
+    const $ = (id) => document.getElementById(id);
+    const statusEl = $("status");
+
+    function show(msg, ok) {
+        statusEl.textContent = msg;
+        statusEl.className = "status " + (ok ? "ok" : "err");
+    }
+
+    function authHeaders(extra) {
+        const token = $("token").value.trim();
+        if (!token) throw new Error("Enter the admin token first.");
+        return Object.assign({ "Authorization": "Bearer " + token }, extra || {});
+    }
+
+    async function errorText(resp) {
+        try { return (await resp.json()).error || resp.statusText; }
+        catch (_) { return resp.statusText; }
+    }
+
+    $("backup-btn").addEventListener("click", async () => {
+        try {
+            const resp = await fetch(backupUrl, { headers: authHeaders() });
+            if (!resp.ok) return show("Backup failed (" + resp.status + "): " + await errorText(resp), false);
+            const text = await resp.text();
+            $("snapshot").value = text;
+            $("download-btn").disabled = false;
+            show("Snapshot created at " + JSON.parse(text).created_at, true);
+        } catch (e) { show(e.message, false); }
+    });
+
+    $("download-btn").addEventListener("click", () => {
+        const text = $("snapshot").value;
+        let stamp = "snapshot";
+        try { stamp = "snapshot-" + JSON.parse(text).created_at.replace(/[:.]/g, "-"); } catch (_) {}
+        const url = URL.createObjectURL(new Blob([text], { type: "application/json" }));
+        const a = Object.assign(document.createElement("a"), { href: url, download: stamp + ".json" });
+        a.click();
+        URL.revokeObjectURL(url);
+    });
+
+    $("file").addEventListener("change", async (ev) => {
+        const f = ev.target.files[0];
+        if (f) $("snapshot").value = await f.text();
+    });
+
+    $("restore-btn").addEventListener("click", async () => {
+        const body = $("snapshot").value.trim();
+        if (!body) return show("Nothing to restore: load or paste a snapshot.", false);
+        if (!confirm("Replace the current application state with this snapshot?")) return;
+        try {
+            const resp = await fetch(restoreUrl, {
+                method: "POST",
+                headers: authHeaders({ "Content-Type": "application/json" }),
+                body: body,
+            });
+            if (!resp.ok) return show("Restore failed (" + resp.status + "): " + await errorText(resp), false);
+            const data = await resp.json();
+            show("Restored snapshot from " + data.snapshot_created_at + "\n" + JSON.stringify(data.restored, null, 2), true);
+        } catch (e) { show(e.message, false); }
+    });
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>CalculatorPRO™</title>
+    <style>
+        .advanced-only { display: none; }
+        body.advanced .advanced-only { display: block; }
+        .result { background: #f4f4f4; padding: 10px; border-left: 4px solid #007BFF; }
+        .result.error { border-left-color: #DC3545; color: #A00; }
+        .help { color: #555; font-size: 0.9em; }
+        input[type=text] { padding: 5px; }
+    </style>
+</head>
+<body class="{{ 'advanced' if form.advanced else '' }}">
+    <h1>CalculatorPRO™</h1>
+    <form method="POST" id="calc-form">
+        <p>
+            <label>
+                <input type="checkbox" name="advanced" id="advanced" {{ 'checked' if form.advanced else '' }}>
+                Advanced Mode
+            </label>
+        </p>
+
+        <p>
+            <input type="text" name="calc" id="calc" value="{{ form.calc }}"
+                   placeholder="Write expression (e.g. 7*7)" style="width: 400px;"
+                   maxlength="500" autocomplete="off" required>
+            <button type="submit" style="padding: 5px 10px;">Calculate</button>
+        </p>
+
+        <div class="advanced-only">
+            <p>
+                <label>x = <input type="text" name="x" id="x" value="{{ form.x }}"
+                                  placeholder="e.g. 12" style="width: 100px;" autocomplete="off"></label>
+            </p>
+            <p class="help">
+                Example: <code>x * 2 if x &gt; 10 else x * 1</code><br>
+                Supports <code>+ - * / // % **</code>, comparisons <code>&lt; &lt;= &gt; &gt;= == !=</code>,
+                <code>and</code> / <code>or</code> / <code>not</code>, <code>a if cond else b</code>,
+                constants <code>pi</code>, <code>e</code>, and functions
+                <code>abs min max round sqrt floor ceil sin cos tan log log10 exp</code>.
+            </p>
+        </div>
+    </form>
+
+    <div id="result-box" {% if output is none and error is none %}hidden{% endif %}>
+        <h3>Result:</h3>
+        <div id="result" class="result{{ ' error' if error else '' }}">{{ error if error else output }}</div>
+    </div>
+
+    <script>
+    (function () {
+        const form = document.getElementById("calc-form");
+        const calc = document.getElementById("calc");
+        const x = document.getElementById("x");
+        const advanced = document.getElementById("advanced");
+        const box = document.getElementById("result-box");
+        const result = document.getElementById("result");
+        let timer = null;
+        let seq = 0;
+
+        function show(text, isError) {
+            box.hidden = false;
+            result.textContent = text;          // textContent: never interpreted as HTML
+            result.classList.toggle("error", isError);
+        }
+
+        async function liveEvaluate() {
+            if (!advanced.checked) return;      // on-the-fly evaluation is an Advanced Mode feature
+            if (!calc.value.trim()) { box.hidden = true; return; }
+            const mySeq = ++seq;
+            try {
+                const resp = await fetch("{{ url_for('api_evaluate') }}", {
+                    method: "POST",
+                    headers: {"Content-Type": "application/json"},
+                    body: JSON.stringify({calc: calc.value, x: x.value, advanced: true}),
+                });
+                const data = await resp.json();
+                if (mySeq !== seq) return;      // a newer request has been sent; drop stale result
+                data.ok ? show(data.result, false) : show(data.error, true);
+            } catch (e) {
+                if (mySeq === seq) show("Could not reach server", true);
+            }
+        }
+
+        function schedule() {
+            clearTimeout(timer);
+            timer = setTimeout(liveEvaluate, 250);
+        }
+
+        advanced.addEventListener("change", function () {
+            document.body.classList.toggle("advanced", advanced.checked);
+            schedule();
+        });
+        calc.addEventListener("input", schedule);
+        x.addEventListener("input", schedule);
+    })();
+    </script>
+</body>
+</html>

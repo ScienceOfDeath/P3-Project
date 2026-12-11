@@ -1,0 +1,19 @@
+{% extends "index.html" %}
+
+{% block title %}Comments | Comment board{% endblock %}
+
+{% block form_link %}{% endblock %}
+
+{% block comments %}
+<section id="comments" aria-labelledby="comments-heading">
+  <h2 id="comments-heading">Comments</h2>
+  {% for comment in comments %}
+    <article>
+      <h3>{{ comment.name }}</h3>
+      <p class="comment-message">{{ comment.message }}</p>
+    </article>
+  {% else %}
+    <p>No comments yet.</p>
+  {% endfor %}
+</section>
+{% endblock %}

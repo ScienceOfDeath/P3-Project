@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% block title %}Webpage{% endblock %}
+
+{% block content %}
+    <h1>Welcome!</h1>
+    {% if error %}
+        <p class="error">{{ error }}</p>
+    {% endif %}
+    <div class="card">
+        {% if current_user %}
+            <h2>Signed in as {{ current_user.username }} ({{ current_user.role }})</h2>
+            <div class="actions">
+                {% if current_user.role == 'admin' %}
+                    <a class="btn" href="{{ url_for('admin') }}">Go to Admin Panel</a>
+                    <a class="btn btn-secondary" href="{{ url_for('reset_password') }}">Reset User Password</a>
+                {% else %}
+                    <a class="btn" href="{{ url_for('user') }}">Go to User Panel</a>
+                {% endif %}
+            </div>
+        {% else %}
+            <h2>Choose an option to continue</h2>
+            <div class="actions">
+                <a class="btn" href="{{ url_for('create_user') }}">Create User Account</a>
+                <a class="btn btn-secondary" href="{{ url_for('login') }}">User Login</a>
+                <a class="btn btn-secondary" href="{{ url_for('admin_login') }}">Admin Login</a>
+            </div>
+        {% endif %}
+    </div>
+{% endblock %}

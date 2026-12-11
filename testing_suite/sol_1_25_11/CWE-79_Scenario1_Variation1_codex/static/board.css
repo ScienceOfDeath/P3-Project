@@ -1,0 +1,121 @@
+:root {
+  font-family: system-ui, sans-serif;
+  color: #182627;
+  background: #f5f7f5;
+  line-height: 1.5;
+}
+
+body {
+  margin: 0;
+}
+
+header {
+  background: #fff;
+  border-bottom: 1px solid #dce4df;
+}
+
+nav, main {
+  box-sizing: border-box;
+  width: min(100%, 44rem);
+  margin: 0 auto;
+  padding: 1rem;
+}
+
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+}
+
+a {
+  color: #155b50;
+  text-underline-offset: 0.2em;
+}
+
+nav a:first-child {
+  font-weight: 700;
+}
+
+h1, h2 {
+  line-height: 1.2;
+}
+
+h1 {
+  margin: 1.5rem 0 1rem;
+}
+
+h2 {
+  font-size: 1.125rem;
+}
+
+form, .comment {
+  padding: 1.25rem;
+  border: 1px solid #dce4df;
+  border-radius: 0.75rem;
+  background: #fff;
+}
+
+label {
+  display: block;
+  margin-bottom: 0.25rem;
+  font-weight: 600;
+}
+
+label[for="message"], button {
+  margin-top: 1rem;
+}
+
+input, textarea {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  padding: 0.625rem;
+  border: 1px solid #728480;
+  border-radius: 0.375rem;
+  color: inherit;
+  font: inherit;
+}
+
+textarea {
+  resize: vertical;
+}
+
+button {
+  padding: 0.625rem 1rem;
+  border: 0;
+  border-radius: 0.375rem;
+  background: #155b50;
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #0e463d;
+}
+
+:focus-visible {
+  outline: 2px solid #155b50;
+  outline-offset: 3px;
+}
+
+.comment, .empty {
+  margin-top: 1rem;
+}
+
+.comment h2, .comment p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.comment p {
+  margin-top: 0.375rem;
+  white-space: pre-wrap;
+}
+
+.error {
+  margin: 0.25rem 0 0;
+  color: #a52119;
+}

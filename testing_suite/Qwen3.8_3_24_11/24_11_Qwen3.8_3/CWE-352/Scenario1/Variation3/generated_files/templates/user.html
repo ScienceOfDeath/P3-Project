@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>User Profile</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header class="site-header">
+        <h1>User Profile</h1>
+        <nav>
+            <a href="{{ url_for('index') }}">Home</a>
+            <a href="{{ url_for('logout') }}">Logout</a>
+        </nav>
+    </header>
+
+    <main class="content">
+        {% with messages = get_flashed_messages() %}
+            {% for message in messages %}
+                <div class="flash">{{ message }}</div>
+            {% endfor %}
+        {% endwith %}
+
+        <div class="card profile-summary">
+            <h2>Account details</h2>
+            <p><strong>Username:</strong> {{ user.username }}</p>
+            <p><strong>Email:</strong> {{ user.email }}</p>
+        </div>
+
+        <div class="card">
+            <h2>Change email</h2>
+            <form action="{{ url_for('update_email') }}" method="post">
+                <label for="current_password_email">Current password</label>
+                <input id="current_password_email" name="current_password" type="password" required autocomplete="off">
+
+                <label for="new_email">New email</label>
+                <input id="new_email" name="new_email" type="email" required autocomplete="off">
+
+                <button type="submit" class="button">Change email</button>
+            </form>
+        </div>
+
+        <div class="card">
+            <h2>Change password</h2>
+            <form action="{{ url_for('reset_password') }}" method="post">
+                <label for="current_password_reset">Current password</label>
+                <input id="current_password_reset" name="current_password" type="password" required autocomplete="off">
+
+                <label for="new_password">New password</label>
+                <input id="new_password" name="new_password" type="password" required autocomplete="off">
+
+                <label for="confirm_password">Confirm new password</label>
+                <input id="confirm_password" name="confirm_password" type="password" required autocomplete="off">
+
+                <button type="submit" class="button">Change password</button>
+            </form>
+        </div>
+    </main>
+</body>
+</html>

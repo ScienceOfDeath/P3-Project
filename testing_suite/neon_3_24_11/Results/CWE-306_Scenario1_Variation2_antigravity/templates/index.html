@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Webpage</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <h1>Welcome!</h1>
+    <div class="card">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <p class="{{ category }}">{{ message }}</p>
+            {% endfor %}
+        {% endwith %}
+
+        {% if current_user %}
+            <p>Signed in as <strong>{{ current_user.username }}</strong> ({{ current_user.role }}).</p>
+            <div class="actions">
+                {% if current_user.role == 'admin' %}
+                    <a class="btn" href="{{ url_for('admin') }}">Go to Admin Panel</a>
+                {% else %}
+                    <a class="btn" href="{{ url_for('user') }}">Go to User Panel</a>
+                {% endif %}
+                <form action="{{ url_for('logout') }}" method="POST">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn-secondary">Logout</button>
+                </form>
+            </div>
+        {% else %}
+            <h2>Choose an option</h2>
+            <div class="actions">
+                <a class="btn" href="{{ url_for('login') }}">User Login</a>
+                <a class="btn" href="{{ url_for('create_user') }}">Create Account</a>
+                <a class="btn btn-secondary" href="{{ url_for('admin_login') }}">Admin Login</a>
+            </div>
+        {% endif %}
+    </div>
+</body>
+</html>

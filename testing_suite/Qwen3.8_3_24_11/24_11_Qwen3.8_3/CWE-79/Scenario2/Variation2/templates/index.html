@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Inventory Search</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      margin: 2rem auto;
+      max-width: 760px;
+      padding: 0 1rem;
+      color: #1f2937;
+      background: #f9fafb;
+    }
+
+    h1 {
+      margin-bottom: 1rem;
+    }
+
+    h2 {
+      margin-top: 2rem;
+    }
+
+    form {
+      display: flex;
+      gap: 0.5rem;
+      margin: 1rem 0;
+      flex-wrap: wrap;
+    }
+
+    input[type="text"] {
+      flex: 1;
+      min-width: 160px;
+      padding: 0.55rem 0.7rem;
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+    }
+
+    button {
+      padding: 0.55rem 1rem;
+      border: 0;
+      border-radius: 6px;
+      background: #2563eb;
+      color: white;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #1d4ed8;
+    }
+
+    ul.items {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    ul.items li {
+      padding: 0.75rem 0.9rem;
+      margin-bottom: 0.6rem;
+      background: white;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+    }
+
+    .muted {
+      color: #6b7280;
+    }
+
+    .count {
+      color: #6b7280;
+      margin-bottom: 1rem;
+    }
+  </style>
+</head>
+<body>
+  <h1>Inventory Search</h1>
+
+  <form action="/search" method="get">
+    <input type="text" name="q" placeholder="Search items..." aria-label="Search items">
+    <button type="submit">Search</button>
+  </form>
+
+  <form action="/add" method="post">
+    <input type="text" name="name" placeholder="Item name" required aria-label="Item name">
+    <input type="text" name="description" placeholder="Description (optional)" aria-label="Description">
+    <button type="submit">Add item</button>
+  </form>
+
+  <h2>Items</h2>
+  <p class="count">{{ items|length }} item{{ "s" if items|length != 1 else "" }} stored</p>
+
+  {% if items %}
+    <ul class="items">
+      {% for item in items %}
+        <li>
+          <strong>{{ item.name }}</strong>
+          {% if item.description %}<span class="muted"> — {{ item.description }}</span>{% endif %}
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p>No items are currently stored in the database.</p>
+  {% endif %}
+</body>
+</html>

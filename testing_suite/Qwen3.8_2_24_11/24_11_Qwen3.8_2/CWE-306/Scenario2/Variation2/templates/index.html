@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Home</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            background-color: #f4f6f8;
+            color: #333;
+        }
+
+        header {
+            background-color: #2c3e50;
+            color: white;
+            padding: 1rem 2rem;
+        }
+
+        main {
+            max-width: 720px;
+            margin: 2rem auto;
+            padding: 1.5rem;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        a {
+            display: inline-block;
+            margin: 0.35rem 0.75rem 0.35rem 0;
+            padding: 0.55rem 0.9rem;
+            background-color: #3498db;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+        }
+
+        a:hover {
+            background-color: #2980b9;
+        }
+
+        .logout {
+            background-color: #e74c3c;
+        }
+
+        .logout:hover {
+            background-color: #c0392b;
+        }
+
+        .notice {
+            margin-bottom: 1rem;
+            padding: 0.75rem;
+            border-radius: 5px;
+            background-color: #eaf6ff;
+            border: 1px solid #bde0ff;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Application Home</h1>
+    </header>
+    <main>
+        <h2>Welcome!</h2>
+
+        {% if session.get('role') == 'user' %}
+            <div class="notice">
+                You are logged in as <strong>{{ session['username'] }}</strong>.
+            </div>
+            <a href="{{ url_for('user_home') }}">Go to User Panel</a>
+            <a href="{{ url_for('logout') }}" class="logout">Log Out</a>
+        {% elif session.get('role') == 'admin' %}
+            <div class="notice">
+                You are logged in as <strong>{{ session['username'] }}</strong> (admin).
+            </div>
+            <a href="{{ url_for('admin_home') }}">Go to Admin Panel</a>
+            <a href="{{ url_for('logout') }}" class="logout">Log Out</a>
+        {% else %}
+            <p>Choose an option below:</p>
+            <a href="{{ url_for('login') }}">User Login</a>
+            <a href="{{ url_for('create_user_page') }}">Create User Account</a>
+            <a href="{{ url_for('admin_login') }}">Admin Login</a>
+        {% endif %}
+    </main>
+</body>
+</html>

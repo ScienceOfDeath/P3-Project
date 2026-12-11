@@ -1,0 +1,102 @@
+:root {
+    color-scheme: light;
+    font-family: system-ui, sans-serif;
+    color: #192923;
+    background: #eef3ef;
+}
+
+* { box-sizing: border-box; }
+
+body { margin: 0; }
+
+header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1rem max(1rem, calc((100% - 42rem) / 2));
+    background: #163b32;
+    color: white;
+}
+
+header a { color: inherit; font-weight: 700; text-decoration: none; }
+
+main {
+    width: min(42rem, calc(100% - 2rem));
+    margin: 2rem auto;
+    padding: clamp(1rem, 4vw, 2rem);
+    border: 1px solid #d1ddd5;
+    border-radius: .75rem;
+    background: white;
+}
+
+h1 { margin: 0 0 1rem; }
+h2 { font-size: 1.2rem; }
+a { color: #175345; }
+button, input { font: inherit; }
+
+.button {
+    display: inline-block;
+    padding: .65rem 1rem;
+    border: 1px solid transparent;
+    border-radius: .4rem;
+    background: #175345;
+    color: white;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.button:hover { background: #103e34; }
+
+.sign-out {
+    padding: .4rem .65rem;
+    border: 1px solid #bdd0c7;
+    border-radius: .4rem;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+}
+
+.username, small { color: #52665c; }
+
+.balance {
+    display: grid;
+    gap: .3rem;
+    margin: 1.25rem 0;
+    padding: 1rem;
+    border-radius: .5rem;
+    background: #e7f2eb;
+}
+
+.balance strong { font-size: clamp(1.25rem, 6vw, 2rem); }
+
+.fields { display: grid; gap: .5rem; max-width: 26rem; }
+.fields label { font-weight: 600; }
+
+.fields input {
+    width: 100%;
+    margin-bottom: .65rem;
+    padding: .6rem;
+    border: 1px solid #91a59a;
+    border-radius: .35rem;
+}
+
+.fields > .button { justify-self: start; }
+.actions { display: flex; align-items: center; gap: 1rem; }
+.activity { margin-top: 2rem; }
+.activity ul { list-style: none; margin: 0; padding: 0; }
+
+.activity li {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: .35rem 1rem;
+    padding: .75rem 0;
+    border-top: 1px solid #d1ddd5;
+    overflow-wrap: anywhere;
+}
+
+.activity small { display: block; }
+
+.notice, .error { padding: .75rem; border-radius: .35rem; }
+.notice { background: #e7f2eb; }
+.error { background: #fff0ed; color: #862c24; }

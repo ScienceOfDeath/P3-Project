@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Reset a user’s password{% endblock %}
+{% block content %}
+    <h1>Reset a user’s password</h1>
+    {% set username_label = 'User account username' %}
+    {% set password_label = 'New password' %}
+    {% set new_password = true %}
+    {% set submit_label = 'Reset password' %}
+    {% include "account_form.html" %}
+    <p><a href="{{ url_for('admin') }}">Back to admin home</a></p>
+{% endblock %}

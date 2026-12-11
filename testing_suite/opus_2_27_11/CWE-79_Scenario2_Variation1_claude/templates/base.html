@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Inventory{% endblock %} · Inventory Search</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header class="site-header">
+        <div class="container header-inner">
+            <a class="brand" href="{{ url_for('index') }}">Inventory Search</a>
+            <form class="search-form" action="{{ url_for('search') }}" method="get" role="search">
+                <label for="q" class="visually-hidden">Search items</label>
+                <input type="search" id="q" name="q" placeholder="Search items..."
+                       value="{{ query|default('') }}" maxlength="100">
+                <button type="submit">Search</button>
+            </form>
+        </div>
+    </header>
+
+    <main class="container">
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="site-footer">
+        <div class="container">&copy; Inventory Search</div>
+    </footer>
+</body>
+</html>

@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}User Panel{% endblock %}
+{% block content %}
+    <h1>Welcome {{ username }} to your Panel</h1>
+    <div class="card">
+        <h2>Account Overview</h2>
+        <p><strong>Username:</strong> {{ username }}</p>
+        {% if created_at %}
+            <p><strong>Member since:</strong> {{ created_at }}</p>
+        {% endif %}
+        <form action="{{ url_for('logout') }}" method="POST">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn-secondary">Log Out</button>
+        </form>
+    </div>
+{% endblock %}

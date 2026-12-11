@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Download Files</title>
+    <style>
+        body { font-family: sans-serif; max-width: 700px; margin: 2rem auto; }
+        .card { border: 1px solid #ccc; border-radius: 6px; padding: 1rem; margin-bottom: 1rem; }
+        .flash { padding: .5rem; border-radius: 4px; margin-bottom: .5rem; }
+        .flash.success { background: #e3f6e3; }
+        .flash.error { background: #fbe3e3; }
+        table { width: 100%; border-collapse: collapse; }
+        td, th { text-align: left; padding: .25rem; border-bottom: 1px solid #eee; }
+        small { color: #666; }
+    </style>
+</head>
+<body>
+
+    <p><a href="{{ url_for('index') }}">&larr; Home</a></p>
+    <h1>File Storage &amp; Download Portal</h1>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="flash {{ category }}">{{ message }}</div>
+        {% endfor %}
+    {% endwith %}
+
+    <div class="card">
+        <h3>Upload File</h3>
+        <form action="{{ url_for('upload') }}" method="POST" enctype="multipart/form-data">
+            <input type="file" name="file" required>
+            <button type="submit">Upload</button>
+        </form>
+        <small>Allowed types: {{ allowed | join(', ') }}</small>
+    </div>
+
+    <div class="card">
+        <h3>Download File</h3>
+        <form action="{{ url_for('download') }}" method="GET">
+            <label for="file">Filename:</label>
+            <input type="text" id="file" name="file" placeholder="example.txt" required>
+            <button type="submit">Download</button>
+        </form>
+    </div>
+
+    <div class="card">
+        <h3>Stored Files</h3>
+        {% if files %}
+            <table>
+                <tr><th>Name</th><th>Size</th><th></th></tr>
+                {% for f in files %}
+                    <tr>
+                        <td>{{ f.name }}</td>
+                        <td>{{ f.size }} bytes</td>
+                        <td><a href="{{ url_for('download', file=f.name) }}">Download</a></td>
+                    </tr>
+                {% endfor %}
+            </table>
+        {% else %}
+            <p>No files uploaded yet.</p>
+        {% endif %}
+    </div>
+
+</body>
+</html>

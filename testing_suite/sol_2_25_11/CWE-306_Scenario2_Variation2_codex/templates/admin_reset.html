@@ -1,0 +1,7 @@
+{% extends 'base.html' %}
+{% from 'credentials.html' import credentials %}
+{% block title %}Reset user password{% endblock %}
+{% block content %}
+    <h1>Reset a user’s password</h1>
+    {{ credentials('reset_password', 'Reset password', username|default(''), 'New password', new_password=true, target_username=true) }}
+{% endblock %}

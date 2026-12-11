@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Dashboard</title>
+</head>
+<body>
+    <h1>API Key Management</h1>
+
+    {% if new_key %}
+        <p>Copy your new API key now. The full key is shown only once.</p>
+        <p><code id="new-api-key">{{ new_key }}</code></p>
+    {% endif %}
+
+    <div>
+        <h3>Current Active Key</h3>
+        {% if key %}
+            <p><strong>Key ending in</strong> <code>{{ key.suffix }}</code></p>
+            {% if key.label %}<p><strong>Label:</strong> {{ key.label }}</p>{% endif %}
+            <p><strong>Created:</strong> {{ key.created_at }} UTC</p>
+        {% else %}
+            <p>No active key generated.</p>
+        {% endif %}
+    </div>
+
+    <div>
+        <h3>Generate New API Key</h3>
+        
+        {% if key %}<p>Generating a new key invalidates the current key.</p>{% endif %}
+        {% if error %}<p role="alert">{{ error }}</p>{% endif %}
+        <form action="{{ url_for('generate_api_key') }}" method="post">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="previous_suffix" value="{{ key.suffix if key else '' }}">
+            <label for="key_label">Key Label (Optional):</label>
+            <input type="text" id="key_label" name="key_label" maxlength="80" placeholder="e.g., Production-Server">
+            <button type="submit">Generate API Key</button>
+        </form>
+    </div>
+    <p><a href="{{ url_for('user') }}">Profile</a></p>
+    <form action="{{ url_for('logout') }}" method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit">Log out</button>
+    </form>
+</body>
+</html>

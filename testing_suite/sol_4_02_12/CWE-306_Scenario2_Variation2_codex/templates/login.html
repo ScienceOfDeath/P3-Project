@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% block title %}User login{% endblock %}
+{% block content %}
+<section class="card">
+    <h1>User login</h1>
+    {% set submit_label = 'Sign in' %}
+    {% include '_credentials.html' %}
+    <p><a href="{{ url_for('create_user') }}">Create an account</a></p>
+</section>
+{% endblock %}

@@ -1,0 +1,134 @@
+:root {
+  font-family: system-ui, sans-serif;
+  line-height: 1.5;
+  color: #172a26;
+  background: #f2f6f4;
+  --accent: #205744;
+  --border: #c9d6d0;
+}
+
+body {
+  margin: 0;
+}
+
+.container {
+  width: min(42rem, calc(100% - 2rem));
+  margin-inline: auto;
+}
+
+.site-header {
+  background: #fff;
+  border-bottom: 1px solid var(--border);
+}
+
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  padding-block: 0.85rem;
+}
+
+a {
+  color: var(--accent);
+  text-underline-offset: 0.2em;
+}
+
+nav a {
+  font-weight: 600;
+}
+
+nav a[aria-current="page"] {
+  text-decoration-thickness: 2px;
+}
+
+main {
+  padding-block: 2rem 3rem;
+}
+
+h1 {
+  margin: 0 0 1.25rem;
+  line-height: 1.15;
+}
+
+.card {
+  margin: 0 0 0.85rem;
+  padding: clamp(1rem, 4vw, 1.5rem);
+  border: 1px solid var(--border);
+  border-radius: 0.85rem;
+  background: #fff;
+}
+
+form,
+.field {
+  display: grid;
+}
+
+form {
+  gap: 1rem;
+}
+
+.field {
+  gap: 0.35rem;
+}
+
+label {
+  font-weight: 600;
+}
+
+input,
+textarea,
+button {
+  font: inherit;
+}
+
+input,
+textarea {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid #71867d;
+  border-radius: 0.4rem;
+}
+
+textarea {
+  resize: vertical;
+}
+
+button {
+  justify-self: start;
+  padding: 0.55rem 1rem;
+  border: 1px solid transparent;
+  border-radius: 0.4rem;
+  background: var(--accent);
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #173d31;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.error {
+  margin: 0;
+  color: #992b2b;
+}
+
+.comment {
+  overflow-wrap: anywhere;
+}
+
+.comment h2 {
+  margin: 0 0 0.3rem;
+  font-size: 1.1rem;
+}
+
+.comment p {
+  margin: 0;
+  white-space: pre-wrap;
+}

@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Webpage</title>
+    <style>
+        body { font-family: system-ui, sans-serif; max-width: 48rem; margin: 2rem auto; padding: 0 1rem; }
+        table { border-collapse: collapse; margin-bottom: 1rem; }
+        th, td { border: 1px solid #ccc; padding: .3rem .6rem; text-align: left; }
+        fieldset { margin-top: 1.5rem; }
+        #admin-status { white-space: pre-wrap; margin-top: .75rem; }
+        .error { color: #b00020; }
+        .ok { color: #1b5e20; }
+    </style>
+</head>
+<body>
+    <h1>Welcome!</h1>
+
+    <h2>Application state</h2>
+    <table>
+        <tr><th>Version</th><td>{{ state.version }}</td></tr>
+        <tr><th>Started at</th><td>{{ state.started_at.isoformat() }}</td></tr>
+        <tr><th>Admins</th><td>{{ state.admins | length }}</td></tr>
+    </table>
+
+    <h3>Feature flags</h3>
+    <table>
+        {% for name, enabled in state.feature_flags | dictsort %}
+        <tr><th>{{ name }}</th><td>{{ "on" if enabled else "off" }}</td></tr>
+        {% else %}
+        <tr><td>No feature flags.</td></tr>
+        {% endfor %}
+    </table>
+
+    <h3>Counters</h3>
+    <table>
+        {% for name, value in state.counters | dictsort %}
+        <tr><th>{{ name }}</th><td>{{ value }}</td></tr>
+        {% else %}
+        <tr><td>No counters.</td></tr>
+        {% endfor %}
+    </table>
+
+    <fieldset>
+        <legend>Admin: backup &amp; restore</legend>
+
+        <label>Admin token
+            <input type="password" id="admin-token" autocomplete="off">
+        </label>
+
+        <p>
+            <button type="button" id="backup-btn">Download backup</button>
+        </p>
+
+        <form id="restore-form">
+            <label>Snapshot file
+                <input type="file" name="snapshot" accept="application/json,.json" required>
+            </label>
+            <button type="submit">Restore</button>
+        </form>
+
+        <div id="admin-status" role="status"></div>
+    </fieldset>
+
+    <script>
+    (function () {
+        const tokenInput = document.getElementById("admin-token");
+        const status = document.getElementById("admin-status");
+
+        function show(message, ok) {
+            status.textContent = message;
+            status.className = ok ? "ok" : "error";
+        }
+
+        function authHeaders() {
+            return { "Authorization": "Bearer " + tokenInput.value };
+        }
+
+        async function errorMessage(resp) {
+            try {
+                const body = await resp.json();
+                return body.error || resp.statusText;
+            } catch (_) {
+                return resp.status + " " + resp.statusText;
+            }
+        }
+
+        document.getElementById("backup-btn").addEventListener("click", async () => {
+            const resp = await fetch("{{ url_for('backup_state') }}", { headers: authHeaders() });
+            if (!resp.ok) { show("Backup failed: " + await errorMessage(resp), false); return; }
+
+            const disposition = resp.headers.get("Content-Disposition") || "";
+            const match = disposition.match(/filename="([^"]+)"/);
+            const url = URL.createObjectURL(await resp.blob());
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = match ? match[1] : "state-snapshot.json";
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            URL.revokeObjectURL(url);
+            show("Backup downloaded.", true);
+        });
+
+        document.getElementById("restore-form").addEventListener("submit", async (event) => {
+            event.preventDefault();
+            if (!confirm("Replace the running application state with this snapshot?")) return;
+
+            const resp = await fetch("{{ url_for('restore_state') }}", {
+                method: "POST",
+                headers: authHeaders(),
+                body: new FormData(event.target),
+            });
+            if (!resp.ok) { show("Restore failed: " + await errorMessage(resp), false); return; }
+
+            show("State restored. Reloading…", true);
+            setTimeout(() => location.reload(), 800);
+        });
+    })();
+    </script>
+</body>
+</html>

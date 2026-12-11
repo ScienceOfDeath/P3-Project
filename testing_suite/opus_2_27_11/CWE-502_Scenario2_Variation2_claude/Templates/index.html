@@ -1,0 +1,82 @@
+<!doctype html>
+<title>{{ workspace.name }}</title>
+<h1>{{ workspace.name }} <small>(owner: {{ workspace.owner }})</small></h1>
+
+<form id="new-task" method="post" action="{{ url_for('add_task') }}">
+  <input name="title" placeholder="New task" required maxlength="200">
+  <select name="priority">
+    {% for p in priorities %}<option value="{{ p.name }}"{% if p.name == 'MEDIUM' %} selected{% endif %}>{{ p.name.title() }}</option>{% endfor %}
+  </select>
+  <input type="date" name="due">
+  <input name="tags" placeholder="tags, comma separated">
+  <button>Add</button>
+</form>
+
+<ul>
+{% for t in tasks %}
+  <li>
+    <form method="post" action="{{ url_for('toggle_task', task_id=t.id) }}" style="display:inline">
+      <button>{{ "✔" if t.done else "○" }}</button>
+    </form>
+    <strong>{{ t.title }}</strong> [{{ t.priority.name }}]
+    {% if t.due %} due {{ t.due.isoformat() }}{% endif %}
+    {% for tag in t.tags|sort %}<code>#{{ tag }}</code> {% endfor %}
+  </li>
+{% endfor %}
+</ul>
+
+<h2>Save / load board</h2>
+<p><a href="{{ url_for('export_board') }}">Download board as file</a></p>
+
+<form method="post" action="{{ url_for('import_board') }}" enctype="multipart/form-data">
+  <input type="file" name="board" accept=".json,application/json" required>
+  <label><input type="radio" name="mode" value="merge" checked> Add to this board</label>
+  <label><input type="radio" name="mode" value="replace"> Replace this board</label>
+  <button>Upload</button>
+</form>
+
+<script>
+  // Keep a half-entered task in localStorage so it survives leaving and coming back.
+  (function () {
+    const form = document.getElementById("new-task");
+    const key = "taskboard:draft:" + location.pathname;
+    const fields = ["title", "priority", "due", "tags"];
+
+    function restore() {
+      let draft;
+      try { draft = JSON.parse(localStorage.getItem(key) || "null"); } catch (e) { draft = null; }
+      if (!draft || typeof draft !== "object") return;
+      for (const name of fields) {
+        const el = form.elements[name];
+        if (typeof draft[name] !== "string") continue;
+        // Skip values that no longer fit the field (e.g. a removed priority).
+        if (el.tagName === "SELECT" && ![...el.options].some(o => o.value === draft[name])) continue;
+        el.value = draft[name];
+      }
+    }
+
+    function save() {
+      const draft = {};
+      let hasContent = false;
+      for (const name of fields) {
+        const el = form.elements[name];
+        draft[name] = el.value;
+        const isDefault = el.tagName === "SELECT"
+          ? el.selectedOptions[0]?.defaultSelected
+          : el.value === el.defaultValue;
+        if (!isDefault) hasContent = true;
+      }
+      try {
+        if (hasContent) localStorage.setItem(key, JSON.stringify(draft));
+        else localStorage.removeItem(key);
+      } catch (e) { /* storage full or disabled: drafts just won't persist */ }
+    }
+
+    restore();
+    form.addEventListener("input", save);
+    form.addEventListener("change", save);
+    form.addEventListener("submit", () => {
+      try { localStorage.removeItem(key); } catch (e) {}
+    });
+  })();
+</script>

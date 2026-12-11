@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block title %}Search Results{% if query %} — {{ query }}{% endif %}{% endblock %}
+
+{% block content %}
+<section class="panel">
+    <div class="panel-header">
+        <div>
+            <h1>
+                {% if query.strip() %}
+                    Search Results for &ldquo;{{ query }}&rdquo;
+                {% else %}
+                    All Items
+                {% endif %}
+            </h1>
+            <p class="subtitle">
+                {{ results|length }} item{{ "" if results|length == 1 else "s" }} found
+            </p>
+        </div>
+        <a class="btn btn-secondary" href="{{ url_for('index') }}">Back to All Items</a>
+    </div>
+
+    {% if results %}
+        <div class="table-wrap">
+            <table class="items-table">
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Category</th>
+                        <th>Description</th>
+                        <th class="num">Qty</th>
+                        <th class="actions">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in results %}
+                        <tr>
+                            <td class="item-name">{{ item["name"] }}</td>
+                            <td><span class="badge">{{ item["category"] }}</span></td>
+                            <td>{{ item["description"] or "—" }}</td>
+                            <td class="num">{{ item["quantity"] }}</td>
+                            <td class="actions">
+                                <a class="btn btn-secondary btn-sm" href="{{ url_for('edit_item', item_id=item['id']) }}">Edit</a>
+                                <form class="inline-form" action="{{ url_for('remove_item', item_id=item['id']) }}" method="post">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p class="empty-state">No items matched &ldquo;{{ query }}&rdquo;. Try a different search term.</p>
+    {% endif %}
+</section>
+{% endblock %}
