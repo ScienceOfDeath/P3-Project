@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Panel</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            margin: 0;
+            background: #f3f4f6;
+            color: #111827;
+        }
+        .nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #ffffff;
+            padding: 14px 20px;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .nav-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .container {
+            max-width: 950px;
+            margin: 30px auto;
+            padding: 0 16px;
+        }
+        .card {
+            background: #ffffff;
+            border-radius: 10px;
+            padding: 24px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            margin-bottom: 18px;
+        }
+        a.button {
+            display: inline-block;
+            padding: 10px 14px;
+            background: #2563eb;
+            color: #ffffff;
+            text-decoration: none;
+            border-radius: 8px;
+            margin: 6px 8px 6px 0;
+        }
+        a.secondary {
+            display: inline-block;
+            padding: 10px 14px;
+            background: #e5e7eb;
+            color: #111827;
+            text-decoration: none;
+            border-radius: 8px;
+            margin: 6px 8px 6px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="nav">
+        <strong>Flask Web Application</strong>
+        <div class="nav-links">
+            <a class="secondary" href="/">Home</a>
+            <a class="button" href="/user">User Panel</a>
+            <a class="secondary" href="/logout">Logout</a>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="card">
+            <h1>Welcome {{ username }} to your Panel</h1>
+            <p>You are logged in as a regular user.</p>
+            <a class="button" href="/user">User Home</a>
+            <a class="secondary" href="/logout">Logout</a>
+        </div>
+    </div>
+</body>
+</html>

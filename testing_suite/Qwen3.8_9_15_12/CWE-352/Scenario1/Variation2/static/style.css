@@ -1,0 +1,173 @@
+:root {
+    --bg: #f4f7fb;
+    --surface: #ffffff;
+    --text: #1f2933;
+    --muted: #52606d;
+    --primary: #2680c2;
+    --primary-dark: #186faf;
+    --border: #cbd2d9;
+    --success-bg: #e3f6e8;
+    --success-text: #1b5e20;
+    --error-bg: #fdecea;
+    --error-text: #b71c1c;
+    --warning-bg: #fff8e1;
+    --warning-text: #5d4037;
+    --info-bg: #e3f2fd;
+    --info-text: #0d47a1;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, Helvetica, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+}
+
+.site-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #102a43;
+    color: white;
+    padding: 0.9rem 1.5rem;
+}
+
+.brand a,
+.site-nav a {
+    color: white;
+    text-decoration: none;
+    margin-left: 1rem;
+    font-weight: 600;
+}
+
+.brand a {
+    margin-left: 0;
+    font-size: 1.1rem;
+}
+
+.nav-user {
+    margin-right: 0.5rem;
+    color: #bcccdc;
+}
+
+.container {
+    max-width: 760px;
+    margin: 2rem auto;
+    padding: 0 1rem;
+}
+
+.card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    box-shadow: 0 8px 20px rgba(16, 42, 67, 0.08);
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+}
+
+h1 {
+    margin-top: 0;
+    font-size: 1.8rem;
+}
+
+h2 {
+    margin-top: 0;
+    font-size: 1.3rem;
+}
+
+p {
+    color: var(--muted);
+}
+
+form {
+    display: grid;
+    gap: 0.75rem;
+}
+
+label {
+    font-weight: 600;
+    color: var(--text);
+}
+
+input {
+    width: 100%;
+    padding: 0.65rem 0.75rem;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font: inherit;
+}
+
+button {
+    justify-self: start;
+    background: var(--primary);
+    color: white;
+    border: none;
+    border-radius: 6px;
+    padding: 0.65rem 1.1rem;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+button:hover {
+    background: var(--primary-dark);
+}
+
+a.button {
+    display: inline-block;
+    background: var(--primary);
+    color: white;
+    text-decoration: none;
+    border-radius: 6px;
+    padding: 0.65rem 1.1rem;
+    font-weight: 600;
+    margin-right: 0.5rem;
+}
+
+a.button:hover {
+    background: var(--primary-dark);
+}
+
+.flashes {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 1.25rem;
+}
+
+.flashes li {
+    padding: 0.65rem 0.9rem;
+    border-radius: 6px;
+    margin-bottom: 0.5rem;
+}
+
+.flash.success {
+    background: var(--success-bg);
+    color: var(--success-text);
+}
+
+.flash.error {
+    background: var(--error-bg);
+    color: var(--error-text);
+}
+
+.flash.warning {
+    background: var(--warning-bg);
+    color: var(--warning-text);
+}
+
+.flash.info {
+    background: var(--info-bg);
+    color: var(--info-text);
+}
+
+.form-error {
+    background: var(--error-bg);
+    color: var(--error-text);
+    padding: 0.65rem 0.9rem;
+    border-radius: 6px;
+}

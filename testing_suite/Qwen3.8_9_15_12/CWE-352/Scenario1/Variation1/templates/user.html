@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+
+{% block title %}User{% endblock %}
+
+{% block content %}
+    <h1>User Page</h1>
+    <p>Logged in as <strong>{{ current_user.email }}</strong></p>
+
+    <div class="card update-email">
+        <h2>Change E-mail</h2>
+        <p>Update the email address associated with your account.</p>
+        <a class="btn" href="{{ url_for('update_mail') }}">Update email</a>
+    </div>
+
+    <div class="card password-reset">
+        <h2>Change password</h2>
+        <p>Request a secure password reset link by email.</p>
+        <a class="btn" href="{{ url_for('reset_password') }}">Request password reset</a>
+    </div>
+{% endblock %}

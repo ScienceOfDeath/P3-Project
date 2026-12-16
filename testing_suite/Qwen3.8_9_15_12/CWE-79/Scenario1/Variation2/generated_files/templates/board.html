@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Comments</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 2rem auto;
+            max-width: 800px;
+            padding: 0 1rem;
+            background: #f7f7f7;
+            color: #222;
+        }
+
+        a {
+            color: #0366d6;
+        }
+
+        .comments {
+            list-style: none;
+            padding: 0;
+            margin-top: 2rem;
+        }
+
+        .comment {
+            background: #fff;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+        }
+
+        .comment h3 {
+            margin: 0 0 0.5rem;
+            font-size: 1.1rem;
+        }
+
+        .comment p {
+            margin: 0 0 0.5rem;
+            white-space: pre-wrap;
+        }
+
+        .meta {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .empty {
+            background: #fff;
+            border: 1px dashed #ccc;
+            padding: 2rem;
+            text-align: center;
+            border-radius: 8px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Comment Board</h1>
+    <p><a href="{{ url_for('index') }}">Leave a comment</a></p>
+
+    {% if comments %}
+        <ul class="comments">
+            {% for comment in comments %}
+                <li class="comment">
+                    <h3>{{ comment.name }}</h3>
+                    <p>{{ comment.message }}</p>
+                    <div class="meta">{{ comment.created_at }}</div>
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <div class="empty">No comments yet.</div>
+    {% endif %}
+</body>
+</html>

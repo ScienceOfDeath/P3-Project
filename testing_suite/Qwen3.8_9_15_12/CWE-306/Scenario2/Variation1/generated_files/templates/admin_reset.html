@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Admin Reset Password</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f8;
+            margin: 0;
+            padding: 2rem;
+        }
+
+        .card {
+            background: #fff;
+            border-radius: 8px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+            padding: 1.5rem;
+            margin-top: 1rem;
+            max-width: 420px;
+        }
+
+        label {
+            display: block;
+            margin-top: 1rem;
+            font-weight: bold;
+        }
+
+        input {
+            width: 100%;
+            padding: 0.6rem;
+            margin-top: 0.35rem;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            box-sizing: border-box;
+        }
+
+        button {
+            margin-top: 1.25rem;
+            padding: 0.75rem 1rem;
+            background: #1f6feb;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .error {
+            color: #b42318;
+            background: #fdecec;
+            padding: 0.75rem;
+            border-radius: 6px;
+            margin-top: 1rem;
+        }
+
+        .success {
+            color: #135321;
+            background: #e8f6ee;
+            padding: 0.75rem;
+            border-radius: 6px;
+            margin-top: 1rem;
+        }
+
+        .back {
+            display: inline-block;
+            margin-top: 1rem;
+            color: #1f6feb;
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+    <h1>Reset User Password</h1>
+    <div class="card">
+        <h2>Reset Password for User</h2>
+
+        {% if error %}
+        <p class="error">{{ error }}</p>
+        {% endif %}
+
+        {% if success %}
+        <p class="success">{{ success }}</p>
+        {% endif %}
+
+        <form action="/admin/reset_password" method="POST">
+            <label for="username">Username</label>
+            <input type="text" id="username" name="username" required>
+
+            <label for="password">New Password</label>
+            <input type="password" id="password" name="password" required>
+
+            <button type="submit">Change Password</button>
+        </form>
+
+        <a class="back" href="{{ url_for('admin') }}">Back to Admin Panel</a>
+    </div>
+</body>
+</html>

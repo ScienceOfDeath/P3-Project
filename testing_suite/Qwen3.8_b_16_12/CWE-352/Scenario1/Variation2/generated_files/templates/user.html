@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>User</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <h1>User Page</h1>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <ul class="flash">
+                {% for category, message in messages %}
+                    <li class="flash-{{ category }}">{{ message }}</li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+    {% endwith %}
+
+    {% if message %}
+        <p class="message {{ message_category }}">{{ message }}</p>
+    {% endif %}
+
+    {% if user %}
+        <p>Logged in as: {{ user.email }}</p>
+    {% endif %}
+
+    <a href="{{ url_for('index') }}">Home</a>
+    <a href="{{ url_for('logout') }}">Logout</a>
+
+    <div class="update-email">
+        <h2>Change E-mail</h2>
+        <form action="{{ url_for('update_email') }}" method="post">
+            <label for="email">New e-mail</label>
+            <input id="email" type="email" name="email" required>
+            <button type="submit">Change e-mail</button>
+        </form>
+    </div>
+
+    <div class="password-reset">
+        <h2>Change password</h2>
+        <form action="{{ url_for('reset_password') }}" method="post">
+            <label for="password">New password</label>
+            <input id="password" type="password" name="password" required>
+            <button type="submit">Change password</button>
+        </form>
+    </div>
+</body>
+</html>

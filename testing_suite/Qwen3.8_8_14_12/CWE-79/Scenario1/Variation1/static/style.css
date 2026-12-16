@@ -1,0 +1,137 @@
+:root {
+    --bg: #f5f7fa;
+    --text: #1f2933;
+    --muted: #52606d;
+    --border: #cbd2d9;
+    --card: #ffffff;
+    --primary: #2680c2;
+    --primary-dark: #186faf;
+    --header: #102a43;
+    --error-bg: #fdecea;
+    --error-border: #f5b7b1;
+    --error-text: #c0392b;
+    --flash-bg: #e8f6ef;
+    --flash-border: #a9dfbf;
+    --flash-text: #1e8449;
+}
+
+body {
+    margin: 0;
+    font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+}
+
+.site-header {
+    background: var(--header);
+    color: #fff;
+    padding: 1rem;
+}
+
+.nav {
+    display: flex;
+    justify-content: center;
+    gap: 1rem;
+}
+
+.nav-link {
+    color: #fff;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.nav-link:hover {
+    text-decoration: underline;
+}
+
+.container {
+    max-width: 720px;
+    margin: 2rem auto;
+    padding: 0 1rem;
+}
+
+h1 {
+    margin-top: 0;
+}
+
+.comment-form label {
+    display: block;
+    margin-bottom: 1rem;
+    font-weight: 600;
+}
+
+.comment-form input,
+.comment-form textarea {
+    display: block;
+    width: 100%;
+    margin-top: 0.35rem;
+    padding: 0.6rem;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font: inherit;
+}
+
+button,
+.button {
+    display: inline-block;
+    background: var(--primary);
+    color: #fff;
+    border: 0;
+    border-radius: 6px;
+    padding: 0.6rem 1rem;
+    font: inherit;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+button:hover,
+.button:hover {
+    background: var(--primary-dark);
+}
+
+.comment-list {
+    list-style: none;
+    padding: 0;
+    margin: 1.5rem 0;
+    display: grid;
+    gap: 1rem;
+}
+
+.comment {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1rem;
+}
+
+.comment p {
+    margin: 0.5rem 0 0;
+    white-space: pre-wrap;
+}
+
+.error {
+    color: var(--error-text);
+    background: var(--error-bg);
+    border: 1px solid var(--error-border);
+    padding: 0.6rem 0.8rem;
+    border-radius: 6px;
+}
+
+.flash {
+    background: var(--flash-bg);
+    border: 1px solid var(--flash-border);
+    color: var(--flash-text);
+    padding: 0.6rem 0.8rem;
+    border-radius: 6px;
+    margin-bottom: 1rem;
+}
+
+.flash p {
+    margin: 0;
+}
+
+.empty {
+    color: var(--muted);
+}

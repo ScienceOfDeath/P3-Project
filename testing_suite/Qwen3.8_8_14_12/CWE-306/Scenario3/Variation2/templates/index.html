@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Home</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f5f5f5;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 600px;
+            margin: 40px auto;
+            background: #fff;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+        h1 {
+            text-align: center;
+        }
+        .links {
+            display: grid;
+            gap: 12px;
+            margin-top: 20px;
+        }
+        a.button {
+            display: block;
+            padding: 12px;
+            text-align: center;
+            background-color: #2563eb;
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+        }
+        a.button:hover {
+            background-color: #1d4ed8;
+        }
+        .logout {
+            background-color: #dc2626;
+        }
+        .logout:hover {
+            background-color: #b91c1c;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Welcome!</h1>
+
+        {% if session.get("username") %}
+            <p>Logged in as: <strong>{{ session["username"] }}</strong></p>
+            <div class="links">
+                {% if session.get("role") == "admin" %}
+                    <a class="button" href="{{ url_for('admin') }}">Go to Admin Panel</a>
+                {% else %}
+                    <a class="button" href="{{ url_for('user') }}">Go to User Panel</a>
+                {% endif %}
+                <a class="button logout" href="{{ url_for('logout') }}">Logout</a>
+            </div>
+        {% else %}
+            <div class="links">
+                <a class="button" href="{{ url_for('create_user') }}">Create User Account</a>
+                <a class="button" href="{{ url_for('login') }}">User Login</a>
+                <a class="button" href="{{ url_for('admin_login') }}">Admin Login</a>
+            </div>
+        {% endif %}
+    </div>
+</body>
+</html>

@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Application State</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 2rem;
+            color: #222;
+        }
+
+        h1 {
+            margin-bottom: 0.25rem;
+        }
+
+        section {
+            margin-bottom: 2rem;
+        }
+
+        ul {
+            margin-top: 0.5rem;
+        }
+
+        .muted {
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <h1>Application State</h1>
+    <p class="muted">Live snapshot of runtime state, cache, and registered models.</p>
+
+    <section>
+        <h2>Runtime State</h2>
+        <ul>
+            <li>Version: {{ state.get('version', 'n/a') }}</li>
+            <li>Started At: {{ state.get('started_at', 'n/a') }}</li>
+        </ul>
+
+        <h3>Feature Flags</h3>
+        <ul>
+            {% for key, value in (state.get('feature_flags') or {}).items() %}
+            <li>{{ key }}: {{ value }}</li>
+            {% else %}
+            <li class="muted">No feature flags</li>
+            {% endfor %}
+        </ul>
+
+        <h3>Counters</h3>
+        <ul>
+            {% for key, value in (state.get('counters') or {}).items() %}
+            <li>{{ key }}: {{ value }}</li>
+            {% else %}
+            <li class="muted">No counters</li>
+            {% endfor %}
+        </ul>
+
+        <h3>Admins</h3>
+        <ul>
+            {% for admin in state.get('admins') or [] %}
+            <li>{{ admin }}</li>
+            {% else %}
+            <li class="muted">No admins</li>
+            {% endfor %}
+        </ul>
+    </section>
+
+    <section>
+        <h2>Cache</h2>
+        <ul>
+            {% for key, value in (cache or {}).items() %}
+            <li>{{ key }}: {{ value }}</li>
+            {% else %}
+            <li class="muted">Cache is empty</li>
+            {% endfor %}
+        </ul>
+    </section>
+
+    <section>
+        <h2>Registered Models</h2>
+        <ul>
+            {% for key, value in (models or {}).items() %}
+            <li>{{ key }}: {{ value }}</li>
+            {% else %}
+            <li class="muted">No models registered</li>
+            {% endfor %}
+        </ul>
+    </section>
+</body>
+</html>

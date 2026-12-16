@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Reset Password</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 720px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+        .card {
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+        label {
+            display: block;
+            margin-top: 12px;
+            font-weight: bold;
+        }
+        input {
+            width: 100%;
+            padding: 8px;
+            margin-top: 6px;
+            box-sizing: border-box;
+        }
+        button {
+            margin-top: 16px;
+            padding: 10px 16px;
+        }
+        .error {
+            color: #b00020;
+        }
+        .success {
+            color: #0b6b3a;
+        }
+        ul {
+            margin-top: 8px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Reset User Password</h1>
+    <div class="card">
+        <h2>Reset Password for User</h2>
+        {% if error %}
+        <p class="error">{{ error }}</p>
+        {% endif %}
+        {% if success %}
+        <p class="success">{{ success }}</p>
+        {% endif %}
+        <form action="/admin/reset_password" method="POST">
+            <label for="username">Username</label>
+            <input type="text" id="username" name="username" list="users" required>
+            <datalist id="users">
+                {% for user in users %}
+                <option value="{{ user['username'] }}"></option>
+                {% endfor %}
+            </datalist>
+            <label for="password">New Password</label>
+            <input type="password" id="password" name="password" required>
+            <button type="submit">Change Password</button>
+        </form>
+        <p>
+            <a href="/admin">Back to admin panel</a>
+        </p>
+    </div>
+</body>
+</html>

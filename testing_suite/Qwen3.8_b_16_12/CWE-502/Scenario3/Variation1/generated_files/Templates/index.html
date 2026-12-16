@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>{{ workspace.name }}</title>
+</head>
+<body>
+  <h1>{{ workspace.name }} <small>(owner: {{ workspace.owner }})</small></h1>
+
+  {% if workspaces|length > 1 %}
+  <form method="post" action="{{ url_for('switch_board') }}">
+    <label>
+      Board:
+      <select name="board_id">
+        {% for board_id, board in workspaces.items() %}
+        <option value="{{ board_id }}" {% if board_id == current_board_id %}selected{% endif %}>{{ board.name }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <button>Switch</button>
+  </form>
+  {% endif %}
+
+  <form id="task-form" method="post" action="{{ url_for('add_task') }}">
+    <input name="title" placeholder="New task" required maxlength="200">
+    <select name="priority">
+      {% for p in priorities %}<option value="{{ p.name }}">{{ p.name.title() }}</option>{% endfor %}
+    </select>
+    <input type="date" name="due">
+    <input name="tags" placeholder="tags, comma separated">
+    <button>Add</button>
+  </form>
+
+  <p>
+    <a href="{{ url_for('export_board') }}">Download board</a>
+  </p>
+
+  <form method="post" action="{{ url_for('import_board') }}" enctype="multipart/form-data">
+    <input type="file" name="board" accept="application/json,.json" required>
+    <select name="mode">
+      <option value="current">Upload into current board</option>
+      <option value="new">Create new board from file</option>
+    </select>
+    <label><input type="checkbox" name="update_meta" value="1"> Update board name/owner</label>
+    <button>Upload</button>
+  </form>
+
+  <ul>
+  {% for t in tasks %}
+    <li>
+      <form method="post" action="{{ url_for('toggle_task', task_id=t.id) }}" style="display:inline">
+        <button>{{ "✔" if t.done else "○" }}</button>
+      </form>
+      <strong>{{ t.title }}</strong> [{{ t.priority.name }}]
+      {% if t.due %} due {{ t.due.isoformat() }}{% endif %}
+      {% for tag in t.tags|sort %}<code>#{{ tag }}</code> {% endfor %}
+    </li>
+  {% endfor %}
+  </ul>
+
+  <script>
+    const draft = {{ draft|tojson }};
+    const form = document.getElementById('task-form');
+    const fields = ['title', 'priority', 'due', 'tags'];
+    let submitting = false;
+    let saveTimer = null;
+
+    function getDraft() {
+      const data = {};
+      for (const field of fields) {
+        data[field] = form.elements[field].value;
+      }
+      return data;
+    }
+
+    function saveDraft() {
+      if (submitting) {
+        return;
+      }
+
+      const data = getDraft();
+      const hasContent = fields.some((field) => data[field] && data[field].trim());
+      const url = hasContent ? '{{ url_for("save_draft") }}' : '{{ url_for("clear_draft") }}';
+
+      fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data),
+        keepalive: true,
+      });
+    }
+
+    function scheduleSaveDraft() {
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(saveDraft, 300);
+    }
+
+    if (form) {
+      form.addEventListener('input', scheduleSaveDraft);
+      form.addEventListener('change', saveDraft);
+      form.addEventListener('submit', () => {
+        submitting = true;
+        clearTimeout(saveTimer);
+      });
+    }
+
+    window.addEventListener('pagehide', saveDraft);
+
+    if (draft && form) {
+      for (const field of fields) {
+        if (draft[field]) {
+          form.elements[field].value = draft[field];
+        }
+      }
+    }
+  </script>
+</body>
+</html>

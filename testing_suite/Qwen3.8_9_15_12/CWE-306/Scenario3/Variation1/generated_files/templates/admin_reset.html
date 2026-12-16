@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Reset User Password{% endblock %}
+{% block content %}
+    <h1>Reset User Password</h1>
+    <div class="card">
+        {% if error %}<p class="error">{{ error }}</p>{% endif %}
+        {% if success %}<p class="success">{{ success }}</p>{% endif %}
+        <form method="POST">
+            <label for="username">User</label>
+            {% if users %}
+                <select id="username" name="username" required>
+                    {% for username in users %}
+                        <option value="{{ username }}">{{ username }}</option>
+                    {% endfor %}
+                </select>
+            {% else %}
+                <p class="error">No user accounts are available to reset.</p>
+            {% endif %}
+            <label for="password">New Password</label>
+            <input type="password" id="password" name="password" required minlength="8">
+            <button type="submit">Change Password</button>
+        </form>
+    </div>
+{% endblock %}

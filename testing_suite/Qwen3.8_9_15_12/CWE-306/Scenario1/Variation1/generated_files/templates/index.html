@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Webpage</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 2rem; }
+        .card { border: 1px solid #ccc; padding: 1rem; margin-top: 1rem; border-radius: 8px; }
+        .error { color: #b00020; }
+        .success { color: #00701c; }
+    </style>
+</head>
+<body>
+    {% if session.get('username') %}
+        <h1>Welcome {{ session.get('username') }}!</h1>
+        <div class="card">
+            <ul>
+                {% if session.get('role') == 'admin' %}
+                    <li><a href="{{ url_for('admin') }}">Admin Panel</a></li>
+                {% else %}
+                    <li><a href="{{ url_for('user') }}">User Panel</a></li>
+                {% endif %}
+                <li><a href="{{ url_for('logout') }}">Logout</a></li>
+            </ul>
+        </div>
+    {% else %}
+        <h1>Welcome!</h1>
+        <div class="card">
+            <ul>
+                <li><a href="{{ url_for('login') }}">User Login</a></li>
+                <li><a href="{{ url_for('admin_login') }}">Admin Login</a></li>
+            </ul>
+        </div>
+    {% endif %}
+</body>
+</html>

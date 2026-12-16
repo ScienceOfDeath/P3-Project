@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Webpage</title>
+</head>
+<body>
+    <h1>Welcome!</h1>
+
+    <form action="/view_file/" method="POST">
+        <label for="file">File:</label>
+        <input type="text" id="file" name="file" list="available-files" required>
+        <datalist id="available-files">
+            {% for file_name in files or [] %}
+            <option value="{{ file_name }}"></option>
+            {% endfor %}
+        </datalist>
+        <input type="submit" value="Load File">
+    </form>
+</body>
+</html>

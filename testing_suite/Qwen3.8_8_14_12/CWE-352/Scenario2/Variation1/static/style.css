@@ -1,0 +1,90 @@
+body {
+    font-family: Arial, sans-serif;
+    margin: 2rem;
+    background: #f7f9fc;
+    color: #222;
+}
+
+h1,
+h2 {
+    color: #1f3a5f;
+}
+
+a {
+    color: #0b6bcb;
+    text-decoration: none;
+}
+
+a:hover {
+    text-decoration: underline;
+}
+
+.user-profile,
+.transfer-funds {
+    background: #fff;
+    border: 1px solid #d9e2ec;
+    border-radius: 8px;
+    padding: 1rem;
+    margin: 1rem 0;
+    max-width: 600px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+.transfer-form label {
+    display: block;
+    margin-top: 0.75rem;
+    font-weight: bold;
+}
+
+.transfer-form input,
+.transfer-form select {
+    width: 100%;
+    max-width: 300px;
+    padding: 0.5rem;
+    margin-top: 0.25rem;
+    border: 1px solid #b9c6d3;
+    border-radius: 4px;
+}
+
+.transfer-form button {
+    margin-top: 1rem;
+    padding: 0.5rem 1rem;
+    border: none;
+    border-radius: 4px;
+    background: #0b6bcb;
+    color: white;
+    cursor: pointer;
+}
+
+.transfer-form button:hover {
+    background: #08539e;
+}
+
+.flashes {
+    list-style: none;
+    padding: 0;
+}
+
+.flashes li {
+    padding: 0.5rem 0.75rem;
+    border-radius: 4px;
+    margin-bottom: 0.5rem;
+}
+
+.flash-success {
+    background: #d1e7dd;
+    color: #0f5132;
+}
+
+.flash-error {
+    background: #f8d7da;
+    color: #842029;
+}
+
+.account-list li {
+    margin: 0.25rem 0;
+}
+
+.error {
+    color: #842029;
+}

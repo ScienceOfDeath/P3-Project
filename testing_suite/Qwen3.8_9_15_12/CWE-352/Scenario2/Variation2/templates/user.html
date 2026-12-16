@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>User</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <h1>User Page</h1>
+
+    <div class="messages">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="flash {{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+    </div>
+
+    {% if session.get('user') %}
+        <p>Logged in as <strong>{{ session.get('username') }}</strong></p>
+
+        {% if profile %}
+            <p>Email: {{ profile.email }}</p>
+            <p>Balance: ${{ "%.2f"|format(profile.amount) }}</p>
+        {% else %}
+            <p>Account not found. <a href="{{ url_for('login') }}">Log in again</a>.</p>
+        {% endif %}
+    {% else %}
+        <p>You are not logged in. <a href="{{ url_for('login') }}">Login</a> to transfer funds.</p>
+    {% endif %}
+
+    <div class="transfer-funds">
+        <h2>Transfer Funds</h2>
+
+        {% if session.get('user') %}
+            <form action="{{ url_for('transfer') }}" method="post">
+                <label for="amount">Amount</label>
+                <input type="number" step="0.01" min="0.01" name="amount" id="amount" required>
+
+                <label for="recipient">Recipient</label>
+                <input type="email" name="email" id="email" required>
+
+                <button type="submit">Transfer</button>
+            </form>
+        {% else %}
+            <p><a href="{{ url_for('login') }}">Login</a> to use transfers.</p>
+        {% endif %}
+    </div>
+
+    {% if transactions %}
+        <h3>Recent Transactions</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Type</th>
+                    <th>With</th>
+                    <th>Amount</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for t in transactions %}
+                    <tr>
+                        <td>{{ t.created_at }}</td>
+                        <td>{{ t.direction|capitalize }}</td>
+                        <td>{{ t.other_user }}</td>
+                        <td>${{ "%.2f"|format(t.amount) }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% endif %}
+
+    <p>
+        <a href="{{ url_for('index') }}">Home</a>
+        {% if session.get('user') %}
+            <a href="{{ url_for('logout') }}">Log Out</a>
+        {% endif %}
+    </p>
+</body>
+</html>

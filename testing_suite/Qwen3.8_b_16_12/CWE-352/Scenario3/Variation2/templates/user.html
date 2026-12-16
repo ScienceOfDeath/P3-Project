@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>User</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="card">
+        <h1>User Page</h1>
+
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                <div class="flash">
+                    {% for message in messages %}
+                        <p>{{ message }}</p>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <div>
+            <h2>Logged in as: {{ username }}</h2>
+            <p>Here the user can interact using an API key they can buy from another portal</p>
+            <!-- For now lets not worry about this, this is for later development-->
+        </div>
+
+        <br>
+
+        <nav>
+            <a href="{{ url_for('dashboard') }}">API Key Dashboard</a>
+            <a href="{{ url_for('logout') }}">Logout</a>
+        </nav>
+    </div>
+</body>
+</html>

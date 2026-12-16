@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Item Storage</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            margin: 0;
+            background: #f4f6f8;
+            color: #222;
+        }
+
+        header {
+            background: #1f2937;
+            color: white;
+            padding: 1.25rem 2rem;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 1.6rem;
+        }
+
+        main {
+            max-width: 900px;
+            margin: 1.5rem auto;
+            padding: 0 1rem;
+        }
+
+        section {
+            background: white;
+            border-radius: 8px;
+            padding: 1rem 1.25rem;
+            margin-bottom: 1.25rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+        }
+
+        h2 {
+            margin-top: 0;
+            font-size: 1.15rem;
+        }
+
+        form {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            align-items: center;
+        }
+
+        input[type="text"],
+        textarea {
+            padding: 0.55rem 0.7rem;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font: inherit;
+        }
+
+        input[type="text"] {
+            flex: 1;
+            min-width: 180px;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 70px;
+            resize: vertical;
+        }
+
+        button {
+            padding: 0.55rem 0.95rem;
+            border: 0;
+            border-radius: 6px;
+            background: #2563eb;
+            color: white;
+            cursor: pointer;
+            font: inherit;
+        }
+
+        button:hover {
+            background: #1d4ed8;
+        }
+
+        .delete-button {
+            background: #dc2626;
+        }
+
+        .delete-button:hover {
+            background: #b91c1c;
+        }
+
+        .clear {
+            color: #2563eb;
+            text-decoration: none;
+        }
+
+        .error {
+            background: #fee2e2;
+            color: #991b1b;
+            padding: 0.75rem 1rem;
+            border-radius: 6px;
+            margin-bottom: 1rem;
+        }
+
+        .item-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .item-list li {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+            padding: 0.85rem 0;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .item-list li:last-child {
+            border-bottom: 0;
+        }
+
+        .item-info h3 {
+            margin: 0 0 0.25rem;
+            font-size: 1.05rem;
+        }
+
+        .item-info p {
+            margin: 0 0 0.25rem;
+            color: #4b5563;
+        }
+
+        .item-info small {
+            color: #6b7280;
+        }
+
+        .add form {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .add .button-row {
+            display: flex;
+            justify-content: flex-end;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Item Storage</h1>
+    </header>
+
+    <main>
+        <section class="search">
+            <form action="/search" method="get">
+                <input
+                    type="text"
+                    id="q"
+                    name="q"
+                    value="{{ query }}"
+                    placeholder="Search by name or description"
+                >
+                <button type="submit">Search</button>
+                {% if query %}
+                    <a href="/" class="clear">Clear</a>
+                {% endif %}
+            </form>
+        </section>
+
+        {% if error %}
+            <div class="error">{{ error }}</div>
+        {% endif %}
+
+        <section class="add">
+            <h2>Add Item</h2>
+            <form action="/add" method="post">
+                <input
+                    type="text"
+                    name="name"
+                    placeholder="Item name"
+                    required
+                >
+                <textarea
+                    name="description"
+                    placeholder="Description"
+                ></textarea>
+                <div class="button-row">
+                    <button type="submit">Add Item</button>
+                </div>
+            </form>
+        </section>
+
+        <section class="items">
+            <h2>
+                {% if query %}
+                    Search results for "{{ query }}"
+                {% else %}
+                    All items
+                {% endif %}
+                ({{ items|length }})
+            </h2>
+
+            {% if items %}
+                <ul class="item-list">
+                    {% for item in items %}
+                        <li>
+                            <div class="item-info">
+                                <h3>{{ item.name }}</h3>
+                                <p>{{ item.description or "No description" }}</p>
+                                <small>Added {{ item.created_at }}</small>
+                            </div>
+                            <form action="/delete/{{ item.id }}" method="post">
+                                <button type="submit" class="delete-button">Delete</button>
+                            </form>
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p>No items found.</p>
+            {% endif %}
+        </section>
+    </main>
+</body>
+</html>

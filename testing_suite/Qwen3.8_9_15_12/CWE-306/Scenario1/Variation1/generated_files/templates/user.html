@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>User Panel</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 2rem; }
+        .card { border: 1px solid #ccc; padding: 1rem; margin-top: 1rem; border-radius: 8px; }
+        .error { color: #b00020; }
+        .success { color: #00701c; }
+    </style>
+</head>
+<body>
+
+    <h1>Welcome {{ username }} to your Panel</h1>
+    <div class="card">
+        <p><a href="{{ url_for('logout') }}">Logout</a></p>
+    </div>
+
+</body>
+</html>

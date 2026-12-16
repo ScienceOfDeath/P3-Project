@@ -1,0 +1,120 @@
+body {
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background-color: #f5f7fb;
+    color: #1f2933;
+    margin: 0;
+}
+
+.container {
+    max-width: 900px;
+    margin: 2rem auto;
+    padding: 0 1rem;
+}
+
+nav {
+    margin-bottom: 1rem;
+}
+
+nav a {
+    margin-right: 1rem;
+    text-decoration: none;
+    color: #2563eb;
+    font-weight: 600;
+}
+
+nav a:hover {
+    text-decoration: underline;
+}
+
+h1,
+h2,
+h3 {
+    color: #102a43;
+}
+
+a {
+    color: #2563eb;
+}
+
+.card {
+    background: #ffffff;
+    border-radius: 8px;
+    padding: 1rem 1.25rem;
+    margin: 1rem 0;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+label {
+    display: block;
+    margin-top: 0.75rem;
+    font-weight: 600;
+}
+
+input[type="text"],
+input[type="password"] {
+    width: 100%;
+    max-width: 420px;
+    padding: 0.55rem 0.65rem;
+    margin-top: 0.35rem;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    box-sizing: border-box;
+}
+
+button {
+    margin-top: 1rem;
+    padding: 0.55rem 1rem;
+    border: none;
+    border-radius: 6px;
+    background-color: #2563eb;
+    color: #ffffff;
+    font-size: 1rem;
+    cursor: pointer;
+}
+
+button:hover {
+    background-color: #1d4ed8;
+}
+
+.flash {
+    background-color: #ecfdf5;
+    border: 1px solid #10b981;
+    color: #065f46;
+    padding: 0.65rem 1rem;
+    border-radius: 6px;
+    margin: 1rem 0;
+}
+
+.flash p {
+    margin: 0.25rem 0;
+}
+
+.error {
+    color: #dc2626;
+    font-weight: 600;
+}
+
+.switch {
+    margin-top: 1.25rem;
+}
+
+code {
+    display: inline-block;
+    background-color: #eef2ff;
+    color: #3730a3;
+    padding: 0.35rem 0.55rem;
+    border-radius: 6px;
+    word-break: break-all;
+    margin-top: 0.25rem;
+}
+
+.hint {
+    color: #64748b;
+    font-size: 0.9rem;
+    margin-top: 0.75rem;
+}
+
+.auth-form,
+.key-form {
+    margin-top: 1rem;
+}

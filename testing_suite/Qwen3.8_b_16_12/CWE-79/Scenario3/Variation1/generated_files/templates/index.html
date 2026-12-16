@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Leave a comment</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <h1>Leave a comment</h1>
+
+    {% if error %}
+        <p class="error">{{ error }}</p>
+    {% endif %}
+
+    <form method="POST" action="{{ url_for('post_comment') }}">
+        <label>
+            Name
+            <input
+                type="text"
+                name="name"
+                value="{{ name | default('', true) }}"
+                placeholder="Name"
+                required
+            >
+        </label>
+
+        <label>
+            Message
+            <textarea name="message" placeholder="Message" required>{{ message | default('', true) }}</textarea>
+        </label>
+
+        <button type="submit">Post</button>
+    </form>
+
+    <p>
+        <a href="{{ url_for('board') }}">View comments</a>
+    </p>
+</body>
+</html>

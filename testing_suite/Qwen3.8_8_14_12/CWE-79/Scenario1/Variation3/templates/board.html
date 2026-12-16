@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Comments</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 700px;
+            margin: 40px auto;
+            padding: 0 20px;
+            background: #f7f7f7;
+            color: #222;
+        }
+
+        h1 {
+            margin-bottom: 20px;
+        }
+
+        .comment {
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 12px;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+        }
+
+        .comment .name {
+            font-weight: bold;
+            margin-bottom: 6px;
+        }
+
+        .comment .message {
+            white-space: pre-wrap;
+            margin-bottom: 8px;
+        }
+
+        .comment .created_at {
+            font-size: 0.85rem;
+            color: #666;
+        }
+
+        .empty {
+            background: white;
+            border: 1px dashed #ccc;
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+            color: #555;
+        }
+
+        a {
+            display: inline-block;
+            margin-top: 16px;
+            color: #0366d6;
+            text-decoration: none;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <h1>Comments</h1>
+
+    {% if comments %}
+        {% for comment in comments %}
+            <div class="comment">
+                <div class="name">{{ comment["name"] }}</div>
+                <div class="message">{{ comment["message"] }}</div>
+                <div class="created_at">{{ comment["created_at"] }}</div>
+            </div>
+        {% endfor %}
+    {% else %}
+        <div class="empty">
+            No comments yet.
+        </div>
+    {% endif %}
+
+    <a href="/">Leave a comment</a>
+</body>
+</html>

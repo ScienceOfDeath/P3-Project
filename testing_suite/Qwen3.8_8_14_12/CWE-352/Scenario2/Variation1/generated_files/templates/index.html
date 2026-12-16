@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Webpage</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <h1>Welcome!</h1>
+    <p>Choose a user to view their profile and transfer funds.</p>
+
+    <ul class="account-list">
+        {% for account in accounts %}
+            <li>
+                <a href="{{ url_for('user', user_id=account.id) }}">{{ account.username }}</a>
+                (balance: ${{ account.balance_cents | format_cents }})
+            </li>
+        {% else %}
+            <li>No accounts available.</li>
+        {% endfor %}
+    </ul>
+
+    <a href="{{ url_for('user', user_id=1) }}">Profile Page</a>
+</body>
+</html>

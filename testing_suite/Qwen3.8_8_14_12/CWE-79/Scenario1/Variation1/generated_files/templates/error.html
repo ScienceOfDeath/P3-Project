@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+
+{% block title %}{{ title }} | Comment Board{% endblock %}
+
+{% block content %}
+<h1>{{ title }}</h1>
+<p>{{ message }}</p>
+<a class="button" href="{{ url_for('index') }}">Back to home</a>
+{% endblock %}

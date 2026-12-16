@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Board</title>
+</head>
+<body>
+    <h1>Message board</h1>
+
+    <h2>Comments</h2>
+    <div id="comments">
+        {% for comment in comments %}
+            <div class="comment">
+                <p class="name">{{ comment.name }}</p>
+                <p class="message">{{ comment.message }}</p>
+            </div>
+        {% else %}
+            <p>No comments yet.</p>
+        {% endfor %}
+    </div>
+
+    <p><a href="{{ url_for('index') }}">Leave a comment</a></p>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

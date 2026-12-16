@@ -1,0 +1,27 @@
+body {
+    font-family: Arial, sans-serif;
+    margin: 2rem;
+}
+
+nav a {
+    margin-right: 1rem;
+}
+
+.flash-messages div {
+    background: #f8d7da;
+    color: #721c24;
+    padding: 0.5rem 1rem;
+    margin-bottom: 0.5rem;
+    border-radius: 4px;
+}
+
+form {
+    display: grid;
+    gap: 0.5rem;
+    max-width: 320px;
+}
+
+input,
+button {
+    padding: 0.4rem;
+}

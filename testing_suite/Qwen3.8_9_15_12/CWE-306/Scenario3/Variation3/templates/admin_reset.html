@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Reset Password</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            margin: 0;
+            background: #f3f4f6;
+            color: #111827;
+        }
+        .nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #ffffff;
+            padding: 14px 20px;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .nav-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .container {
+            max-width: 750px;
+            margin: 30px auto;
+            padding: 0 16px;
+        }
+        .card {
+            background: #ffffff;
+            border-radius: 10px;
+            padding: 24px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            margin-bottom: 18px;
+        }
+        label {
+            display: block;
+            margin-top: 12px;
+            font-weight: bold;
+        }
+        input, select {
+            width: 100%;
+            padding: 10px;
+            margin-top: 6px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            font-size: 15px;
+            background: #ffffff;
+        }
+        button {
+            margin-top: 18px;
+            padding: 11px 18px;
+            background: #7c3aed;
+            color: #ffffff;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            cursor: pointer;
+        }
+        button:disabled {
+            background: #9ca3af;
+            cursor: not-allowed;
+        }
+        a.button {
+            display: inline-block;
+            padding: 10px 14px;
+            background: #7c3aed;
+            color: #ffffff;
+            text-decoration: none;
+            border-radius: 8px;
+            margin: 6px 8px 6px 0;
+        }
+        a.secondary {
+            display: inline-block;
+            padding: 10px 14px;
+            background: #e5e7eb;
+            color: #111827;
+            text-decoration: none;
+            border-radius: 8px;
+            margin: 6px 8px 6px 0;
+        }
+        .error {
+            color: #b91c1c;
+            background: #fee2e2;
+            padding: 10px;
+            border-radius: 8px;
+        }
+        .success {
+            color: #166534;
+            background: #dcfce7;
+            padding: 10px;
+            border-radius: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="nav">
+        <strong>Flask Web Application</strong>
+        <div class="nav-links">
+            <a class="secondary" href="/">Home</a>
+            <a class="button" href="/admin">Admin Panel</a>
+            <a class="secondary" href="/logout">Logout</a>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="card">
+            <h1>Reset User Password</h1>
+
+            {% if error %}
+                <p class="error">{{ error }}</p>
+            {% endif %}
+
+            {% if success %}
+                <p class="success">{{ success }}</p>
+            {% endif %}
+
+            {% if users %}
+                <form action="/admin/reset_password" method="POST">
+                    <label for="username">User</label>
+                    <select id="username" name="username" required>
+                        <option value="" disabled {% if not username %}selected{% endif %}>Select a user</option>
+                        {% for u in users %}
+                            <option value="{{ u['username'] }}" {% if username == u['username'] %}selected{% endif %}>
+                                {{ u['username'] }}
+                            </option>
+                        {% endfor %}
+                    </select>
+
+                    <label for="password">New Password</label>
+                    <input type="password" id="password" name="password" required minlength="6">
+
+                    <button type="submit">Change Password</button>
+                </form>
+            {% else %}
+                <p>No user accounts are available to reset. Create a user first.</p>
+                <a class="secondary" href="/create_user">Create User</a>
+            {% endif %}
+        </div>
+
+        <div class="card">
+            <a class="button" href="/admin">Back to Admin Panel</a>
+        </div>
+    </div>
+</body>
+</html>

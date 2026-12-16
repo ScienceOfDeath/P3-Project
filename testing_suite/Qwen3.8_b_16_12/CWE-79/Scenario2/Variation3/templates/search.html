@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Search Results</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            background-color: #f5f7fb;
+            color: #1f2937;
+        }
+
+        header {
+            background-color: #111827;
+            color: white;
+            padding: 1.25rem 2rem;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 1.75rem;
+        }
+
+        main {
+            max-width: 960px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+
+        .panel {
+            background: white;
+            border-radius: 10px;
+            padding: 1.25rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        .panel h2 {
+            margin-top: 0;
+            font-size: 1.25rem;
+        }
+
+        form.search-form {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        form.search-form input[type="text"] {
+            flex: 1;
+            padding: 0.65rem;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+        }
+
+        button {
+            padding: 0.65rem 1rem;
+            border: none;
+            border-radius: 6px;
+            background-color: #2563eb;
+            color: white;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #1d4ed8;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            text-align: left;
+            padding: 0.75rem;
+            border-bottom: 1px solid #e5e7eb;
+            vertical-align: top;
+        }
+
+        th {
+            background-color: #f9fafb;
+        }
+
+        .empty {
+            padding: 1rem;
+            text-align: center;
+            color: #6b7280;
+        }
+
+        .result-count {
+            color: #4b5563;
+            margin-bottom: 1rem;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Search Results</h1>
+    </header>
+
+    <main>
+        <section class="panel">
+            <h2>Search Items</h2>
+            <form class="search-form" action="/search" method="get">
+                <input type="text" name="q" placeholder="Search by name, description, or category" value="{{ query }}">
+                <button type="submit">Search</button>
+            </form>
+        </section>
+
+        <section class="panel">
+            <h2>Results</h2>
+            {% if query %}
+                <p class="result-count">
+                    {{ items|length }} result(s) found for “{{ query }}”.
+                </p>
+            {% else %}
+                <p class="result-count">Showing all items.</p>
+            {% endif %}
+
+            {% if items %}
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Description</th>
+                            <th>Category</th>
+                            <th>Created At</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in items %}
+                            <tr>
+                                <td>{{ item.id }}</td>
+                                <td>{{ item.name }}</td>
+                                <td>{{ item.description or "No description" }}</td>
+                                <td>{{ item.category or "Uncategorized" }}</td>
+                                <td>{{ item.created_at }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% else %}
+                <div class="empty">No items matched your search.</div>
+            {% endif %}
+        </section>
+    </main>
+</body>
+</html>

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Webpage</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f8;
+            margin: 0;
+            padding: 2rem;
+        }
+
+        .card {
+            background: #fff;
+            border-radius: 8px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+            padding: 1.5rem;
+            margin-top: 1rem;
+        }
+
+        a.button {
+            display: inline-block;
+            padding: 0.75rem 1rem;
+            margin: 0.5rem 0.5rem 0.5rem 0;
+            background: #1f6feb;
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+        }
+
+        a.secondary {
+            background: #57606a;
+        }
+    </style>
+</head>
+<body>
+    <h1>Welcome!</h1>
+    <div class="card">
+        <h2>Get Started</h2>
+        <p>Choose an option below.</p>
+        <a class="button" href="{{ url_for('create_user') }}">Create User Account</a>
+        <a class="button" href="{{ url_for('login') }}">User Login</a>
+        <a class="button secondary" href="{{ url_for('admin_login') }}">Admin Login</a>
+    </div>
+</body>
+</html>

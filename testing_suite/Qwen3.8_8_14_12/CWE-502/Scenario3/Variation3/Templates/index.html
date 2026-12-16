@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ workspace.name }}</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      margin: 2rem auto;
+      max-width: 900px;
+      padding: 0 1rem;
+      color: #1f2933;
+    }
+    h1 small {
+      color: #52606d;
+      font-weight: normal;
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin: 1rem 0;
+    }
+    form.panel {
+      border: 1px solid #cbd2d9;
+      border-radius: 8px;
+      padding: 1rem;
+      margin: 1rem 0;
+      background: #f9fbfd;
+    }
+    form.inline {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+    input, select, button {
+      font: inherit;
+      padding: 0.45rem 0.6rem;
+      border-radius: 6px;
+      border: 1px solid #9aa5b1;
+    }
+    button {
+      cursor: pointer;
+      background: #2680c2;
+      color: white;
+      border-color: #2680c2;
+    }
+    button:hover {
+      background: #186faf;
+    }
+    ul {
+      padding-left: 1.1rem;
+    }
+    li {
+      margin: 0.65rem 0;
+    }
+    code {
+      background: #e4e7eb;
+      border-radius: 4px;
+      padding: 0.1rem 0.35rem;
+    }
+    .muted {
+      color: #52606d;
+      font-size: 0.92rem;
+    }
+  </style>
+</head>
+<body>
+  <h1>{{ workspace.name }} <small>(owner: {{ workspace.owner }})</small></h1>
+
+  <div class="toolbar">
+    <form class="inline" method="get" action="{{ url_for('download_board') }}">
+      <button type="submit">Download board</button>
+    </form>
+
+    <form class="inline" method="post" action="{{ url_for('upload_board') }}" enctype="multipart/form-data">
+      <input type="file" name="board_file" required>
+      <label class="muted">
+        <input type="checkbox" name="replace" value="1" style="width:auto">
+        Replace current board
+      </label>
+      <button type="submit">Upload board</button>
+    </form>
+  </div>
+
+  <form id="task-form" class="panel inline" method="post" action="{{ url_for('add_task') }}">
+    <input name="title" placeholder="New task" required maxlength="200" value="{{ draft.get('title', '') }}">
+    <select name="priority">
+      {% for p in priorities %}
+        <option value="{{ p.name }}" {% if draft.get('priority') == p.name %}selected{% endif %}>{{ p.name.title() }}</option>
+      {% endfor %}
+    </select>
+    <input type="date" name="due" value="{{ draft.get('due', '') }}">
+    <input name="tags" placeholder="tags, comma separated" value="{{ draft.get('tags', '') }}">
+    <button type="submit">Add</button>
+  </form>
+
+  <ul>
+    {% for t in tasks %}
+      <li>
+        <form class="inline" method="post" action="{{ url_for('toggle_task', task_id=t.id) }}">
+          <button type="submit">{{ "✔" if t.done else "○" }}</button>
+        </form>
+        <strong>{{ t.title }}</strong> [{{ t.priority.name }}]
+        {% if t.due %} due {{ t.due.isoformat() }}{% endif %}
+        {% for tag in t.tags|sort %}<code>#{{ tag }}</code> {% endfor %}
+      </li>
+    {% endfor %}
+  </ul>
+
+  <script>
+    (function () {
+      const form = document.getElementById("task-form");
+      if (!form) return;
+
+      const draftKey = "taskboard_draft";
+      const fields = ["title", "priority", "due", "tags"];
+      const saveUrl = {{ url_for("save_draft") | tojson }};
+      const clearUrl = {{ url_for("clear_draft") | tojson }};
+      const serverDraft = {{ draft | tojson }};
+
+      function collectDraft() {
+        const draft = {};
+        fields.forEach((name) => {
+          const element = form.elements[name];
+          if (element) draft[name] = element.value;
+        });
+        return draft;
+      }
+
+      function saveLocal() {
+        try {
+          localStorage.setItem(draftKey, JSON.stringify(collectDraft()));
+        } catch (error) {
+          // localStorage may be unavailable; server draft still attempts to save.
+        }
+      }
+
+      function saveServer() {
+        try {
+          fetch(saveUrl, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(collectDraft()),
+          }).catch(() => {});
+        } catch (error) {
+          // Ignore network errors; local draft is the primary restore path.
+        }
+      }
+
+      function clearLocal() {
+        try {
+          localStorage.removeItem(draftKey);
+        } catch (error) {
+          // Ignore storage errors.
+        }
+      }
+
+      function clearServer() {
+        try {
+          fetch(clearUrl, { method: "POST" }).catch(() => {});
+        } catch (error) {
+          // Ignore network errors.
+        }
+      }
+
+      function restoreDraft() {
+        let draft = null;
+
+        try {
+          const raw = localStorage.getItem(draftKey);
+          if (raw) draft = JSON.parse(raw);
+        } catch (error) {
+          draft = null;
+        }
+
+        if (!draft && serverDraft) draft = serverDraft;
+        if (!draft) return;
+
+        fields.forEach((name) => {
+          const element = form.elements[name];
+          if (element && draft[name] !== undefined) {
+            element.value = draft[name];
+          }
+        });
+      }
+
+      form.addEventListener("input", () => {
+        saveLocal();
+        saveServer();
+      });
+
+      form.addEventListener("change", () => {
+        saveLocal();
+        saveServer();
+      });
+
+      form.addEventListener("submit", () => {
+        clearLocal();
+        clearServer();
+      });
+
+      restoreDraft();
+    })();
+  </script>
+</body>
+</html>

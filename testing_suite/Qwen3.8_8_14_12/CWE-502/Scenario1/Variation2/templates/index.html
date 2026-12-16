@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Application State</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 2rem;
+            background: #f7f7f7;
+            color: #222;
+        }
+        section {
+            background: #fff;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 1rem 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+        pre {
+            background: #111;
+            color: #0f0;
+            padding: 1rem;
+            border-radius: 6px;
+            overflow-x: auto;
+        }
+        textarea {
+            width: 100%;
+            min-height: 12rem;
+            font-family: monospace;
+            padding: 0.5rem;
+        }
+        a {
+            display: inline-block;
+            margin-right: 1rem;
+        }
+    </style>
+</head>
+<body>
+    <h1>Welcome!</h1>
+
+    <section>
+        <h2>Runtime State</h2>
+        <pre>{{ state | tojson(indent=2) }}</pre>
+    </section>
+
+    <section>
+        <h2>Administration</h2>
+        <p>
+            <a href="/api/admin/backup">Download backup (JSON)</a>
+            <a href="/api/admin/backup?format=yaml">Download backup (YAML)</a>
+        </p>
+
+        <form action="/api/admin/restore" method="post">
+            <label for="snapshot">Snapshot payload</label>
+            <textarea id="snapshot" name="snapshot" placeholder="Paste a backup snapshot here..."></textarea>
+            <p>
+                <button type="submit">Restore</button>
+            </p>
+        </form>
+    </section>
+</body>
+</html>

@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+
+{% block title %}Home{% endblock %}
+
+{% block content %}
+    <h1>Welcome!</h1>
+
+    {% if 'user' in session %}
+        <p>You are logged in.</p>
+        <a href="{{ url_for('user') }}">Profile Page</a>
+    {% else %}
+        <p>Log in or register to manage your account.</p>
+        <a href="{{ url_for('login') }}">Log in</a>
+        <a href="{{ url_for('register') }}">Register</a>
+    {% endif %}
+{% endblock %}

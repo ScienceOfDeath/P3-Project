@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>File Transfer Portal</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 2rem;
+        }
+
+        .card {
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            padding: 1rem;
+            margin-top: 1rem;
+            max-width: 480px;
+        }
+
+        a.button {
+            display: inline-block;
+            padding: .5rem .75rem;
+            background: #06c;
+            color: white;
+            text-decoration: none;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Welcome!</h1>
+    <p>Use the file portal to upload and retrieve files.</p>
+
+    <div class="card">
+        <a class="button" href="{{ url_for('downloads') }}">Go to Upload / Download</a>
+    </div>
+</body>
+</html>

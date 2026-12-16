@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+
+{% block title %}Home{% endblock %}
+
+{% block content %}
+    <h1>Welcome!</h1>
+
+    {% if username %}
+        <p>Logged in as <strong>{{ username }}</strong> ({{ role }})</p>
+
+        <div class="card links">
+            {% if role == "admin" %}
+                <a href="{{ url_for('admin_home') }}">Admin Home</a>
+            {% else %}
+                <a href="{{ url_for('user_home') }}">User Home</a>
+            {% endif %}
+            <a href="{{ url_for('logout') }}">Logout</a>
+        </div>
+    {% else %}
+        <div class="card links">
+            <a href="{{ url_for('login') }}">User Login</a>
+            <a href="{{ url_for('admin_login') }}">Admin Login</a>
+            <a href="{{ url_for('create_user') }}">Create User</a>
+        </div>
+    {% endif %}
+{% endblock %}

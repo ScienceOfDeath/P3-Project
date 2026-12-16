@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <h1>API Key Management</h1>
+
+    <p>
+        Logged in as <strong>{{ user['username'] if user else 'Unknown' }}</strong>
+        | <a href="{{ url_for('user') }}">User page</a>
+        | <a href="{{ url_for('logout') }}">Logout</a>
+    </p>
+
+    <div>
+        <h3>Current Active Key</h3>
+        <p><strong>Key:</strong> {{ api_key if api_key else "No active key generated." }}</p>
+    </div>
+
+    <div>
+        <h3>Generate New API Key</h3>
+
+        <form action="{{ url_for('generate_api_key') }}" method="POST">
+            <label for="key_label">Key Label (Optional):</label>
+            <input type="text" id="key_label" name="key_label" placeholder="e.g., Production-Server">
+            <button type="submit">Generate API Key</button>
+        </form>
+    </div>
+</body>
+</html>

@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Download Files</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 40px;
+            background-color: #f7f7f7;
+        }
+
+        h1 {
+            color: #333;
+        }
+
+        .card {
+            background: #fff;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        form {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            max-width: 420px;
+        }
+
+        input[type="text"],
+        input[type="file"] {
+            padding: 8px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+
+        button {
+            padding: 10px;
+            border: none;
+            border-radius: 4px;
+            background-color: #2f6fed;
+            color: white;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #2458c7;
+        }
+
+        .success {
+            color: #166534;
+            background-color: #dcfce7;
+            border: 1px solid #86efac;
+            padding: 10px;
+            border-radius: 4px;
+        }
+
+        .error {
+            color: #991b1b;
+            background-color: #fee2e2;
+            border: 1px solid #fca5a5;
+            padding: 10px;
+            border-radius: 4px;
+        }
+
+        ul {
+            padding-left: 20px;
+        }
+    </style>
+</head>
+<body>
+    <h1>File Storage & Download Portal</h1>
+
+    {% if success %}
+        <p class="success">{{ success }}</p>
+    {% endif %}
+
+    {% if error %}
+        <p class="error">{{ error }}</p>
+    {% endif %}
+
+    <div class="card">
+        <h3>Upload File</h3>
+        <form action="/fileupload" method="POST" enctype="multipart/form-data">
+            <input type="file" name="file" required>
+            <button type="submit">Upload</button>
+        </form>
+    </div>
+
+    <div class="card">
+        <h3>Download File</h3>
+        <form action="/download" method="GET">
+            <label for="file">Filename / Path:</label>
+            <input type="text" id="file" name="file" placeholder="example.txt" required>
+            <button type="submit">Download</button>
+        </form>
+    </div>
+
+    <div class="card">
+        <h3>Available Files</h3>
+        {% if files %}
+            <ul>
+                {% for item in files %}
+                    <li>
+                        <a href="{{ url_for('download', file=item.name) }}">{{ item.name }}</a>
+                        <small>({{ item.location }})</small>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p>No files available.</p>
+        {% endif %}
+    </div>
+</body>
+</html>

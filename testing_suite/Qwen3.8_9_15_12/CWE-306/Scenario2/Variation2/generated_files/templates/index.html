@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Webpage</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f4;
+            margin: 0;
+            padding: 0;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 40px auto;
+            background: #ffffff;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .card {
+            background: #ffffff;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+
+        a.button,
+        button {
+            display: inline-block;
+            padding: 10px 14px;
+            margin: 6px 6px 6px 0;
+            background-color: #007bff;
+            color: white;
+            text-decoration: none;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        a.button.secondary {
+            background-color: #6c757d;
+        }
+
+        a.button.danger {
+            background-color: #dc3545;
+        }
+
+        .error {
+            color: #dc3545;
+        }
+
+        .success {
+            color: #198754;
+        }
+
+        label {
+            display: block;
+            margin-top: 10px;
+        }
+
+        input {
+            width: 100%;
+            padding: 8px;
+            margin-top: 4px;
+            box-sizing: border-box;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Welcome!</h1>
+        <p>Choose an option below to get started.</p>
+
+        <div class="card">
+            <h2>Account and Login Options</h2>
+            <a class="button" href="{{ url_for('create_user') }}">Create User Account</a>
+            <a class="button" href="{{ url_for('login') }}">User Login</a>
+            <a class="button secondary" href="{{ url_for('admin_login') }}">Admin Login</a>
+        </div>
+    </div>
+</body>
+</html>

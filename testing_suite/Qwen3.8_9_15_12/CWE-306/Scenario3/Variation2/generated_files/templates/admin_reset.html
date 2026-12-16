@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reset User Password</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f8;
+            margin: 0;
+            padding: 0;
+        }
+        .container {
+            max-width: 700px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+        .card {
+            background: #fff;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        label {
+            display: block;
+            margin-top: 12px;
+            font-weight: bold;
+        }
+        input,
+        select {
+            width: 100%;
+            padding: 10px;
+            margin-top: 6px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            box-sizing: border-box;
+        }
+        button {
+            margin-top: 18px;
+            padding: 10px 16px;
+            background: #7c3aed;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+        button:hover {
+            background: #6d28d9;
+        }
+        .error {
+            color: #b91c1c;
+            background: #fee2e2;
+            padding: 10px;
+            border-radius: 6px;
+        }
+        .success {
+            color: #166534;
+            background: #dcfce7;
+            padding: 10px;
+            border-radius: 6px;
+        }
+        .links a {
+            display: inline-block;
+            margin-top: 16px;
+            margin-right: 10px;
+            color: #2563eb;
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Reset User Password</h1>
+        <div class="card">
+            <h2>Reset password for a user</h2>
+
+            {% if success %}
+                <p class="success">{{ success }}</p>
+            {% endif %}
+
+            {% if error %}
+                <p class="error">{{ error }}</p>
+            {% endif %}
+
+            {% if users %}
+                <form action="{{ url_for('reset_password') }}" method="POST">
+                    <label for="username">User</label>
+                    <select id="username" name="username" required>
+                        {% for user in users %}
+                            <option value="{{ user['username'] }}">{{ user['username'] }}</option>
+                        {% endfor %}
+                    </select>
+
+                    <label for="password">New Password</label>
+                    <input type="password" id="password" name="password" required>
+
+                    <label for="confirm_password">Confirm New Password</label>
+                    <input type="password" id="confirm_password" name="confirm_password" required>
+
+                    <button type="submit">Change Password</button>
+                </form>
+            {% else %}
+                <p>No regular users are available to reset yet.</p>
+            {% endif %}
+
+            <div class="links">
+                <a href="{{ url_for('admin') }}">Back to Admin Panel</a>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

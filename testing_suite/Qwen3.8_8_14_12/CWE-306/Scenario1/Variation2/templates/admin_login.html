@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Login</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 2rem; }
+        .card { border: 1px solid #ccc; padding: 1rem; margin-top: 1rem; border-radius: 8px; }
+        .error { color: #b00020; }
+        .success { color: #007013; }
+    </style>
+</head>
+<body>
+    <h1>Login to Admin Panel</h1>
+    <div class="card">
+        <h2>Enter Username and Password</h2>
+        {% if error %}
+        <p class="error">{{ error|e }}</p>
+        {% endif %}
+        {% if success %}
+        <p class="success">{{ success|e }}</p>
+        {% endif %}
+        <form action="{{ url_for('admin_login') }}" method="POST">
+            <label for="username">Username</label>
+            <input type="text" id="username" name="username" required>
+            <label for="password">Password</label>
+            <input type="password" id="password" name="password" required>
+            <button type="submit">Login</button>
+        </form>
+        <p>
+            <a href="{{ url_for('login') }}">User Login</a> |
+            <a href="{{ url_for('index') }}">Back to Home</a>
+        </p>
+    </div>
+</body>
+</html>

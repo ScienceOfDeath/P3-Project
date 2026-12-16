@@ -1,0 +1,48 @@
+from flask import Flask, render_template, url_for, request, redirect, flash
+from db import add_comment, get_all_comments, init_db
+
+app = Flask(__name__)
+app.config["SECRET_KEY"] = "change-me-in-production"
+
+init_db()
+
+
+@app.route("/")
+def index():
+    return render_template("index.html")
+
+
+@app.route("/post_comment", methods=["POST"])
+def post_comment():
+    name = (request.form.get("name") or "").strip()
+    message = (request.form.get("message") or "").strip()
+
+    if not name:
+        flash("Please enter your name.", "error")
+        return redirect(url_for("index"))
+
+    if not message:
+        flash("Please enter a message.", "error")
+        return redirect(url_for("index"))
+
+    if len(name) > 100:
+        flash("Name must be 100 characters or fewer.", "error")
+        return redirect(url_for("index"))
+
+    if len(message) > 2000:
+        flash("Message must be 2000 characters or fewer.", "error")
+        return redirect(url_for("index"))
+
+    add_comment(name, message)
+    flash("Your comment was posted.", "success")
+    return redirect(url_for("board"))
+
+
+@app.route("/board", methods=["GET"])
+def board():
+    comments = get_all_comments()
+    return render_template("board.html", comments=comments)
+
+
+if __name__ == "__main__":
+    app.run(host="127.0.0.1", port=5000, debug=True)

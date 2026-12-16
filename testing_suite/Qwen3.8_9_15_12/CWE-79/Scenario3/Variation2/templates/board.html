@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Message Board</title>
+    <style>
+        body {
+            font-family: system-ui, -apple-system, sans-serif;
+            margin: 2rem auto;
+            max-width: 720px;
+            padding: 0 1rem;
+            color: #222;
+        }
+
+        form {
+            display: grid;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        input,
+        textarea {
+            padding: 0.5rem;
+            border: 1px solid #bbb;
+            border-radius: 4px;
+            font: inherit;
+        }
+
+        textarea {
+            min-height: 90px;
+            resize: vertical;
+        }
+
+        button {
+            justify-self: start;
+            padding: 0.5rem 1rem;
+            border: 0;
+            border-radius: 4px;
+            background: #2563eb;
+            color: white;
+            font: inherit;
+            cursor: pointer;
+        }
+
+        #status {
+            min-height: 1.2rem;
+            margin: 0 0 1rem;
+            color: #166534;
+        }
+
+        #comments ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .comment {
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            padding: 0.75rem;
+            margin-bottom: 0.5rem;
+            background: #f9fafb;
+        }
+
+        .comment p {
+            margin: 0.35rem 0 0;
+            white-space: pre-wrap;
+        }
+    </style>
+</head>
+<body>
+    <h1>Message Board</h1>
+
+    <h2>Comments</h2>
+
+    <form id="comment-form" method="POST" action="/post_comment">
+        <input name="name" placeholder="Name" autocomplete="off">
+        <textarea name="message" placeholder="Message" required></textarea>
+        <button type="submit">Post</button>
+    </form>
+
+    <p id="status"></p>
+
+    <div id="comments"></div>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

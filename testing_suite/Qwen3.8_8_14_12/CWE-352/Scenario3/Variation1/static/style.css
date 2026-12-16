@@ -1,0 +1,25 @@
+body {
+    font-family: Arial, sans-serif;
+    margin: 2rem;
+    line-height: 1.5;
+}
+
+a {
+    display: inline-block;
+    margin-right: 0.75rem;
+}
+
+form {
+    display: flex;
+    flex-direction: column;
+    max-width: 320px;
+    gap: 0.5rem;
+}
+
+button {
+    margin-top: 0.5rem;
+}
+
+.error {
+    color: #b00020;
+}

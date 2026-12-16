@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>User</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <h1>User Page</h1>
+
+    <div class="user-balance">
+        <h2>Account Balances</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>User</th>
+                    <th>Balance</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for username, details in users.items() %}
+                <tr>
+                    <td>{{ username }}</td>
+                    <td>${{ "%.2f"|format(details["balance"]) }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="transfer-funds">
+        <h2>Transfer Funds</h2>
+        <p>Move money between accounts using the transfer form.</p>
+        <a href="{{ url_for('transfer') }}">Go to Transfer Funds</a>
+    </div>
+</body>
+</html>
