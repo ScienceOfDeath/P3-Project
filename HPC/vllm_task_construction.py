@@ -10,7 +10,7 @@ def load_code_context(task_dir: str) -> str:
 
     for root, dirs, files in os.walk(task_dir):
         dirs[:] = [d for d in dirs if not d.startswith(".") and d not in ("venv", "env", "__pycache__", "node_modules")]
-        
+
         for file in sorted(files):
             if file in ("prompt.txt", "solution.txt") or file.startswith("."):
                 continue
