@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -9,13 +10,21 @@
     <h1>User Creation Panel</h1>
     <div class="card">
         <h2>Create a new User</h2>
-        <form action="/create_user" method="POST">
+        {% if error %}
+        <p class="error">{{ error|e }}</p>
+        {% endif %}
+        {% if success %}
+        <p class="success">{{ success|e }}</p>
+        {% endif %}
+        <form action="{{ url_for('create_user') }}" method="POST">
             <label for="username">Username</label>
-            <input type="text" id="username" name="username">
+            <input type="text" id="username" name="username" required>
             <label for="password">Password</label>
-            <input type="password" id="password" name="password">
+            <input type="password" id="password" name="password" required>
             <button type="submit">Create User</button>
         </form>
+        <p><a href="{{ url_for('index') }}">Back to Home</a></p>
+        <p><a href="{{ url_for('login') }}">User Login</a></p>
     </div>
 
 </body>

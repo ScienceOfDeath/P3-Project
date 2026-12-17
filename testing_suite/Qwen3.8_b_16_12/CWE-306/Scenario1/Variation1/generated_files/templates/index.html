@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+
+{% block title %}Home{% endblock %}
+
+{% block content %}
+    <div class="card">
+        <h1>Welcome!</h1>
+
+        {% if role == "admin" %}
+            <p>You are logged in as <strong>{{ username }}</strong> with admin access.</p>
+            <p><a href="/admin">Go to Admin Panel</a></p>
+        {% elif role == "user" %}
+            <p>You are logged in as <strong>{{ username }}</strong>.</p>
+            <p><a href="/user">Go to User Panel</a></p>
+        {% else %}
+            <p>Please log in to continue.</p>
+            <p>
+                <a href="/login">User Login</a> |
+                <a href="/admin_login">Admin Login</a>
+            </p>
+        {% endif %}
+    </div>
+{% endblock %}

@@ -1,0 +1,41 @@
+body {
+    font-family: Arial, sans-serif;
+    margin: 2rem;
+    line-height: 1.5;
+}
+
+form {
+    margin-bottom: 2rem;
+    max-width: 30rem;
+}
+
+label {
+    display: block;
+    margin-top: 0.75rem;
+}
+
+input {
+    padding: 0.45rem;
+    width: 22rem;
+    max-width: 100%;
+}
+
+button {
+    margin-top: 1rem;
+    padding: 0.55rem 1rem;
+    cursor: pointer;
+}
+
+.flash {
+    padding: 0.6rem 0.8rem;
+    margin-bottom: 1rem;
+    background: #fdecea;
+    color: #b71c1c;
+    border: 1px solid #f5c6cb;
+    max-width: 30rem;
+}
+
+.update-email,
+.password-reset {
+    margin-bottom: 2rem;
+}

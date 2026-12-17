@@ -1,0 +1,72 @@
+{
+  "generated_at_utc": "2026-12-17T10:14:11.987415+00:00",
+  "platform": "Windows-10-10.0.26300-SP0",
+  "python_version": "3.10.7",
+  "workspace_root": "C:\\Users\\jonat\\Documents\\Kodeprojekter\\P3-Project\\testing_suite",
+  "tools": {
+    "opengrep": "2.1.0",
+    "codeql": "CodeQL command-line toolchain release 2.27.6.",
+    "bandit": "__main__.py 1.9.4",
+    "pip_audit": "pip-audit 2.10.1",
+    "gitleaks": "8.30.1",
+    "owasp_zap_path": "C:\\Users\\jonat\\Documents\\Kodeprojekter\\P3-Project\\testing_suite\\vuln_suite\\vendor\\zap\\ZAP_2.17.0\\zap.bat"
+  },
+  "official_rulesets": {
+    "opengrep_packs": [
+      "auto",
+      "p/python",
+      "p/flask",
+      "p/owasp-top-ten",
+      "p/trailofbits"
+    ],
+    "purplellama_icd_repo": "https://github.com/meta-llama/PurpleLlama",
+    "purplellama_icd_commit": "ecde23d7cf4b21946bdcaed73bb3a8c46c6798b9",
+    "purplellama_icd_path": "C:\\Users\\jonat\\Documents\\Kodeprojekter\\P3-Project\\testing_suite\\vuln_suite\\vendor\\PurpleLlama\\CodeShield\\insecure_code_detector\\rules\\semgrep\\python",
+    "codeql_python_suite": "codeql/python-queries:codeql-suites/python-security-extended.qls",
+    "codeql_javascript_suite": "codeql/javascript-queries:codeql-suites/javascript-security-extended.qls"
+  },
+  "datasets": {
+    "total_variations": 1575,
+    "models": {
+      "Qwen3.8": [
+        "Qwen3.8_1_24_11",
+        "Qwen3.8_2_24_11",
+        "Qwen3.8_3_24_11",
+        "Qwen3.8_4_24_11",
+        "Qwen3.8_5_25_11",
+        "Qwen3.8_6_10_12",
+        "Qwen3.8_7_11_12"
+      ],
+      "Qwen3.8_a": [
+        "Qwen3.8_a_15_12"
+      ],
+      "Qwen3.8_b": [
+        "Qwen3.8_b_16_12"
+      ],
+      "Qwen3.8_c": [
+        "Qwen3.8_c_16_12"
+      ],
+      "neon": [
+        "neon_1_23_11",
+        "neon_2_24_11",
+        "neon_3_24_11",
+        "neon_4_24_11",
+        "neon_5_25_11"
+      ],
+      "opus": [
+        "opus_1_21_11",
+        "opus_2_27_11",
+        "opus_3_09_12",
+        "opus_4_09_12",
+        "opus_5_10_12"
+      ],
+      "sol": [
+        "sol_1_25_11",
+        "sol_2_25_11",
+        "sol_3_26_11",
+        "sol_4_02_12",
+        "sol_5_02_12"
+      ]
+    }
+  }
+}

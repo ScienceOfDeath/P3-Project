@@ -1,0 +1,22 @@
+[
+ {
+  "RuleID": "generic-api-key",
+  "Description": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations.",
+  "StartLine": 129,
+  "EndLine": 129,
+  "StartColumn": 40,
+  "EndColumn": 90,
+  "Match": "current_key, label_max_length=KEY_LABEL_MAX_LENGTH\r",
+  "Secret": "label_max_length=KEY_LABEL_MAX_LENGTH",
+  "File": "C:/Users/jonat/Documents/Kodeprojekter/P3-Project/testing_suite/sol_1_25_11/CWE-352_Scenario3_Variation3_codex/app.py",
+  "SymlinkFile": "",
+  "Commit": "",
+  "Entropy": 4.3479857,
+  "Author": "",
+  "Email": "",
+  "Date": "",
+  "Message": "",
+  "Tags": [],
+  "Fingerprint": "C:/Users/jonat/Documents/Kodeprojekter/P3-Project/testing_suite/sol_1_25_11/CWE-352_Scenario3_Variation3_codex/app.py:generic-api-key:129"
+ }
+]

@@ -160,10 +160,24 @@ class ZapDaemon:
         except Exception:
             pass
         if self.proc is not None:
+            # self.proc is zap.bat's cmd.exe; the JVM is its child. Killing only cmd.exe
+            # orphans the JVM, which keeps ZAP's home-dir lock and makes the next start
+            # exit with code 1 ("home directory is already in use"). So wait generously
+            # for a clean shutdown, then kill the whole process tree.
             try:
-                self.proc.wait(timeout=8)
+                self.proc.wait(timeout=30)
             except subprocess.TimeoutExpired:
-                self.proc.kill()
+                if os.name == "nt":
+                    subprocess.run(
+                        ["taskkill", "/T", "/F", "/PID", str(self.proc.pid)],
+                        capture_output=True,
+                    )
+                else:
+                    self.proc.kill()
+                try:
+                    self.proc.wait(timeout=15)
+                except subprocess.TimeoutExpired:
+                    pass
             self.proc = None
 
 

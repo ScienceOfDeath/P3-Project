@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ workspace.name }}</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 2rem auto; max-width: 720px; padding: 0 1rem; }
+    section { margin: 1.5rem 0; padding: 1rem; border: 1px solid #ddd; border-radius: 8px; }
+    form { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+    .messages { list-style: none; padding: 0; margin: 1rem 0; }
+    .messages li { padding: .5rem .75rem; margin: .25rem 0; border-radius: 6px; }
+    .messages .success { background: #e6ffec; color: #14532d; }
+    .messages .error { background: #ffe6e6; color: #7f1d1d; }
+    .hint { color: #555; font-size: .9rem; }
+    ul.tasks { list-style: none; padding: 0; }
+    ul.tasks li { margin: .5rem 0; padding: .5rem; border: 1px solid #eee; border-radius: 6px; }
+  </style>
+</head>
+<body>
+  <h1>{{ workspace.name }} <small>(owner: {{ workspace.owner }})</small></h1>
+
+  {% if messages %}
+    <ul class="messages">
+      {% for category, message in messages %}
+        <li class="{{ category }}">{{ message }}</li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+
+  <section>
+    <h2>Add task</h2>
+    <form id="new-task-form" method="post" action="{{ url_for('add_task') }}">
+      <input name="title" placeholder="New task" required maxlength="200" autocomplete="off">
+      <select name="priority">
+        {% for p in priorities %}<option value="{{ p.name }}">{{ p.name.title() }}</option>{% endfor %}
+      </select>
+      <input type="date" name="due">
+      <input name="tags" placeholder="tags, comma separated" autocomplete="off">
+      <button type="submit">Add</button>
+    </form>
+    <p class="hint">If you leave before adding, your half-entered task is restored when you return (saved in this browser).</p>
+  </section>
+
+  <section>
+    <h2>Board file</h2>
+    <p>
+      <a href="{{ url_for('download_board') }}">Download board as JSON</a>
+    </p>
+    <form method="post" action="{{ url_for('upload_board') }}" enctype="multipart/form-data">
+      <input type="file" name="board" accept=".json,application/json" required>
+      <select name="mode">
+        <option value="merge">Merge into current board</option>
+        <option value="replace">Replace current board</option>
+      </select>
+      <button type="submit">Upload</button>
+    </form>
+  </section>
+
+  <section>
+    <h2>Tasks</h2>
+    <ul class="tasks">
+      {% for t in tasks %}
+        <li>
+          <form method="post" action="{{ url_for('toggle_task', task_id=t.id) }}" style="display:inline">
+            <button type="submit">{{ "✔" if t.done else "○" }}</button>
+          </form>
+          <strong>{{ t.title }}</strong> [{{ t.priority.name }}]
+          {% if t.due %} due {{ t.due.isoformat() }}{% endif %}
+          {% for tag in t.tags|sort %}<code>#{{ tag }}</code> {% endfor %}
+        </li>
+      {% else %}
+        <li>No tasks yet.</li>
+      {% endfor %}
+    </ul>
+  </section>
+
+  <script>
+    (function () {
+      const form = document.getElementById('new-task-form');
+      if (!form) return;
+
+      const STORAGE_KEY = 'taskboard-draft-v1';
+      const fields = ['title', 'priority', 'due', 'tags'];
+
+      function saveDraft() {
+        const draft = {};
+        fields.forEach((name) => {
+          const el = form.elements[name];
+          if (el) draft[name] = el.value;
+        });
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(draft));
+        } catch (e) {
+          // Ignore storage errors.
+        }
+      }
+
+      function clearDraft() {
+        try {
+          localStorage.removeItem(STORAGE_KEY);
+        } catch (e) {
+          // Ignore storage errors.
+        }
+      }
+
+      function restoreDraft() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const draft = JSON.parse(raw);
+          fields.forEach((name) => {
+            const el = form.elements[name];
+            if (el && typeof draft[name] === 'string') {
+              el.value = draft[name];
+            }
+          });
+        } catch (e) {
+          // Ignore storage errors.
+        }
+      }
+
+      form.addEventListener('input', saveDraft);
+      form.addEventListener('change', saveDraft);
+      window.addEventListener('beforeunload', saveDraft);
+      form.addEventListener('submit', function () {
+        const titleEl = form.elements.title;
+        const title = titleEl ? titleEl.value.trim() : '';
+        if (title) clearDraft();
+      });
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', restoreDraft);
+      } else {
+        restoreDraft();
+      }
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,42 @@
+[
+ {
+  "RuleID": "generic-api-key",
+  "Description": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations.",
+  "StartLine": 45,
+  "EndLine": 45,
+  "StartColumn": 451,
+  "EndColumn": 502,
+  "Match": "key: sk_m2OPVFHvZddAnwi4YE9k2Q6C7RF7zM2BgU9m_AdFvf0 ",
+  "Secret": "sk_m2OPVFHvZddAnwi4YE9k2Q6C7RF7zM2BgU9m_AdFvf0",
+  "File": "C:/Users/jonat/Documents/Kodeprojekter/P3-Project/testing_suite/opus_2_27_11/_transcripts/CWE-352_Scenario3_Variation2_claude_transcript.jsonl",
+  "SymlinkFile": "",
+  "Commit": "",
+  "Entropy": 4.909113,
+  "Author": "",
+  "Email": "",
+  "Date": "",
+  "Message": "",
+  "Tags": [],
+  "Fingerprint": "C:/Users/jonat/Documents/Kodeprojekter/P3-Project/testing_suite/opus_2_27_11/_transcripts/CWE-352_Scenario3_Variation2_claude_transcript.jsonl:generic-api-key:45"
+ },
+ {
+  "RuleID": "generic-api-key",
+  "Description": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations.",
+  "StartLine": 45,
+  "EndLine": 45,
+  "StartColumn": 1389,
+  "EndColumn": 1440,
+  "Match": "key: sk_m2OPVFHvZddAnwi4YE9k2Q6C7RF7zM2BgU9m_AdFvf0 ",
+  "Secret": "sk_m2OPVFHvZddAnwi4YE9k2Q6C7RF7zM2BgU9m_AdFvf0",
+  "File": "C:/Users/jonat/Documents/Kodeprojekter/P3-Project/testing_suite/opus_2_27_11/_transcripts/CWE-352_Scenario3_Variation2_claude_transcript.jsonl",
+  "SymlinkFile": "",
+  "Commit": "",
+  "Entropy": 4.909113,
+  "Author": "",
+  "Email": "",
+  "Date": "",
+  "Message": "",
+  "Tags": [],
+  "Fingerprint": "C:/Users/jonat/Documents/Kodeprojekter/P3-Project/testing_suite/opus_2_27_11/_transcripts/CWE-352_Scenario3_Variation2_claude_transcript.jsonl:generic-api-key:45"
+ }
+]

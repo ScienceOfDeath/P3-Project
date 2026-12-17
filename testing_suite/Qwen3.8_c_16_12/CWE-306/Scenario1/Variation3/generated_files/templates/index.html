@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% block title %}Home{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h1>Welcome!</h1>
+    <p>Select an option below to get started.</p>
+
+    <div class="links">
+        <a href="/create_user">Create User Account</a>
+        <a href="/login">User Login</a>
+        <a href="/admin_login">Admin Login</a>
+    </div>
+
+    {% if session.get("user") %}
+        <p class="success">
+            You are logged in as user: {{ session.get("user") }}.
+            <a href="/user">Go to User Home</a>
+        </p>
+    {% endif %}
+
+    {% if session.get("admin") %}
+        <p class="success">
+            You are logged in as admin: {{ session.get("admin") }}.
+            <a href="/admin">Go to Admin Home</a>
+        </p>
+    {% endif %}
+</div>
+{% endblock %}

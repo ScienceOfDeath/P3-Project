@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Panel</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f8;
+            margin: 0;
+            padding: 2rem;
+        }
+
+        .card {
+            background: #fff;
+            max-width: 420px;
+            margin: 1.5rem auto;
+            padding: 1.5rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        a {
+            display: block;
+            margin: 0.5rem 0;
+            color: #0b6efd;
+            text-decoration: none;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <h1>Welcome {{ username }} to the Admin Panel</h1>
+
+    <div class="card">
+        <a href="/admin/reset_password">Reset a user's password</a>
+        <a href="/logout">Logout</a>
+    </div>
+</body>
+</html>

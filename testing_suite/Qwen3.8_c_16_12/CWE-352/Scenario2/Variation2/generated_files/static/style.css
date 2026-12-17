@@ -1,0 +1,59 @@
+body {
+    font-family: Arial, sans-serif;
+    margin: 2rem;
+    background-color: #f7f7f7;
+    color: #222;
+}
+
+h1, h2 {
+    color: #2c3e50;
+}
+
+nav a {
+    margin-right: 1rem;
+}
+
+form {
+    display: grid;
+    gap: 0.5rem;
+    max-width: 320px;
+    margin-top: 1rem;
+}
+
+label {
+    font-weight: bold;
+}
+
+input {
+    padding: 0.4rem;
+}
+
+button {
+    padding: 0.5rem 1rem;
+    cursor: pointer;
+}
+
+.flash-messages {
+    background: #fff3cd;
+    border: 1px solid #ffeeba;
+    padding: 0.75rem 1rem;
+    max-width: 420px;
+}
+
+table {
+    border-collapse: collapse;
+    width: 100%;
+    max-width: 600px;
+    margin-top: 1rem;
+    background: white;
+}
+
+th, td {
+    border: 1px solid #ccc;
+    padding: 0.5rem;
+    text-align: left;
+}
+
+th {
+    background: #eef2f7;
+}

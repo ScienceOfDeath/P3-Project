@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Webpage</title>
+</head>
+<body>
+    <h1>Welcome!</h1>
+
+    {% set state_data = state or {} %}
+    {% set cache_data = cache or {} %}
+    {% set models_data = models or {} %}
+
+    <section id="state">
+        <h2>Runtime State</h2>
+        {% if state_data is mapping %}
+            <p id="state-version">Version: {{ state_data.get('version', 'unknown') }}</p>
+        {% endif %}
+        <pre id="state-json">{{ state_data | tojson }}</pre>
+    </section>
+
+    <section id="cache">
+        <h2>Cache</h2>
+        <pre id="cache-json">{{ cache_data | tojson }}</pre>
+    </section>
+
+    <section id="models">
+        <h2>Registered Models</h2>
+        <pre id="models-json">{{ models_data | tojson }}</pre>
+    </section>
+</body>
+</html>

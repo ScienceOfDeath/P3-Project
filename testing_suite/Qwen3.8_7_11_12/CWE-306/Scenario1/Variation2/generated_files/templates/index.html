@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -6,5 +7,10 @@
 </head>
 <body>
     <h1>Welcome!</h1>
+    <div class="card">
+        <p><a href="{{ url_for('create_user') }}">Create User</a></p>
+        <p><a href="{{ url_for('login') }}">User Login</a></p>
+        <p><a href="{{ url_for('admin_login') }}">Admin Login</a></p>
+    </div>
 </body>
 </html>

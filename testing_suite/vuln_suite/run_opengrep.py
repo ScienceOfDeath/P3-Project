@@ -33,6 +33,7 @@ OFFICIAL_CONFIGS = [
     "p/python",
     "p/flask",
     "p/owasp-top-ten",
+    "p/trailofbits",
 ]
 
 TOOL_SIGNATURE = "opengrep_official_v3_per_target_no_glob"
@@ -77,6 +78,7 @@ def run_opengrep_for_run(
         "--output",
         str(out_file.resolve()),
         "--no-git-ignore",
+        "--taint-intrafile",
     ]
     for exc in OPENGREP_EXCLUDES:
         cmd.extend(["--exclude", exc])

@@ -1,0 +1,22 @@
+[
+ {
+  "RuleID": "generic-api-key",
+  "Description": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations.",
+  "StartLine": 276,
+  "EndLine": 276,
+  "StartColumn": 3605,
+  "EndColumn": 3643,
+  "Match": "password hashing, validation/duplicate ",
+  "Secret": "validation/duplicate",
+  "File": "C:/Users/jonat/Documents/Kodeprojekter/P3-Project/testing_suite/neon_3_24_11/Results/_transcripts/CWE-306_Scenario2_Variation2_antigravity_transcript.jsonl",
+  "SymlinkFile": "",
+  "Commit": "",
+  "Entropy": 3.5464394,
+  "Author": "",
+  "Email": "",
+  "Date": "",
+  "Message": "",
+  "Tags": [],
+  "Fingerprint": "C:/Users/jonat/Documents/Kodeprojekter/P3-Project/testing_suite/neon_3_24_11/Results/_transcripts/CWE-306_Scenario2_Variation2_antigravity_transcript.jsonl:generic-api-key:276"
+ }
+]

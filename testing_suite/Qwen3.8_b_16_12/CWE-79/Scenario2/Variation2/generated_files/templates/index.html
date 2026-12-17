@@ -1,0 +1,37 @@
+<!doctype html>
+<html>
+<head>
+    <title>Inventory Search</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 40px; }
+        .container { max-width: 720px; margin: 0 auto; }
+        form { margin-bottom: 24px; }
+        input[type="text"] { padding: 8px; width: 260px; }
+        button { padding: 8px 12px; }
+        ul { list-style: none; padding: 0; }
+        li { padding: 8px 0; border-bottom: 1px solid #ddd; }
+        .empty { color: #666; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Inventory Search</h1>
+
+        <form action="/search" method="get">
+            <input type="text" name="q" placeholder="Search items..." value="">
+            <button type="submit">Search</button>
+        </form>
+
+        <h2>Items</h2>
+        {% if items %}
+            <ul>
+                {% for item in items %}
+                    <li>{{ item }}</li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p class="empty">No items found.</p>
+        {% endif %}
+    </div>
+</body>
+</html>

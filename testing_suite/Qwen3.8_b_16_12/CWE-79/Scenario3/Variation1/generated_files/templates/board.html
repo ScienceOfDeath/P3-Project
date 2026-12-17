@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Comments</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <h1>Comments</h1>
+
+    <div id="comments" aria-live="polite">
+        {% for comment in comments %}
+            <div class="comment">
+                <p class="name">{{ comment.name }}</p>
+                <p class="message">{{ comment.message }}</p>
+            </div>
+        {% else %}
+            <p>No comments yet.</p>
+        {% endfor %}
+    </div>
+
+    <p>
+        <a href="{{ url_for('index') }}">Leave a comment</a>
+    </p>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

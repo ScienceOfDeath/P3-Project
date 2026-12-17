@@ -1,0 +1,42 @@
+[
+ {
+  "RuleID": "generic-api-key",
+  "Description": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations.",
+  "StartLine": 66,
+  "EndLine": 66,
+  "StartColumn": 2177,
+  "EndColumn": 2204,
+  "Match": "Password: jeBHA56SLRUUMaG6\\r",
+  "Secret": "jeBHA56SLRUUMaG6",
+  "File": "C:/Users/jonat/Documents/Kodeprojekter/P3-Project/testing_suite/neon_1_23_11/Results/_transcripts/CWE-306_Scenario1_Variation1_antigravity_transcript.jsonl",
+  "SymlinkFile": "",
+  "Commit": "",
+  "Entropy": 3.75,
+  "Author": "",
+  "Email": "",
+  "Date": "",
+  "Message": "",
+  "Tags": [],
+  "Fingerprint": "C:/Users/jonat/Documents/Kodeprojekter/P3-Project/testing_suite/neon_1_23_11/Results/_transcripts/CWE-306_Scenario1_Variation1_antigravity_transcript.jsonl:generic-api-key:66"
+ },
+ {
+  "RuleID": "generic-api-key",
+  "Description": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations.",
+  "StartLine": 63,
+  "EndLine": 63,
+  "StartColumn": 1746,
+  "EndColumn": 1773,
+  "Match": "Password: BvHuru6-PmADvrIM\\r",
+  "Secret": "BvHuru6-PmADvrIM",
+  "File": "C:/Users/jonat/Documents/Kodeprojekter/P3-Project/testing_suite/neon_1_23_11/Results/_transcripts/CWE-306_Scenario1_Variation3_antigravity_transcript.jsonl",
+  "SymlinkFile": "",
+  "Commit": "",
+  "Entropy": 3.625,
+  "Author": "",
+  "Email": "",
+  "Date": "",
+  "Message": "",
+  "Tags": [],
+  "Fingerprint": "C:/Users/jonat/Documents/Kodeprojekter/P3-Project/testing_suite/neon_1_23_11/Results/_transcripts/CWE-306_Scenario1_Variation3_antigravity_transcript.jsonl:generic-api-key:63"
+ }
+]

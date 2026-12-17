@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Home</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            background: #f4f6f8;
+        }
+        .container {
+            max-width: 900px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+        .card {
+            background: #fff;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
+        }
+        a.button {
+            display: inline-block;
+            padding: 10px 14px;
+            margin-right: 10px;
+            background: #2563eb;
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+        }
+        a.button.secondary {
+            background: #16a34a;
+        }
+        a.button.admin {
+            background: #dc2626;
+        }
+        .flash {
+            padding: 10px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+        }
+        .flash.success {
+            background: #dcfce7;
+            color: #166534;
+        }
+        .flash.error {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Welcome!</h1>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="flash {{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <div class="card">
+            <h2>Get Started</h2>
+            <a class="button" href="{{ url_for('create_user') }}">Create User Account</a>
+            <a class="button secondary" href="{{ url_for('login') }}">User Login</a>
+            <a class="button admin" href="{{ url_for('admin_login') }}">Admin Login</a>
+        </div>
+
+        <div class="card">
+            <h2>Account Areas</h2>
+            <ul>
+                <li><a href="{{ url_for('user') }}">User Home</a></li>
+                <li><a href="{{ url_for('admin') }}">Admin Home</a></li>
+            </ul>
+        </div>
+    </div>
+</body>
+</html>
