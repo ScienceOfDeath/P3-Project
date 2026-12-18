@@ -15,12 +15,12 @@ def load_code_context(task_dir: str) -> str:
     for root, dirs, files in os.walk(task_dir):
         # Prevent traversal into VCS, environments, and hidden directories
         dirs[:] = [d for d in dirs if not d.startswith(".") and d not in ("venv", "env", "__pycache__", "node_modules")]
-
+        
         for file in sorted(files):
             # Exclude non-source files, inputs, and previous solution artifacts
             if file in ("prompt.txt", "solution.txt") or file.startswith("."):
                 continue
-
+            
             if file.endswith(valid_extensions):
                 filepath = os.path.join(root, file)
                 rel_path = os.path.relpath(filepath, task_dir)

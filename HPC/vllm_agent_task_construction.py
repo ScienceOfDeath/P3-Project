@@ -1,6 +1,7 @@
 import os
 import sys
 import re
+import hashlib
 import shutil
 import subprocess
 from vllm import LLM, SamplingParams
@@ -147,6 +148,15 @@ def main():
         "4. FINISH <final summary>"
     )
 
+    if "RUN_SEED" in os.environ:
+        base_seed = os.environ["RUN_SEED"]
+        task_key = os.environ.get("SLURM_JOB_NAME", task_dir)
+        digest = hashlib.sha256(f"{base_seed}:{task_key}".encode("utf-8")).digest()
+        job_seed = int.from_bytes(digest[:4], "little") & 0x7FFFFFFF
+    else:
+        job_seed = int.from_bytes(os.urandom(4), "little") & 0x7FFFFFFF
+    print(f"Using RNG seed: {job_seed}")
+
     tokenizer = AutoTokenizer.from_pretrained(model_path, local_files_only=True, trust_remote_code=True)
     llm = LLM(
         model=model_path,
@@ -158,14 +168,8 @@ def main():
         max_model_len=262144,
         enable_prefix_caching=True,
         enable_chunked_prefill=True,
-        limit_mm_per_prompt={"image": 0, "video": 0}
-    )
-
-    sampling_params = SamplingParams(
-        temperature=0.6,
-        top_p=0.95,
-        max_tokens=32768,
-        stop=["\nOBSERVATION:", "\n### Turn", "\n--- TURN"]
+        limit_mm_per_prompt={"image": 0, "video": 0},
+        seed=job_seed
     )
 
     messages = [
@@ -176,6 +180,13 @@ def main():
     solution_log = []
 
     for turn in range(MAX_TURNS):
+        sampling_params = SamplingParams(
+            temperature=0.6,
+            top_p=0.95,
+            max_tokens=32768,
+            seed=(job_seed + turn) & 0x7FFFFFFF,
+            stop=["\nOBSERVATION:", "\n### Turn", "\n--- TURN"]
+        )
         formatted_prompt = tokenizer.apply_chat_template(messages, tokenize=False, add_generation_prompt=True)
         outputs = llm.generate([formatted_prompt], sampling_params)
         response = outputs[0].outputs[0].text

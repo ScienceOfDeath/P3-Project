@@ -93,5 +93,4 @@ sbatch \
     --output="$HOME_DIR/logs/${RUN_MODE}_${JOB_TAG}_%j.out" \
     --error="$HOME_DIR/logs/${RUN_MODE}_${JOB_TAG}_%j.err" \
     --export=ALL,TARGET_PATH="$TARGET_PATH",MODEL_PATH="$MODEL_PATH",GPU_MODE="$GPU_MODE",RUN_MODE="$RUN_MODE" \
-    "$HOME_DIR/run_job.sh" \
-    --nodelist=ailab-l4-08
+    "$HOME_DIR/run_job.sh"
