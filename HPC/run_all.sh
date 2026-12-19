@@ -107,7 +107,7 @@
                         sleep "$POLL_INTERVAL"
                     done
 
-                    sleep 2 # Give slurmctld breathing room before next squeue poll
+                    sleep 2
                 fi
             done
         done
