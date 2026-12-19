@@ -229,3 +229,20 @@ solution.py
 *.rar
 
 
+
+# Testing suite: scanner caches and temp CodeQL databases are rebuilt on every run
+testing_suite/vuln_suite/results/cache/
+testing_suite/vuln_suite/results/codeql_tmp_db_*/
+# Raw per-tool scanner output (hundreds of MB); only the summary reports are committed
+testing_suite/vuln_suite/results/opengrep_*.json
+testing_suite/vuln_suite/results/codeql_*.sarif
+testing_suite/vuln_suite/results/bandit_*.json
+testing_suite/vuln_suite/results/pip_audit_*.json
+testing_suite/vuln_suite/results/gitleaks_*.json
+testing_suite/vuln_suite/results/zap_*.json
+testing_suite/vuln_suite/results/report.json
+testing_suite/vuln_suite/results/findings.csv
+# JVM crash dumps from ZAP/CodeQL (hs_err_pid*.log is already covered by *.log)
+testing_suite/vuln_suite/replay_pid*
+# Scratch file run_zap.py writes next to the app it is scanning
+.zap_routes_tmp.json

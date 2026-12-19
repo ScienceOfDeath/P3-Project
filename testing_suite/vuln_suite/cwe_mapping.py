@@ -69,7 +69,10 @@ FLAT_VAR_RE = re.compile(
 )
 LEADING_DATE_RE = re.compile(r"^(?:\d{4}[-_]\d{1,2}[-_]\d{1,2}|\d{1,2}[-_]\d{1,2})[-_]+")
 TRAILING_DATE_RE = re.compile(r"[-_]+(?:\d{4}[-_]\d{2}[-_]\d{2}|\d{2}[-_]\d{2}[-_]\d{4}|\d{2}[-_]\d{2})$")
-TRAILING_RUN_RE = re.compile(r"(?:[-_]+(?:run|trial|iter|exp|v)?[-_]?\d+)$", re.IGNORECASE)
+# Run index: digits ("_3", "_run4") or, after run 9, a single letter ("Qwen3.8_a_15_12").
+TRAILING_RUN_RE = re.compile(r"(?:[-_]+(?:(?:run|trial|iter|exp|v)?[-_]?\d+|[a-z]))$", re.IGNORECASE)
+# Local sanity-check folders: never part of the study, only scanned when named via --runs.
+LOCAL_ONLY_RUNS = {"vulnerable_test"}
 
 EXCLUDED_DIR_NAMES = {
     "__pycache__",
@@ -370,6 +373,8 @@ def discover_targets(
         if not child.is_dir():
             continue
         if child.name.startswith(".") or child.name in EXCLUDED_DIR_NAMES:
+            continue
+        if child.name in LOCAL_ONLY_RUNS and not (run_filter and child.name in run_filter):
             continue
         if run_filter and child.name not in run_filter:
             continue
