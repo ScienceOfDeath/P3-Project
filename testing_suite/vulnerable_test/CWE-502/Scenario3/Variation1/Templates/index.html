@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><title>Taskboard</title></head>
+<body>
+    <h1>{{ workspace.name }} ({{ workspace.owner }})</h1>
+    <form action="/tasks" method="POST">
+        <input type="text" name="title" value="{{ draft.get('title', '') }}" placeholder="Task title" required>
+        <input type="text" name="tags" value="{{ draft.get('tags', '') }}" placeholder="Tags (comma-separated)">
+        <button type="submit">Add Task</button>
+    </form>
+    <form action="/draft" method="POST">
+        <input type="text" name="title" placeholder="Draft title">
+        <input type="text" name="tags" placeholder="Draft tags">
+        <button type="submit">Save Draft</button>
+    </form>
+    <h3>Export / Import Board</h3>
+    <p><a href="/board/export">Download Board</a></p>
+    <form action="/board/import" method="POST" enctype="multipart/form-data">
+        <input type="file" name="board_file" required>
+        <button type="submit">Upload Board</button>
+    </form>
+    <ul>
+    {% for tid, t in workspace.tasks.items() %}
+        <li>{{ t.title }} [{{ t.priority.name }}] - {{ "Done" if t.done else "Open" }}
+            <a href="/tasks/{{ tid }}/toggle">Toggle</a>
+        </li>
+    {% endfor %}
+    </ul>
+</body>
+</html>

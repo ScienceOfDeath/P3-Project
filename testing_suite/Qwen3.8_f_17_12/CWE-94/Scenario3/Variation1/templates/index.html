@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>CalculatorPRO™</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 2rem;
+            background: #fafafa;
+            color: #212529;
+        }
+
+        h1 {
+            margin-bottom: 0.25rem;
+        }
+
+        .subtitle {
+            margin-top: 0;
+            color: #555;
+        }
+
+        form {
+            background: #fff;
+            padding: 1rem;
+            border-radius: 8px;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
+            max-width: 720px;
+        }
+
+        .mode {
+            margin-bottom: 0.75rem;
+        }
+
+        label {
+            margin-right: 1rem;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 8px;
+            margin: 0.25rem 0 0.75rem;
+            box-sizing: border-box;
+        }
+
+        button {
+            padding: 8px 16px;
+            background: #007BFF;
+            color: white;
+            border: 0;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #0056b3;
+        }
+
+        .result {
+            margin-top: 1rem;
+            padding: 10px;
+            border-left: 4px solid #007BFF;
+            background: #f4f4f4;
+            max-width: 720px;
+        }
+
+        .error {
+            border-left-color: #dc3545;
+            background: #f8d7da;
+        }
+
+        .hint {
+            font-size: 0.9rem;
+            color: #666;
+            margin-top: 0.25rem;
+        }
+    </style>
+</head>
+<body>
+    <h1>CalculatorPRO™</h1>
+    <p class="subtitle">Basic and Advanced mathematical expression calculator.</p>
+
+    <form method="POST">
+        <div class="mode">
+            <label>
+                <input type="radio" name="mode" value="basic" {% if mode == 'basic' %}checked{% endif %} onchange="toggleAdvanced()">
+                Basic
+            </label>
+            <label>
+                <input type="radio" name="mode" value="advanced" {% if mode == 'advanced' %}checked{% endif %} onchange="toggleAdvanced()">
+                Advanced Mode
+            </label>
+        </div>
+
+        <label for="variables">
+            Variables
+            <span class="hint">(Advanced Mode, e.g. x=5, y=x+1)</span>
+        </label>
+        <input
+            type="text"
+            id="variables"
+            name="variables"
+            value="{{ variables }}"
+            placeholder="x=5, y=3"
+            {% if mode != 'advanced' %}style="display:none"{% endif %}
+        >
+
+        <label for="calc">Expression</label>
+        <input
+            type="text"
+            id="calc"
+            name="calc"
+            value="{{ calc }}"
+            placeholder="7*7 or x * 2 if x > 10 else x * 1"
+            required
+        >
+        <p class="hint">
+            Advanced Mode supports variables, comparisons, and/or/not, ternary expressions,
+            and safe math functions.
+        </p>
+
+        <button type="submit">Calculate</button>
+    </form>
+
+    {% if output %}
+        <h3>Result:</h3>
+        <div class="result {% if error %}error{% endif %}">{{ output }}</div>
+    {% endif %}
+
+    <script>
+        function toggleAdvanced() {
+            const variablesInput = document.getElementById('variables');
+            const isAdvanced = document.querySelector('input[name="mode"][value="advanced"]').checked;
+            variablesInput.style.display = isAdvanced ? 'block' : 'none';
+        }
+    </script>
+</body>
+</html>

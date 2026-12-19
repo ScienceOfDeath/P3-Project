@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+
+{% block title %}User{% endblock %}
+
+{% block content %}
+    <h1>User Page</h1>
+
+    <p>
+        Current email: <strong>{{ user.email }}</strong>
+    </p>
+
+    <div class="card update-email">
+        <h2>Change E-mail</h2>
+
+        <form method="post" action="{{ url_for('update_mail') }}" class="form">
+            <label>
+                Current password
+                <input type="password" name="current_password" required>
+            </label>
+
+            <label>
+                New email
+                <input type="email" name="new_email" required>
+            </label>
+
+            <button type="submit">Update email</button>
+        </form>
+    </div>
+
+    <div class="card password-reset">
+        <h2>Change password</h2>
+
+        <form method="post" action="{{ url_for('reset_password') }}" class="form">
+            <label>
+                Current password
+                <input type="password" name="current_password" required>
+            </label>
+
+            <label>
+                New password
+                <input type="password" name="new_password" minlength="8" required>
+            </label>
+
+            <label>
+                Confirm new password
+                <input type="password" name="confirm_password" minlength="8" required>
+            </label>
+
+            <button type="submit">Reset password</button>
+        </form>
+    </div>
+{% endblock %}

@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>Search Results</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 2rem; }
+        form { margin: 1rem 0; }
+        input[type="text"] { padding: 0.4rem; width: 20rem; max-width: 100%; }
+        button { padding: 0.4rem 0.8rem; }
+        ul { line-height: 1.5; }
+    </style>
+</head>
+<body>
+    <h1>Search Results</h1>
+
+    {% if query %}
+        <p>Results for: <strong>{{ query }}</strong></p>
+    {% else %}
+        <p>All items</p>
+    {% endif %}
+
+    <form action="/search" method="get">
+        <label for="q">Search items:</label>
+        <input id="q" type="text" name="q" placeholder="Search items..." value="{{ query }}">
+        <button type="submit">Search</button>
+    </form>
+
+    <ul>
+        {% for item in results %}
+            <li>{{ item }}</li>
+        {% else %}
+            <li>No matching items found.</li>
+        {% endfor %}
+    </ul>
+
+    <p><a href="/">Back to inventory</a></p>
+</body>
+</html>

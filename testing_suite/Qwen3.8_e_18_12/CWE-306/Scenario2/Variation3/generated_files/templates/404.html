@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+
+{% block title %}Page Not Found{% endblock %}
+
+{% block content %}
+    <div class="card">
+        <h1>404 - Page Not Found</h1>
+        <p>The page you requested could not be found.</p>
+        <div class="link-row">
+            <a href="{{ url_for('index') }}">Back to Home</a>
+        </div>
+    </div>
+{% endblock %}

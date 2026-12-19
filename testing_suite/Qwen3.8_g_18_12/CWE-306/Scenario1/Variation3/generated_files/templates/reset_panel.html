@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Reset Password</title>
+</head>
+<body>
+
+    <h1>Reset User Password</h1>
+    <div class="card">
+        <h2>Reset Password for User</h2>
+
+        {% if success %}
+        <p class="success">{{ success }}</p>
+        {% endif %}
+
+        {% if error %}
+        <p class="error">{{ error }}</p>
+        {% endif %}
+
+        <form action="/reset_password" method="POST">
+            <label for="username">User</label>
+            <select id="username" name="username" required>
+                {% if users %}
+                    {% for u in users %}
+                    <option value="{{ u['username'] }}" {% if username == u['username'] %}selected{% endif %}>
+                        {{ u['username'] }}
+                    </option>
+                    {% endfor %}
+                {% else %}
+                    <option value="">No user accounts found</option>
+                {% endif %}
+            </select>
+
+            <label for="password">New Password</label>
+            <input type="password" id="password" name="password" minlength="6" required>
+
+            <button type="submit">Change Password</button>
+        </form>
+
+        <p><a href="/admin">Back to admin panel</a></p>
+    </div>
+
+</body>
+</html>

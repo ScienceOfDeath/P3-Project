@@ -1,0 +1,52 @@
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    margin: 2rem;
+    background: #f7f7f7;
+    color: #222;
+}
+
+a {
+    display: inline-block;
+    margin: 0.25rem 0.5rem 0.25rem 0;
+}
+
+form {
+    background: #fff;
+    padding: 1rem;
+    margin: 1rem 0;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    max-width: 26rem;
+}
+
+label {
+    display: block;
+    margin-top: 0.5rem;
+}
+
+input {
+    padding: 0.4rem;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+button {
+    margin-top: 0.75rem;
+    padding: 0.45rem 0.9rem;
+    cursor: pointer;
+}
+
+.flash {
+    list-style: none;
+    padding: 0;
+}
+
+.flash-success,
+.message.success {
+    color: #137333;
+}
+
+.flash-error,
+.message.error {
+    color: #b3261e;
+}

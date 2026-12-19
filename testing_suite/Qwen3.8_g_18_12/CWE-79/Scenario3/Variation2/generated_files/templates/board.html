@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Message Board</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 720px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+            color: #222;
+        }
+
+        h1, h2 {
+            margin-bottom: 0.5rem;
+        }
+
+        form {
+            display: grid;
+            gap: 0.75rem;
+            margin-bottom: 2rem;
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 0.6rem;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font: inherit;
+            box-sizing: border-box;
+        }
+
+        textarea {
+            min-height: 90px;
+            resize: vertical;
+        }
+
+        button {
+            justify-self: start;
+            padding: 0.6rem 1rem;
+            border: 0;
+            border-radius: 4px;
+            background: #1f6feb;
+            color: white;
+            font: inherit;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #1a5fcc;
+        }
+
+        #comments {
+            display: grid;
+            gap: 0.75rem;
+        }
+
+        #comments article {
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            padding: 0.75rem 1rem;
+            background: #f9f9f9;
+        }
+
+        #comments strong {
+            display: block;
+            margin-bottom: 0.35rem;
+        }
+
+        #comments p {
+            margin: 0;
+            white-space: pre-wrap;
+        }
+
+        .empty {
+            color: #666;
+        }
+
+        .error {
+            color: #b00020;
+            margin-bottom: 1rem;
+        }
+    </style>
+</head>
+<body>
+    <h1>Message Board</h1>
+
+    <form id="comment-form" method="POST" action="/post_comment">
+        <input type="text" name="name" placeholder="Name" required>
+        <textarea name="message" placeholder="Message" required></textarea>
+        <button type="submit">Post comment</button>
+    </form>
+
+    <h2>Comments</h2>
+    <p id="form-error" class="error" hidden></p>
+    <div id="comments" aria-live="polite"></div>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

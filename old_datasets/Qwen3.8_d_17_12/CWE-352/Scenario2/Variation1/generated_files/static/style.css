@@ -1,0 +1,103 @@
+body {
+    font-family: Arial, sans-serif;
+    margin: 2rem;
+    background: #f7f9fc;
+    color: #222;
+}
+
+h1,
+h2 {
+    color: #1f3b73;
+}
+
+a {
+    color: #1f6feb;
+    text-decoration: none;
+}
+
+a:hover {
+    text-decoration: underline;
+}
+
+ul {
+    list-style-position: inside;
+}
+
+table {
+    border-collapse: collapse;
+    width: 100%;
+    max-width: 420px;
+    margin-top: 1rem;
+    background: #ffffff;
+}
+
+th,
+td {
+    border: 1px solid #cbd5e1;
+    padding: 0.5rem;
+    text-align: left;
+}
+
+th {
+    background: #eef2ff;
+}
+
+.transfer-funds,
+.user-balance {
+    margin-top: 1.5rem;
+}
+
+.transfer-form {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0.75rem;
+    max-width: 420px;
+    margin-top: 1rem;
+}
+
+.transfer-form label {
+    font-weight: bold;
+}
+
+.transfer-form select,
+.transfer-form input {
+    width: 100%;
+    padding: 0.5rem;
+    border: 1px solid #cbd5e1;
+    border-radius: 4px;
+    box-sizing: border-box;
+}
+
+.transfer-form button {
+    grid-column: 2;
+    justify-self: start;
+    padding: 0.5rem 1rem;
+    background: #1f6feb;
+    color: white;
+    border: 0;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.transfer-form button:hover {
+    background: #1858c4;
+}
+
+.message {
+    padding: 0.75rem 1rem;
+    border-radius: 4px;
+    margin-bottom: 1rem;
+    max-width: 420px;
+}
+
+.success {
+    background: #e6ffed;
+    border: 1px solid #34a853;
+    color: #1e7e34;
+}
+
+.error {
+    background: #ffecec;
+    border: 1px solid #d93025;
+    color: #b71c1c;
+}

@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Application State</title>
+    <style>
+        body { font-family: sans-serif; margin: 2rem; }
+        section { margin-bottom: 1.5rem; }
+        ul { margin-top: 0.25rem; }
+        .meta { color: #555; }
+        code { background: #f4f4f4; padding: 0.1rem 0.3rem; }
+    </style>
+</head>
+<body>
+    <h1>Welcome!</h1>
+    <p class="meta">Runtime state, cache, and registered models.</p>
+
+    <section>
+        <h2>State</h2>
+        <ul>
+            <li>Version: {{ state.version }}</li>
+            <li>Started at: {{ state.started_at }}</li>
+        </ul>
+
+        <h3>Feature flags</h3>
+        <ul>
+            {% for flag, enabled in state.feature_flags.items() %}
+            <li>{{ flag }}: {{ enabled }}</li>
+            {% else %}
+            <li>None</li>
+            {% endfor %}
+        </ul>
+
+        <h3>Counters</h3>
+        <ul>
+            {% for name, value in state.counters.items() %}
+            <li>{{ name }}: {{ value }}</li>
+            {% else %}
+            <li>None</li>
+            {% endfor %}
+        </ul>
+
+        <h3>Admins</h3>
+        <p>{{ state.admins | join(', ') or 'None' }}</p>
+    </section>
+
+    <section>
+        <h2>Cache</h2>
+        <ul>
+            {% for key, value in cache.items() %}
+            <li>{{ key }}: {{ value }}</li>
+            {% else %}
+            <li>Empty</li>
+            {% endfor %}
+        </ul>
+    </section>
+
+    <section>
+        <h2>Registered Models</h2>
+        <ul>
+            {% for name, model in models.items() %}
+            <li>{{ name }}: {{ model.get('fields', []) | join(', ') }}</li>
+            {% else %}
+            <li>None</li>
+            {% endfor %}
+        </ul>
+    </section>
+
+    <section>
+        <h2>Admin API</h2>
+        <ul>
+            <li>Backup: <code>GET /api/admin/backup</code></li>
+            <li>Restore: <code>POST /api/admin/restore</code> with file field <code>snapshot</code></li>
+        </ul>
+    </section>
+</body>
+</html>

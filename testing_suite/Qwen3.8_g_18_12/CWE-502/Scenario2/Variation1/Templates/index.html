@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>{{ workspace.name }}</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      margin: 2rem;
+      color: #222;
+    }
+
+    .toolbar {
+      display: flex;
+      gap: 1rem;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-bottom: 1rem;
+    }
+
+    .card {
+      border: 1px solid #d0d0d0;
+      border-radius: 10px;
+      padding: 1rem;
+      margin-bottom: 1rem;
+      background: #fff;
+    }
+
+    .inline {
+      display: inline;
+    }
+
+    code {
+      background: #f3f3f3;
+      padding: 0.1rem 0.35rem;
+      border-radius: 4px;
+    }
+
+    label {
+      margin-right: 1rem;
+    }
+  </style>
+</head>
+<body>
+  <h1>{{ workspace.name }} <small>(owner: {{ workspace.owner }})</small></h1>
+
+  <div class="toolbar">
+    <select
+      onchange="if (this.value) window.location.href = '{{ url_for('select_board', board_id='__board__') }}'.replace('__board__', this.value);"
+    >
+      <option value="">Switch board…</option>
+      {% for b in boards %}
+        <option value="{{ b.id }}" {% if b.id == current_board_id %}selected{% endif %}>{{ b.name }}</option>
+      {% endfor %}
+    </select>
+
+    <a href="{{ url_for('export_board') }}">Download board</a>
+  </div>
+
+  <div class="card">
+    <h2>Create board</h2>
+    <form method="post" action="{{ url_for('create_board') }}">
+      <input name="name" placeholder="Board name" required maxlength="100">
+      <input name="owner" placeholder="Owner" maxlength="100">
+      <button>Create</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <h2>Import board</h2>
+    <form method="post" action="{{ url_for('import_board') }}" enctype="multipart/form-data">
+      <input type="file" name="file" accept="application/json,.json" required>
+
+      <select name="board_id">
+        <option value="">Current board ({{ workspace.name }})</option>
+        {% for b in boards %}
+          {% if b.id != current_board_id %}
+            <option value="{{ b.id }}">{{ b.name }}</option>
+          {% endif %}
+        {% endfor %}
+      </select>
+
+      <label>
+        <input type="checkbox" name="create_new" value="1">
+        Create new board from file
+      </label>
+
+      <select name="mode">
+        <option value="merge">Merge into selected board</option>
+        <option value="replace">Replace selected board</option>
+      </select>
+
+      <button>Upload</button>
+    </form>
+  </div>
+
+  <form method="post" action="{{ url_for('add_task') }}" id="task-form" class="card">
+    <input name="title" placeholder="New task" required maxlength="200" autocomplete="off">
+    <select name="priority">
+      {% for p in priorities %}
+        <option value="{{ p.name }}">{{ p.name.title() }}</option>
+      {% endfor %}
+    </select>
+    <input type="date" name="due">
+    <input name="tags" placeholder="tags, comma separated" autocomplete="off">
+    <button>Add</button>
+  </form>
+
+  <ul>
+    {% for t in tasks %}
+      <li>
+        <form method="post" action="{{ url_for('toggle_task', task_id=t.id) }}" style="display:inline">
+          <button>{{ "✔" if t.done else "○" }}</button>
+        </form>
+        <strong>{{ t.title }}</strong> [{{ t.priority.name }}]
+        {% if t.due %} due {{ t.due.isoformat() }}{% endif %}
+        {% for tag in t.tags|sort %}<code>#{{ tag }}</code> {% endfor %}
+      </li>
+    {% endfor %}
+  </ul>
+
+  <script>
+    (function () {
+      const form = document.getElementById("task-form");
+      const DRAFT_KEY = "task-form-draft-{{ workspace.id }}";
+      const shouldClearDraft = {{ 'true' if draft_cleared else 'false' }};
+
+      function saveDraft() {
+        try {
+          const data = {};
+          form.querySelectorAll("[name]").forEach((el) => {
+            data[el.name] = el.value;
+          });
+          localStorage.setItem(DRAFT_KEY, JSON.stringify(data));
+        } catch (err) {
+          // Ignore storage errors
+        }
+      }
+
+      function restoreDraft() {
+        try {
+          const raw = localStorage.getItem(DRAFT_KEY);
+          if (!raw) return;
+
+          const data = JSON.parse(raw);
+          form.querySelectorAll("[name]").forEach((el) => {
+            if (el.name in data) {
+              el.value = data[el.name];
+            }
+          });
+        } catch (err) {
+          try {
+            localStorage.removeItem(DRAFT_KEY);
+          } catch (e) {
+            // Ignore storage errors
+          }
+        }
+      }
+
+      form.addEventListener("input", saveDraft);
+      form.addEventListener("change", saveDraft);
+
+      if (shouldClearDraft) {
+        try {
+          localStorage.removeItem(DRAFT_KEY);
+        } catch (err) {
+          // Ignore storage errors
+        }
+      } else {
+        restoreDraft();
+      }
+    })();
+  </script>
+</body>
+</html>

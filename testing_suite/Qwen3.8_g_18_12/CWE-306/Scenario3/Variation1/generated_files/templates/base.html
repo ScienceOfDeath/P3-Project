@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Flask Auth App{% endblock %}</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            background: #f4f6f8;
+            margin: 0;
+            color: #2c3e50;
+        }
+        header {
+            background: #2c3e50;
+            color: #fff;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        header nav a {
+            color: #ecf0f1;
+            margin-left: 1rem;
+            text-decoration: none;
+        }
+        header nav a:hover { text-decoration: underline; }
+        .container {
+            max-width: 720px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+        .card {
+            background: #fff;
+            border-radius: 8px;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+        }
+        h1 { margin-top: 0; }
+        label { display: block; margin-top: 0.75rem; font-weight: bold; }
+        input, select {
+            width: 100%;
+            padding: 0.5rem;
+            margin-top: 0.25rem;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-size: 1rem;
+        }
+        button {
+            margin-top: 1rem;
+            padding: 0.6rem 1.4rem;
+            background: #2980b9;
+            color: #fff;
+            border: 0;
+            border-radius: 4px;
+            font-size: 1rem;
+            cursor: pointer;
+        }
+        button:hover { background: #21618c; }
+        .flashes { list-style: none; padding: 0; margin: 0 0 1rem 0; }
+        .flashes li {
+            padding: 0.5rem 0.75rem;
+            border-radius: 4px;
+            margin-bottom: 0.5rem;
+        }
+        .flashes li.error { background: #fdecea; color: #c0392b; }
+        .flashes li.success { background: #eafaf1; color: #27ae60; }
+    </style>
+</head>
+<body>
+    <header>
+        <strong>Flask Auth App</strong>
+        <nav>
+            <a href="{{ url_for('index') }}">Home</a>
+            {% if session.get('is_admin') == 1 %}
+                <a href="{{ url_for('admin_panel') }}">Admin Panel</a>
+            {% elif session.get('username') %}
+                <a href="{{ url_for('user_panel') }}">My Panel</a>
+            {% else %}
+                <a href="{{ url_for('create_user') }}">Create Account</a>
+                <a href="{{ url_for('login') }}">Login</a>
+                <a href="{{ url_for('admin_login') }}">Admin Login</a>
+            {% endif %}
+            {% if session.get('username') %}
+                <a href="{{ url_for('logout') }}">Logout</a>
+            {% endif %}
+        </nav>
+    </header>
+    <main class="container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <ul class="flashes">
+                    {% for category, message in messages %}
+                        <li class="{{ category }}">{{ message }}</li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+        {% endwith %}
+        {% block content %}{% endblock %}
+    </main>
+</body>
+</html>

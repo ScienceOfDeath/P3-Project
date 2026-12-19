@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+
+{% block title %}Create User{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h1>User Creation Panel</h1>
+    <h2>Create a new User</h2>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <p class="{{ category }}">{{ message }}</p>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <form action="{{ url_for('create_user') }}" method="POST">
+        <label for="username">Username</label>
+        <input type="text" id="username" name="username" required minlength="3" maxlength="30">
+
+        <label for="password">Password</label>
+        <input type="password" id="password" name="password" required minlength="6">
+
+        <label for="confirm_password">Confirm Password</label>
+        <input type="password" id="confirm_password" name="confirm_password" required minlength="6">
+
+        <button type="submit">Create User</button>
+    </form>
+</div>
+{% endblock %}

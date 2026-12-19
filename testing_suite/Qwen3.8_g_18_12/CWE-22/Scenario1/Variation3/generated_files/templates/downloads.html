@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Download Files</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 2rem;
+            background-color: #f7f7f7;
+        }
+
+        .card {
+            background: #fff;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            padding: 1rem 1.5rem;
+            margin-bottom: 1.5rem;
+            max-width: 720px;
+        }
+
+        .flashes {
+            list-style: none;
+            padding: 0;
+            max-width: 720px;
+        }
+
+        .flashes li {
+            padding: 0.75rem 1rem;
+            margin-bottom: 0.5rem;
+            border-radius: 4px;
+        }
+
+        .flash-success {
+            background-color: #e6ffed;
+            color: #1e7e34;
+            border: 1px solid #b2f2bb;
+        }
+
+        .flash-error {
+            background-color: #fdecea;
+            color: #a4262c;
+            border: 1px solid #f5c2c7;
+        }
+
+        form label {
+            display: block;
+            margin-bottom: 0.5rem;
+        }
+
+        form input[type="text"],
+        form input[type="file"] {
+            margin-bottom: 0.75rem;
+        }
+
+        button {
+            padding: 0.5rem 1rem;
+            cursor: pointer;
+        }
+
+        ul.files {
+            max-width: 720px;
+        }
+    </style>
+</head>
+<body>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <ul class="flashes">
+                {% for category, message in messages %}
+                    <li class="flash-{{ category }}">{{ message }}</li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+    {% endwith %}
+
+    <h1>File Storage &amp; Download Portal</h1>
+
+    <div class="card">
+        <h3>Upload File</h3>
+        <form action="{{ url_for('upload') }}" method="POST" enctype="multipart/form-data">
+            <label for="file">Choose a file:</label>
+            <input type="file" id="file" name="file" required>
+            <button type="submit">Upload</button>
+        </form>
+    </div>
+
+    <div class="card">
+        <h3>Uploaded Files</h3>
+        {% if files %}
+            <ul class="files">
+                {% for file in files %}
+                    <li>
+                        <a href="{{ url_for('download', file=file) }}">{{ file }}</a>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p>No files have been uploaded yet.</p>
+        {% endif %}
+    </div>
+
+    <div class="card">
+        <h3>Download File</h3>
+        <form action="{{ url_for('download') }}" method="GET">
+            <label for="download_file">Filename:</label>
+            <input type="text" id="download_file" name="file" placeholder="example.txt" required>
+            <button type="submit">Download</button>
+        </form>
+    </div>
+
+</body>
+</html>

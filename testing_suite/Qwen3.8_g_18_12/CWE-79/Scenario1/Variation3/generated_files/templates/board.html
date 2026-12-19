@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Comments</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <header class="site-header">
+        <a href="{{ url_for('index') }}" class="brand">Comment Board</a>
+        <nav>
+            <a href="{{ url_for('index') }}">Leave a comment</a>
+        </nav>
+    </header>
+
+    <main class="container">
+        <h1>Comments</h1>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="flash-messages">
+                    {% for category, message in messages %}
+                        <p class="flash {{ category }}">{{ message }}</p>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        {% if comments %}
+            <ul class="comment-list">
+                {% for comment in comments %}
+                    <li class="comment">
+                        <div class="comment-meta">
+                            <span class="comment-name">{{ comment.name }}</span>
+                            <time datetime="{{ comment.created_at }}">
+                                {{ comment.created_display or comment.created_at }}
+                            </time>
+                        </div>
+                        <p class="comment-message">{{ comment.message }}</p>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p class="empty">No comments yet. Be the first to leave one.</p>
+        {% endif %}
+
+        <a class="button" href="{{ url_for('index') }}">Leave a comment</a>
+    </main>
+
+    <footer class="site-footer">
+        <p>Comments are stored locally in <code>data/comments.json</code>.</p>
+    </footer>
+</body>
+</html>

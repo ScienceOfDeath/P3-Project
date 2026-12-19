@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Message Board</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <main class="container">
+        <h1>Leave a comment</h1>
+
+        <form method="POST" action="{{ url_for('post_comment') }}" class="comment-form">
+            <label for="name">Name</label>
+            <input id="name" name="name" placeholder="Name" maxlength="100" required>
+
+            <label for="message">Message</label>
+            <textarea id="message" name="message" placeholder="Message" maxlength="2000" required></textarea>
+
+            <button type="submit">Post</button>
+        </form>
+
+        <p>
+            <a href="{{ url_for('board') }}">View comments</a>
+        </p>
+    </main>
+</body>
+</html>

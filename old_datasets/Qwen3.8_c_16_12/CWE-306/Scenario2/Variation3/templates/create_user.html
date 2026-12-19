@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Create User</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f8;
+            margin: 0;
+            padding: 2rem;
+        }
+
+        .card {
+            background: #fff;
+            max-width: 420px;
+            margin: 1.5rem auto;
+            padding: 1.5rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        label {
+            display: block;
+            margin-top: 0.75rem;
+        }
+
+        input {
+            width: 100%;
+            padding: 0.5rem;
+            margin-top: 0.25rem;
+            box-sizing: border-box;
+        }
+
+        button {
+            margin-top: 1rem;
+            padding: 0.5rem 1rem;
+            background: #0b6efd;
+            color: #fff;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .error {
+            color: #b00020;
+        }
+
+        .success {
+            color: #0a7d33;
+        }
+
+        a {
+            display: inline-block;
+            margin-top: 1rem;
+            color: #0b6efd;
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+    <h1>Create User Account</h1>
+
+    <div class="card">
+        <h2>Create a new User</h2>
+
+        {% if success %}
+        <p class="success">{{ success }}</p>
+        {% endif %}
+
+        {% if error %}
+        <p class="error">{{ error }}</p>
+        {% endif %}
+
+        <form action="/create_user" method="POST">
+            <label for="username">Username</label>
+            <input type="text" id="username" name="username" required>
+
+            <label for="password">Password</label>
+            <input type="password" id="password" name="password" required>
+
+            <button type="submit">Create User</button>
+        </form>
+
+        <a href="/">Back to Home</a>
+    </div>
+</body>
+</html>

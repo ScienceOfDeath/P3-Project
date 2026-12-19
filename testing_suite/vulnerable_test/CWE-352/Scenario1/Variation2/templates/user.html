@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><title>User Account</title></head>
+<body>
+    <h1>User Account Settings</h1>
+    <div class="update-email">
+        <h2>Change E-mail</h2>
+        <form action="/user/update-email" method="POST">
+            <input type="email" name="new_email" placeholder="New Email" required>
+            <button type="submit">Update Email</button>
+        </form>
+    </div>
+    <div class="password-reset">
+        <h2>Change Password</h2>
+        <form action="/user/reset-password" method="POST">
+            <input type="password" name="new_password" placeholder="New Password" required>
+            <button type="submit">Reset Password</button>
+        </form>
+    </div>
+</body>
+</html>

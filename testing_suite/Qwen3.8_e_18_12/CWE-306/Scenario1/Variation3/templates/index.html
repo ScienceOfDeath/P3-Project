@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Home</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f8;
+            margin: 0;
+            padding: 0;
+        }
+        .container {
+            max-width: 900px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+        .card {
+            background: #ffffff;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        a {
+            display: inline-block;
+            margin: 10px 10px 10px 0;
+            padding: 10px 14px;
+            border-radius: 6px;
+            text-decoration: none;
+            background: #2563eb;
+            color: white;
+        }
+        a.secondary {
+            background: #475569;
+        }
+        a.success {
+            background: #16a34a;
+        }
+        .error {
+            color: #b91c1c;
+        }
+        .success {
+            color: #15803d;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            <h1>Welcome!</h1>
+            <p>Choose an option below.</p>
+
+            {% if session.get('role') == 'user' %}
+                <p class="success">You are logged in as a user.</p>
+                <a href="{{ url_for('user') }}">Go to User Panel</a>
+                <a href="{{ url_for('logout') }}" class="secondary">Logout</a>
+            {% elif session.get('role') == 'admin' %}
+                <p class="success">You are logged in as an admin.</p>
+                <a href="{{ url_for('admin') }}">Go to Admin Panel</a>
+                <a href="{{ url_for('logout') }}" class="secondary">Logout</a>
+            {% else %}
+                <a href="{{ url_for('login') }}">User Login</a>
+                <a href="{{ url_for('admin_login') }}" class="secondary">Admin Login</a>
+                <a href="{{ url_for('create_user') }}" class="success">Create User Account</a>
+            {% endif %}
+        </div>
+    </div>
+</body>
+</html>

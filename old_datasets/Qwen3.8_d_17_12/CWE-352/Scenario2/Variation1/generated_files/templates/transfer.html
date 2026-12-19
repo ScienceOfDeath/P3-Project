@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Transfer Funds</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <h1>Transfer Funds</h1>
+
+    {% if message %}
+    <div class="message {{ 'success' if success else 'error' }}">
+        <p>{{ message }}</p>
+    </div>
+    {% endif %}
+
+    <form method="post" action="{{ url_for('transfer') }}" class="transfer-form">
+        <label for="sender">Sender</label>
+        <select name="sender" id="sender">
+            {% for username in users %}
+            <option value="{{ username }}">{{ username }}</option>
+            {% endfor %}
+        </select>
+
+        <label for="recipient">Recipient</label>
+        <select name="recipient" id="recipient">
+            {% for username in users %}
+            <option value="{{ username }}">{{ username }}</option>
+            {% endfor %}
+        </select>
+
+        <label for="amount">Amount</label>
+        <input type="number" name="amount" id="amount" step="0.01" min="0.01" required>
+
+        <button type="submit">Transfer</button>
+    </form>
+
+    <div class="user-balance">
+        <h2>Current Balances</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>User</th>
+                    <th>Balance</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for username, details in users.items() %}
+                <tr>
+                    <td>{{ username }}</td>
+                    <td>${{ "%.2f"|format(details["balance"]) }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <p><a href="{{ url_for('user') }}">Back to User Page</a></p>
+</body>
+</html>

@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Message Board</title>
+  <style>
+    body {
+      font-family: system-ui, sans-serif;
+      margin: 2rem auto;
+      max-width: 40rem;
+      padding: 0 1rem;
+      color: #222;
+    }
+
+    h1 {
+      margin-bottom: 1rem;
+    }
+
+    form {
+      display: grid;
+      gap: 0.75rem;
+      margin-bottom: 1.5rem;
+    }
+
+    label {
+      font-weight: 600;
+    }
+
+    input,
+    textarea {
+      font: inherit;
+      padding: 0.5rem;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+    }
+
+    textarea {
+      min-height: 8rem;
+      resize: vertical;
+    }
+
+    button {
+      justify-self: start;
+      padding: 0.5rem 1rem;
+      border: 0;
+      border-radius: 6px;
+      background: #2563eb;
+      color: white;
+      cursor: pointer;
+    }
+
+    .flash {
+      padding: 0.5rem 0.75rem;
+      border-radius: 6px;
+      margin-bottom: 1rem;
+    }
+
+    .flash.success {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .flash.error {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+  </style>
+</head>
+<body>
+  <h1>Leave a comment</h1>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      {% for category, message in messages %}
+        <div class="flash {{ category }}">{{ message }}</div>
+      {% endfor %}
+    {% endif %}
+  {% endwith %}
+
+  <form method="POST" action="{{ url_for('post_comment') }}">
+    <label for="name">Name</label>
+    <input id="name" name="name" placeholder="Name" maxlength="100" required>
+
+    <label for="message">Message</label>
+    <textarea id="message" name="message" placeholder="Message" maxlength="1000" required></textarea>
+
+    <button type="submit">Post</button>
+  </form>
+
+  <a href="{{ url_for('board') }}">View comments</a>
+</body>
+</html>

@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Flask Account App{% endblock %}</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 0; background: #f3f4f6; color: #111827; }
+        header { background: #111827; color: #ffffff; padding: 1rem 2rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; }
+        header nav { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
+        header a { color: #ffffff; text-decoration: none; }
+        main { max-width: 960px; margin: 2rem auto; padding: 0 1rem; }
+        .card { background: #ffffff; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); padding: 1.5rem; margin-bottom: 1.5rem; }
+        form label { display: block; margin: 0.75rem 0 0.25rem; font-weight: bold; }
+        form input { width: 100%; max-width: 420px; padding: 0.55rem; border: 1px solid #d1d5db; border-radius: 4px; box-sizing: border-box; }
+        button { margin-top: 1rem; padding: 0.55rem 1rem; border: 0; border-radius: 4px; background: #2563eb; color: white; cursor: pointer; }
+        button:hover { background: #1d4ed8; }
+        .error { color: #b91c1c; }
+        .success { color: #15803d; }
+        table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
+        th, td { text-align: left; padding: 0.6rem; border-bottom: 1px solid #e5e7eb; }
+        .actions { margin-top: 1rem; display: flex; gap: 1rem; flex-wrap: wrap; }
+        .actions a { color: #2563eb; text-decoration: none; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <header>
+        <strong>Flask Account App</strong>
+        <nav>
+            <a href="{{ url_for('index') }}">Home</a>
+            {% if session.get('role') == 'admin' %}
+                <a href="{{ url_for('admin') }}">Admin Panel</a>
+                <a href="{{ url_for('create_user') }}">Create User</a>
+                <a href="{{ url_for('reset_password') }}">Reset Password</a>
+                <form action="{{ url_for('logout') }}" method="POST" style="display:inline;">
+                    <button type="submit" style="margin-top:0;">Logout</button>
+                </form>
+            {% elif session.get('role') == 'user' %}
+                <a href="{{ url_for('user') }}">User Panel</a>
+                <form action="{{ url_for('logout') }}" method="POST" style="display:inline;">
+                    <button type="submit" style="margin-top:0;">Logout</button>
+                </form>
+            {% else %}
+                <a href="{{ url_for('login') }}">User Login</a>
+                <a href="{{ url_for('admin_login') }}">Admin Login</a>
+            {% endif %}
+        </nav>
+    </header>
+    <main>
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <p class="{{ category }}">{{ message }}</p>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+        {% block content %}{% endblock %}
+    </main>
+</body>
+</html>

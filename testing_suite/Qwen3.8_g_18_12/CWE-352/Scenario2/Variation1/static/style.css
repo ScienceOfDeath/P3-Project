@@ -1,0 +1,62 @@
+body {
+    font-family: Arial, sans-serif;
+    margin: 2rem;
+    color: #222;
+}
+
+a {
+    color: #0b6bcb;
+}
+
+.message {
+    padding: 0.75rem 1rem;
+    border-radius: 6px;
+    margin: 1rem 0;
+}
+
+.message.success {
+    background-color: #e6ffed;
+    color: #1e7e34;
+}
+
+.message.error {
+    background-color: #fdecea;
+    color: #a71d2a;
+}
+
+.transfer-funds {
+    margin-top: 2rem;
+    padding: 1rem;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    max-width: 420px;
+}
+
+.transfer-funds form label {
+    display: block;
+    margin-bottom: 0.75rem;
+}
+
+.transfer-funds input,
+.transfer-funds select {
+    display: block;
+    width: 100%;
+    max-width: 260px;
+    margin-top: 0.35rem;
+    padding: 0.45rem;
+    border: 1px solid #bbb;
+    border-radius: 4px;
+}
+
+.transfer-funds button {
+    padding: 0.55rem 1rem;
+    border: none;
+    border-radius: 4px;
+    background-color: #0b6bcb;
+    color: white;
+    cursor: pointer;
+}
+
+.transfer-funds button:hover {
+    background-color: #084f97;
+}

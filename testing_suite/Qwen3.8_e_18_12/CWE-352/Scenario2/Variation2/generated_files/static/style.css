@@ -1,0 +1,62 @@
+body {
+    font-family: Arial, sans-serif;
+    margin: 2rem;
+    color: #222;
+}
+
+nav {
+    margin-bottom: 1.5rem;
+}
+
+nav a {
+    margin-right: 1rem;
+    text-decoration: none;
+    color: #0066cc;
+}
+
+nav a:hover {
+    text-decoration: underline;
+}
+
+form {
+    margin-top: 1rem;
+    max-width: 420px;
+}
+
+label {
+    display: block;
+    margin-top: 0.75rem;
+    font-weight: bold;
+}
+
+input {
+    width: 100%;
+    padding: 0.45rem;
+    margin-top: 0.25rem;
+    box-sizing: border-box;
+}
+
+button {
+    margin-top: 1rem;
+    padding: 0.55rem 1rem;
+    border: none;
+    background-color: #0066cc;
+    color: white;
+    cursor: pointer;
+}
+
+button:hover {
+    background-color: #004c99;
+}
+
+.messages {
+    padding-left: 1.25rem;
+}
+
+.transfer-funds {
+    margin-top: 2rem;
+    padding: 1rem;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    max-width: 520px;
+}

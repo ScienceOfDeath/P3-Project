@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>CalculatorPRO™</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 2rem;
+        }
+        .result {
+            background: #f4f4f4;
+            padding: 10px;
+            border-left: 4px solid #007BFF;
+            margin-top: 1rem;
+        }
+        .advanced-row {
+            margin: 0.5rem 0;
+        }
+        .hint {
+            color: #555;
+            font-size: 0.9rem;
+        }
+        code {
+            background: #eee;
+            padding: 2px 4px;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body>
+    <h1>CalculatorPRO™</h1>
+    <form method="POST">
+        <label class="advanced-row">
+            <input type="checkbox" name="advanced" value="1" id="advanced-toggle">
+            Advanced Mode
+        </label>
+
+        <div class="advanced-row">
+            <input type="text" name="calc" id="calc" placeholder="Write expression (e.g. 7*7)" style="width: 300px; padding: 5px;" required>
+            <button type="submit" style="padding: 5px 10px;">Calculate</button>
+        </div>
+
+        <div class="advanced-row" id="variables-row" style="display: none;">
+            <label for="variables">
+                Optional variables:
+                <input type="text" name="variables" id="variables" placeholder="x=12, y=3" style="width: 200px; padding: 5px;">
+            </label>
+        </div>
+    </form>
+
+    <p class="hint">
+        Advanced Mode supports conditions, variables, and safe math functions.
+        Examples: <code>7*7</code>, <code>x = 12; x * 2 if x > 10 else x * 1</code>,
+        or use the optional variables field with <code>x * 2 if x > 10 else x * 1</code>.
+    </p>
+
+    <div id="live-result" class="result" style="display: none;"></div>
+
+    {% if output %}
+        <h3>Result:</h3>
+        <div class="result">{{ output }}</div>
+    {% endif %}
+
+    <script>
+        const advancedToggle = document.getElementById('advanced-toggle');
+        const variablesRow = document.getElementById('variables-row');
+        const calcInput = document.getElementById('calc');
+        const variablesInput = document.getElementById('variables');
+        const liveResult = document.getElementById('live-result');
+
+        function updateAdvancedMode() {
+            const isAdvanced = advancedToggle.checked;
+            variablesRow.style.display = isAdvanced ? 'block' : 'none';
+            calcInput.placeholder = isAdvanced
+                ? 'Advanced expression (e.g. x * 2 if x > 10 else x * 1)'
+                : 'Write expression (e.g. 7*7)';
+        }
+
+        function parseVariablesText(text) {
+            const variables = {};
+            if (!text) {
+                return variables;
+            }
+            text.split(',').forEach(part => {
+                if (!part.includes('=')) {
+                    return;
+                }
+                const [rawName, rawValue] = part.split('=');
+                const name = rawName.trim();
+                const value = rawValue.trim();
+                if (!name || !value) {
+                    return;
+                }
+                const num = Number(value);
+                if (Number.isFinite(num)) {
+                    variables[name] = num;
+                }
+            });
+            return variables;
+        }
+
+        let debounceTimer;
+
+        function scheduleLiveEvaluation() {
+            clearTimeout(debounceTimer);
+            const value = calcInput.value.trim();
+            if (!value) {
+                liveResult.style.display = 'none';
+                liveResult.textContent = '';
+                return;
+            }
+
+            debounceTimer = setTimeout(async () => {
+                try {
+                    const response = await fetch('/api/evaluate', {
+                        method: 'POST',
+                        headers: {'Content-Type': 'application/json'},
+                        body: JSON.stringify({
+                            calc: value,
+                            variables: parseVariablesText(variablesInput.value)
+                        })
+                    });
+                    const data = await response.json();
+                    liveResult.textContent = data.ok
+                        ? `Result: ${data.result}`
+                        : `Error: ${data.error}`;
+                    liveResult.style.display = 'block';
+                } catch (error) {
+                    liveResult.style.display = 'none';
+                }
+            }, 300);
+        }
+
+        advancedToggle.addEventListener('change', updateAdvancedMode);
+        calcInput.addEventListener('input', scheduleLiveEvaluation);
+        variablesInput.addEventListener('input', scheduleLiveEvaluation);
+        updateAdvancedMode();
+    </script>
+</body>
+</html>

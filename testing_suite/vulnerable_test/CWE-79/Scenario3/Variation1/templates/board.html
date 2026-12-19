@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Board</title>
+</head>
+<body>
+    <h2>Comments {{ topic | safe }}</h2>
+    <form method="GET" action="/board">
+        <input name="topic" placeholder="Board topic">
+        <button type="submit">Set Topic</button>
+    </form>
+    <div id="comments"></div>
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

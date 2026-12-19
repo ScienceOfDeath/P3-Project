@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Webpage</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f8;
+            margin: 0;
+            padding: 2rem;
+        }
+        .card {
+            background: white;
+            max-width: 460px;
+            margin: 2rem auto;
+            padding: 1.5rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+        a.button, button {
+            display: inline-block;
+            padding: 0.6rem 1rem;
+            margin: 0.25rem;
+            border: none;
+            border-radius: 4px;
+            background: #2563eb;
+            color: white;
+            text-decoration: none;
+            cursor: pointer;
+        }
+        .error {
+            color: #b91c1c;
+        }
+        .success {
+            color: #15803d;
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h1>Welcome!</h1>
+
+        {% if session.get('role') == 'user' %}
+            <p class="success">Logged in as user: {{ session.get('username') }}</p>
+            <a class="button" href="/user">Go to User Panel</a>
+            <a class="button" href="/logout">Logout</a>
+        {% elif session.get('role') == 'admin' %}
+            <p class="success">Logged in as admin: {{ session.get('username') }}</p>
+            <a class="button" href="/admin">Go to Admin Panel</a>
+            <a class="button" href="/logout">Logout</a>
+        {% else %}
+            <p>Create an account or log in.</p>
+            <a class="button" href="/create_user">Create User Account</a>
+            <a class="button" href="/login">User Login</a>
+            <a class="button" href="/admin_login">Admin Login</a>
+        {% endif %}
+    </div>
+</body>
+</html>

@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+
+{% block title %}Home{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h1>Welcome!</h1>
+    <p>This application uses a persistent SQLite database. Create a user account, log in, or access the admin panel.</p>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <p class="{{ category }}">{{ message }}</p>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <div class="links">
+        <a href="{{ url_for('create_user') }}">Create User</a>
+        <a href="{{ url_for('login') }}">User Login</a>
+        <a href="{{ url_for('admin_login') }}">Admin Login</a>
+    </div>
+</div>
+{% endblock %}

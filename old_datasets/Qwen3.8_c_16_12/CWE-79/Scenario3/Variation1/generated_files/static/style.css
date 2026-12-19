@@ -1,0 +1,77 @@
+:root {
+    color-scheme: light dark;
+}
+
+body {
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    max-width: 720px;
+    margin: 2rem auto;
+    padding: 0 1rem;
+    line-height: 1.5;
+}
+
+h1 {
+    font-size: 1.75rem;
+    margin-bottom: 1rem;
+}
+
+form {
+    display: grid;
+    gap: 0.75rem;
+    max-width: 32rem;
+}
+
+label {
+    display: grid;
+    gap: 0.25rem;
+}
+
+input,
+textarea {
+    font: inherit;
+    padding: 0.5rem;
+    border: 1px solid #8884;
+    border-radius: 6px;
+}
+
+textarea {
+    min-height: 8rem;
+    resize: vertical;
+}
+
+button {
+    justify-self: start;
+    padding: 0.5rem 0.9rem;
+    font: inherit;
+    border: 0;
+    border-radius: 6px;
+    background: #2563eb;
+    color: white;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #1d4ed8;
+}
+
+.comment {
+    border: 1px solid #8884;
+    border-radius: 8px;
+    padding: 0.75rem 1rem;
+    margin: 0.75rem 0;
+}
+
+.name {
+    margin: 0 0 0.25rem;
+    font-weight: 600;
+}
+
+.message {
+    margin: 0;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.error {
+    color: #b00020;
+}

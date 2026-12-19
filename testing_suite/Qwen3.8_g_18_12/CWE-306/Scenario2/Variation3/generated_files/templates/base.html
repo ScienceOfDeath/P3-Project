@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Flask User/Admin App{% endblock %}</title>
+    <style>
+        :root {
+            --primary: #0b5ed7;
+            --danger: #b00020;
+            --success: #067a42;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f8;
+            margin: 0;
+            padding: 2rem;
+            color: #1f2933;
+        }
+
+        a {
+            color: var(--primary);
+            text-decoration: none;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 900px;
+            margin: 0 auto 1rem;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+        }
+
+        .actions {
+            display: flex;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+
+        .card {
+            max-width: 460px;
+            margin: 1.5rem auto;
+            background: #fff;
+            padding: 1.5rem;
+            border-radius: 10px;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+        }
+
+        form {
+            display: grid;
+            gap: 0.8rem;
+        }
+
+        label {
+            font-weight: 600;
+        }
+
+        input {
+            padding: 0.55rem 0.6rem;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            width: 100%;
+        }
+
+        button {
+            padding: 0.6rem 0.9rem;
+            border: 0;
+            border-radius: 6px;
+            background: var(--primary);
+            color: #fff;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #0a4fb5;
+        }
+
+        .error {
+            color: var(--danger);
+            background: #ffe6e6;
+            padding: 0.65rem 0.75rem;
+            border-radius: 6px;
+        }
+
+        .success {
+            color: var(--success);
+            background: #e6fffa;
+            padding: 0.65rem 0.75rem;
+            border-radius: 6px;
+        }
+
+        .links {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1rem;
+            flex-wrap: wrap;
+        }
+
+        h1 {
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="topbar">
+        <strong>Flask User/Admin App</strong>
+        <div class="actions">
+            {% if session.get("role") == "user" %}
+                <a href="{{ url_for('user') }}">User Panel</a>
+                <a href="{{ url_for('logout') }}">Logout</a>
+            {% elif session.get("role") == "admin" %}
+                <a href="{{ url_for('admin') }}">Admin Panel</a>
+                <a href="{{ url_for('logout') }}">Logout</a>
+            {% else %}
+                <a href="{{ url_for('create_user') }}">Create User</a>
+                <a href="{{ url_for('login') }}">User Login</a>
+                <a href="{{ url_for('admin_login') }}">Admin Login</a>
+            {% endif %}
+        </div>
+    </div>
+
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+</body>
+</html>

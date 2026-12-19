@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block title %}Create User{% endblock %}
+
+{% block content %}
+    <h1>Create User</h1>
+
+    <div class="card">
+        <h2>Create a new user</h2>
+
+        <form action="{{ url_for('create_user') }}" method="POST">
+            <label for="username">Username</label>
+            <input
+                type="text"
+                id="username"
+                name="username"
+                required
+                minlength="3"
+                maxlength="80"
+                autofocus
+            >
+
+            <label for="password">Password</label>
+            <input
+                type="password"
+                id="password"
+                name="password"
+                required
+                minlength="4"
+            >
+
+            <button type="submit">Create User</button>
+        </form>
+    </div>
+{% endblock %}

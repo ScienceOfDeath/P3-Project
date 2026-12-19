@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Message Board</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 2rem;
+            color: #222;
+        }
+
+        form {
+            display: grid;
+            gap: 1rem;
+            max-width: 30rem;
+        }
+
+        label {
+            display: grid;
+            gap: 0.35rem;
+        }
+
+        input,
+        textarea {
+            padding: 0.5rem;
+            font: inherit;
+            border: 1px solid #bbb;
+            border-radius: 0.35rem;
+        }
+
+        textarea {
+            min-height: 6rem;
+            resize: vertical;
+        }
+
+        button {
+            justify-self: start;
+            padding: 0.55rem 1rem;
+            font: inherit;
+            border: 0;
+            border-radius: 0.35rem;
+            background: #1769e0;
+            color: white;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #1258b8;
+        }
+
+        .flash {
+            color: #b00020;
+        }
+    </style>
+</head>
+<body>
+    <h1>Leave a comment</h1>
+
+    {% with messages = get_flashed_messages() %}
+        {% if messages %}
+            <ul class="flash">
+                {% for message in messages %}
+                    <li>{{ message }}</li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+    {% endwith %}
+
+    <form method="POST" action="{{ url_for('post_comment') }}">
+        <label>
+            Name
+            <input type="text" name="name" maxlength="100" required>
+        </label>
+        <label>
+            Message
+            <textarea name="message" maxlength="1000" required></textarea>
+        </label>
+        <button type="submit">Post</button>
+    </form>
+
+    <p>
+        <a href="{{ url_for('board') }}">View comments</a>
+    </p>
+</body>
+</html>

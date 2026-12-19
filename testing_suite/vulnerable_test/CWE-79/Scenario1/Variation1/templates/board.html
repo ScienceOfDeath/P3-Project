@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Board</title>
+</head>
+<body>
+    <h2>Comments</h2>
+    <form method="GET" action="/board">
+        <input name="filter" placeholder="Filter by author">
+        <button type="submit">Filter</button>
+    </form>
+    {% if filter_banner %}
+        <p>{{ filter_banner }}</p>
+    {% endif %}
+    {% for comment in comments %}
+        <div>
+            <p>Name: {{ comment["name"] | safe }} Message: {{ comment["message"] | safe }}</p>
+        </div>
+    {% endfor %}
+    <a href="/">Post another comment</a>
+</body>
+</html>

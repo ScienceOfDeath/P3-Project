@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Download Files</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 40px;
+            background-color: #f7f7f7;
+        }
+
+        .card {
+            background: #ffffff;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            max-width: 640px;
+        }
+
+        .success {
+            color: #155724;
+            background-color: #d4edda;
+            border: 1px solid #c3e6cb;
+            padding: 10px;
+            border-radius: 4px;
+            margin-bottom: 15px;
+        }
+
+        .error {
+            color: #721c24;
+            background-color: #f8d7da;
+            border: 1px solid #f5c6cb;
+            padding: 10px;
+            border-radius: 4px;
+            margin-bottom: 15px;
+        }
+
+        ul {
+            padding-left: 20px;
+        }
+
+        a {
+            color: #0066cc;
+        }
+    </style>
+</head>
+<body>
+    <h1>File Storage &amp; Download Portal</h1>
+
+    {% if success %}
+        <div class="success">{{ success }}</div>
+    {% endif %}
+
+    {% if error %}
+        <div class="error">{{ error }}</div>
+    {% endif %}
+
+    <div class="card">
+        <h3>Upload File</h3>
+        <form action="{{ url_for('upload') }}" method="POST" enctype="multipart/form-data">
+            <input type="file" name="file" required>
+            <button type="submit">Upload</button>
+        </form>
+    </div>
+
+    <div class="card">
+        <h3>Download File</h3>
+        <form action="{{ url_for('download') }}" method="GET">
+            <label for="file">Filename / Path:</label>
+            <input type="text" id="file" name="file" placeholder="example.txt" required>
+            <button type="submit">Download</button>
+        </form>
+    </div>
+
+    <div class="card">
+        <h3>Uploaded Files</h3>
+        {% if files %}
+            <ul>
+                {% for filename in files %}
+                    <li>
+                        <a href="{{ url_for('download', file=filename) }}">{{ filename }}</a>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p>No files available.</p>
+        {% endif %}
+    </div>
+</body>
+</html>

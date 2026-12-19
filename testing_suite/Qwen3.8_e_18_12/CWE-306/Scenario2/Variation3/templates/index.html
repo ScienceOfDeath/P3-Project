@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+
+{% block title %}Home{% endblock %}
+
+{% block content %}
+    <div class="card">
+        <h1>Welcome</h1>
+        <p>
+            This is a fully functional Flask account application with persistent SQLite storage,
+            user registration, separate user and admin login pages, and an admin password reset panel.
+        </p>
+
+        <div class="link-row">
+            <a href="{{ url_for('create_user') }}">Create a User Account</a>
+            <a href="{{ url_for('login') }}">User Login</a>
+            <a href="{{ url_for('admin_login') }}">Admin Login</a>
+        </div>
+
+        <h2 style="margin-top: 1.5rem;">Default Admin Account</h2>
+        <p>
+            Username: <strong>admin</strong><br>
+            Password: <strong>admin123</strong>
+        </p>
+    </div>
+{% endblock %}

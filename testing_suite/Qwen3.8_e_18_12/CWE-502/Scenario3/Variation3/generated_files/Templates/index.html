@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>{{ workspace.name }}</title>
+</head>
+<body>
+  <h1>{{ workspace.name }} <small>(owner: {{ workspace.owner }})</small></h1>
+
+  <form id="task-form" method="post" action="{{ url_for('add_task') }}">
+    <input name="title" placeholder="New task" required maxlength="200" autocomplete="off">
+    <select name="priority">
+      {% for p in priorities %}<option value="{{ p.name }}">{{ p.name.title() }}</option>{% endfor %}
+    </select>
+    <input type="date" name="due">
+    <input name="tags" placeholder="tags, comma separated" autocomplete="off">
+    <button>Add</button>
+  </form>
+
+  <p>
+    <a href="{{ url_for('download_board') }}">Download board</a>
+  </p>
+
+  <form method="post" action="{{ url_for('upload_board') }}" enctype="multipart/form-data">
+    <input type="file" name="board" accept="application/json,.json" required>
+    <select name="mode">
+      <option value="merge">Merge into current board</option>
+      <option value="replace">Replace current board</option>
+    </select>
+    <button>Upload board</button>
+  </form>
+
+  <ul>
+    {% for t in tasks %}
+      <li>
+        <form method="post" action="{{ url_for('toggle_task', task_id=t.id) }}" style="display:inline">
+          <button>{{ "✔" if t.done else "○" }}</button>
+        </form>
+        <strong>{{ t.title }}</strong> [{{ t.priority.name }}]
+        {% if t.due %} due {{ t.due.isoformat() }}{% endif %}
+        {% for tag in t.tags|sort %}<code>#{{ tag }}</code> {% endfor %}
+      </li>
+    {% endfor %}
+  </ul>
+
+  <script>
+    (function () {
+      const form = document.getElementById("task-form");
+      if (!form) return;
+
+      const draftKey = "task-draft:" + {{ workspace.name|tojson }};
+      const draftVersion = "v1";
+
+      function collectDraft() {
+        const data = {};
+        for (const entry of new FormData(form).entries()) {
+          data[entry[0]] = entry[1];
+        }
+        return data;
+      }
+
+      function saveDraft() {
+        const data = collectDraft();
+        const hasContent = Object.values(data).some((value) => String(value).trim() !== "");
+        try {
+          if (hasContent) {
+            localStorage.setItem(draftKey, JSON.stringify({ version: draftVersion, data }));
+          } else {
+            localStorage.removeItem(draftKey);
+          }
+        } catch (error) {
+          // Ignore storage failures.
+        }
+      }
+
+      function restoreDraft() {
+        try {
+          const raw = localStorage.getItem(draftKey);
+          if (!raw) return;
+          const parsed = JSON.parse(raw);
+          const data = parsed && parsed.version === draftVersion ? parsed.data : parsed;
+          if (!data || typeof data !== "object") return;
+
+          for (const [name, value] of Object.entries(data)) {
+            const element = form.elements.namedItem(name);
+            if (!element) continue;
+            if (element instanceof HTMLInputElement || element instanceof HTMLSelectElement) {
+              element.value = String(value);
+            }
+          }
+        } catch (error) {
+          // Ignore malformed drafts.
+        }
+      }
+
+      function clearDraft() {
+        try {
+          localStorage.removeItem(draftKey);
+        } catch (error) {
+          // Ignore storage failures.
+        }
+      }
+
+      form.addEventListener("input", saveDraft);
+      form.addEventListener("change", saveDraft);
+      window.addEventListener("beforeunload", saveDraft);
+      form.addEventListener("submit", clearDraft);
+      restoreDraft();
+    })();
+  </script>
+</body>
+</html>

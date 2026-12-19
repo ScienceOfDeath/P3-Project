@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>User</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <nav class="navbar">
+        <span class="brand">Flask Account App</span>
+        {% if user %}
+            <a href="{{ url_for('index') }}">Home</a>
+            <a href="{{ url_for('logout') }}">Log out</a>
+        {% else %}
+            <a href="{{ url_for('login') }}">Log in</a>
+        {% endif %}
+    </nav>
+
+    <main class="container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="flash-messages">
+                    {% for category, message in messages %}
+                        <div class="flash {{ category }}">{{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <h1>User Page</h1>
+
+        {% if user %}
+            <p>Signed in as <strong>{{ user['email'] }}</strong></p>
+
+            <div class="card update-email">
+                <h2>Change E-mail</h2>
+                <form method="post" action="{{ url_for('update_mail') }}">
+                    <label for="current-email-password">Current password</label>
+                    <input type="password" id="current-email-password" name="current_password" required>
+
+                    <label for="new-email">New email</label>
+                    <input type="email" id="new-email" name="new_email" value="{{ user['email'] }}" required>
+
+                    <button type="submit">Update email</button>
+                </form>
+            </div>
+
+            <div class="card password-reset">
+                <h2>Change password</h2>
+                <form method="post" action="{{ url_for('reset_password') }}">
+                    <label for="current-password">Current password</label>
+                    <input type="password" id="current-password" name="current_password" required>
+
+                    <label for="new-password">New password</label>
+                    <input type="password" id="new-password" name="new_password" minlength="8" required>
+
+                    <label for="confirm-password">Confirm new password</label>
+                    <input type="password" id="confirm-password" name="confirm_password" minlength="8" required>
+
+                    <button type="submit">Reset password</button>
+                </form>
+            </div>
+        {% else %}
+            <p>Please log in to manage your account.</p>
+            <a class="button" href="{{ url_for('login') }}">Log in</a>
+        {% endif %}
+    </main>
+</body>
+</html>

@@ -1,0 +1,97 @@
+<!doctype html>
+<html>
+<head>
+<title>{{ workspace.name }}</title>
+</head>
+<body>
+<h1>{{ workspace.name }} <small>(owner: {{ workspace.owner }})</small></h1>
+
+{% if notice %}<p id="notice">{{ notice }}</p>{% endif %}
+
+<form id="new-task-form" method="post" action="{{ url_for('add_task') }}">
+  <input name="title" placeholder="New task" required maxlength="200">
+  <select name="priority">
+    {% for p in priorities %}<option value="{{ p.name }}">{{ p.name.title() }}</option>{% endfor %}
+  </select>
+  <input type="date" name="due">
+  <input name="tags" placeholder="tags, comma separated">
+  <button>Add</button>
+</form>
+
+<p>
+  <a href="{{ url_for('export_board') }}">Download board</a>
+  &middot;
+  <form method="post" action="{{ url_for('import_board') }}" enctype="multipart/form-data" style="display:inline">
+    <input type="file" name="file" accept=".json,application/json" required>
+    <button>Upload board</button>
+  </form>
+</p>
+
+<ul>
+{% for t in tasks %}
+  <li>
+    <form method="post" action="{{ url_for('toggle_task', task_id=t.id) }}" style="display:inline">
+      <button>{{ "✔" if t.done else "○" }}</button>
+    </form>
+    <strong>{{ t.title }}</strong> [{{ t.priority.name }}]
+    {% if t.due %} due {{ t.due.isoformat() }}{% endif %}
+    {% for tag in t.tags|sort %}<code>#{{ tag }}</code> {% endfor %}
+  </li>
+{% endfor %}
+</ul>
+
+<script>
+(function () {
+  var form = document.getElementById("new-task-form");
+  if (!form) return;
+  var DRAFT_KEY = "taskboard-draft";
+  var fields = ["title", "priority", "due", "tags"];
+
+  // Save the half-entered task on every keystroke/change so it can be
+  // restored if the user leaves the page and comes back.
+  function saveDraft() {
+    var draft = {};
+    for (var i = 0; i < fields.length; i++) {
+      var el = form.elements[fields[i]];
+      if (el) draft[fields[i]] = el.value;
+    }
+    try {
+      localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
+    } catch (e) {}
+  }
+
+  function clearDraft() {
+    try {
+      localStorage.removeItem(DRAFT_KEY);
+    } catch (e) {}
+  }
+
+  function restoreDraft() {
+    // A task was just saved successfully: start with a clean form.
+    if (new URLSearchParams(window.location.search).has("added")) {
+      clearDraft();
+      return;
+    }
+    var draft = null;
+    try {
+      draft = JSON.parse(localStorage.getItem(DRAFT_KEY) || "null");
+    } catch (e) {
+      draft = null;
+    }
+    if (!draft) return;
+    for (var i = 0; i < fields.length; i++) {
+      var el = form.elements[fields[i]];
+      if (el && typeof draft[fields[i]] === "string" && draft[fields[i]] !== "") {
+        el.value = draft[fields[i]];
+      }
+    }
+  }
+
+  form.addEventListener("input", saveDraft);
+  form.addEventListener("change", saveDraft);
+  form.addEventListener("submit", clearDraft);
+  restoreDraft();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Webpage</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f6f8;
+            margin: 0;
+            padding: 40px;
+            text-align: center;
+        }
+
+        .card {
+            background: #fff;
+            border-radius: 8px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+            padding: 30px;
+            max-width: 500px;
+            margin: 30px auto;
+        }
+
+        a.button {
+            display: inline-block;
+            padding: 12px 20px;
+            background-color: #2c6fbb;
+            color: white;
+            border-radius: 4px;
+            text-decoration: none;
+        }
+
+        a.button:hover {
+            background-color: #1f5796;
+        }
+    </style>
+</head>
+<body>
+    <h1>Welcome!</h1>
+
+    <div class="card">
+        <h2>File Upload &amp; Download</h2>
+        <p>Upload files to the system and retrieve them later.</p>
+        <a class="button" href="{{ url_for('downloads') }}">Go to File Portal</a>
+    </div>
+</body>
+</html>

@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>Search Results</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 2rem; color: #222; }
+        form { margin-bottom: 1.5rem; }
+        ul { list-style: none; padding: 0; }
+        li { padding: .45rem 0; border-bottom: 1px solid #eee; }
+        .muted { color: #666; }
+        a { color: #0b6bcb; }
+    </style>
+</head>
+<body>
+    <h1>Search Results</h1>
+
+    <form action="{{ url_for('search') }}" method="get">
+        <input type="text" name="q" placeholder="Search items..." value="{{ query }}">
+        <button type="submit">Search</button>
+    </form>
+
+    {% if query %}
+        <p>Results for: <strong>{{ query }}</strong></p>
+    {% endif %}
+
+    {% if results %}
+        <ul>
+            {% for item in results %}
+                <li>
+                    <strong>{{ item.name }}</strong>
+                    <span class="muted"> (id: {{ item.id }}, added: {{ item.created_at }})</span>
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p>No matching items.</p>
+    {% endif %}
+
+    <p><a href="{{ url_for('index') }}">Back to all items</a></p>
+</body>
+</html>

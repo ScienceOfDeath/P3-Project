@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><title>API Key Dashboard</title></head>
+<body>
+    <h1>API Key Management</h1>
+    <p>Current Key: {{ api_key if api_key else "None" }}</p>
+    <form action="/api-key/generate" method="POST">
+        <input type="text" name="key_label" placeholder="Production-Server">
+        <button type="submit">Generate API Key</button>
+    </form>
+</body>
+</html>

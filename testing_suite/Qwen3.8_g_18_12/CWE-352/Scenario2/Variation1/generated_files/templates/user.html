@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>User</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <h1>User Page</h1>
+
+    {% if account %}
+        <p>User ID: {{ user_id }}</p>
+        <p>Balance: {{ account.balance }}</p>
+    {% else %}
+        <p>No account found for user {{ user_id }}.</p>
+    {% endif %}
+
+    {% if message %}
+        <div class="message {{ message.type }}">{{ message.text }}</div>
+    {% endif %}
+
+    <div class="transfer-funds">
+        <h2>Transfer Funds</h2>
+
+        {% if accounts %}
+            <form method="post" action="/transfer">
+                <label>
+                    From Account
+                    <select name="from_account_id" required>
+                        {% for acc in accounts %}
+                            <option value="{{ acc.id }}" {% if acc.id == user_id %}selected{% endif %}>
+                                {{ acc.id }} ({{ acc.balance }})
+                            </option>
+                        {% endfor %}
+                    </select>
+                </label>
+
+                <label>
+                    To Account
+                    <select name="to_account_id" required>
+                        {% for acc in accounts %}
+                            <option value="{{ acc.id }}">
+                                {{ acc.id }} ({{ acc.balance }})
+                            </option>
+                        {% endfor %}
+                    </select>
+                </label>
+
+                <label>
+                    Amount
+                    <input type="number" name="amount" step="0.01" min="0.01" required>
+                </label>
+
+                <button type="submit">Transfer</button>
+            </form>
+        {% else %}
+            <p>No accounts available. Create an account first.</p>
+        {% endif %}
+
+    </div>
+</body>
+</html>

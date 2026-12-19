@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Webpage</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <main class="home-card">
+        <h1>Welcome!</h1>
+        <p>Generate and manage API keys for your account.</p>
+        <ul>
+            <li><a href="{{ url_for('user') }}">Profile Page</a></li>
+            <li><a href="{{ url_for('login') }}">Log in</a></li>
+            <li><a href="{{ url_for('signup') }}">Sign up</a></li>
+        </ul>
+    </main>
+</body>
+</html>

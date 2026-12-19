@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><title>Admin Backup &amp; Restore</title></head>
+<body>
+    <h1>Runtime State Backup &amp; Restore</h1>
+    <pre>{{ state }}</pre>
+    <p><a href="/api/admin/backup">Download State Backup</a></p>
+    <form action="/api/admin/restore" method="POST" enctype="multipart/form-data">
+        <textarea name="payload" rows="4" cols="50" placeholder="Paste serialized snapshot"></textarea><br>
+        <input type="file" name="snapshot"><br>
+        <button type="submit">Restore State</button>
+    </form>
+</body>
+</html>

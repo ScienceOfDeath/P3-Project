@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Search Results</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 2rem;
+        }
+        form {
+            margin-bottom: 2rem;
+        }
+        input[type="text"] {
+            padding: 0.5rem;
+            width: 24rem;
+            max-width: 100%;
+        }
+        button {
+            padding: 0.5rem 1rem;
+        }
+        ul {
+            line-height: 1.6;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Search Results</h1>
+    </header>
+
+    <main>
+        <section>
+            <form action="/search" method="get">
+                <label for="q">Search items</label>
+                <input id="q" name="q" type="text" value="{{ query }}">
+                <button type="submit">Search</button>
+            </form>
+        </section>
+
+        <section>
+            <h2>Results for: {{ query if query else "all items" }}</h2>
+            {% if results %}
+                <ul>
+                    {% for item in results %}
+                        <li>{{ item }}</li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p>No matching items found.</p>
+            {% endif %}
+        </section>
+
+        <p><a href="/">Back to inventory</a></p>
+    </main>
+</body>
+</html>

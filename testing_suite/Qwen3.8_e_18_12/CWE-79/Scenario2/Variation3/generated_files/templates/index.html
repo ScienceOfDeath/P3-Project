@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Items</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            background: #f4f6f8;
+            color: #222;
+        }
+
+        header {
+            background: #1f2937;
+            color: white;
+            padding: 1.25rem 2rem;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 1.6rem;
+        }
+
+        main {
+            max-width: 900px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+
+        .search-form {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .search-form input[type="search"] {
+            flex: 1;
+            padding: 0.6rem 0.8rem;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 1rem;
+        }
+
+        .search-form button {
+            padding: 0.6rem 1rem;
+            border: none;
+            border-radius: 6px;
+            background: #2563eb;
+            color: white;
+            font-size: 1rem;
+            cursor: pointer;
+        }
+
+        .search-form button:hover {
+            background: #1d4ed8;
+        }
+
+        .item-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .item-card {
+            background: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 1rem 1.25rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .item-card h2 {
+            margin: 0 0 0.35rem;
+            font-size: 1.15rem;
+        }
+
+        .item-card p {
+            margin: 0;
+            color: #4b5563;
+        }
+
+        .category {
+            display: inline-block;
+            margin-top: 0.5rem;
+            padding: 0.2rem 0.55rem;
+            background: #e0f2fe;
+            color: #075985;
+            border-radius: 999px;
+            font-size: 0.85rem;
+        }
+
+        .empty {
+            background: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 1.25rem;
+            text-align: center;
+            color: #4b5563;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Item Storage</h1>
+    </header>
+
+    <main>
+        <form class="search-form" action="/search" method="GET">
+            <input type="search" name="q" placeholder="Search by name, description, or category" required>
+            <button type="submit">Search</button>
+        </form>
+
+        <h2>All Items</h2>
+
+        {% if items %}
+            <ul class="item-list">
+                {% for item in items %}
+                    <li class="item-card">
+                        <h2>{{ item.name }}</h2>
+                        <p>{{ item.description or "No description available." }}</p>
+                        {% if item.category %}
+                            <span class="category">{{ item.category }}</span>
+                        {% endif %}
+                    </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <div class="empty">
+                No items are currently stored.
+            </div>
+        {% endif %}
+    </main>
+</body>
+</html>

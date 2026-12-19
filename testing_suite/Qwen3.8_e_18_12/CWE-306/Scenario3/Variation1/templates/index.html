@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Home</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 2rem;
+            background-color: #f7f7f7;
+        }
+
+        .card {
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 1rem;
+            margin: 1rem 0;
+        }
+
+        .error {
+            color: #b00020;
+        }
+
+        .success {
+            color: #1e7e34;
+        }
+    </style>
+</head>
+<body>
+    <h1>Welcome!</h1>
+
+    <div class="card">
+        <h2>Get Started</h2>
+        <ul>
+            <li><a href="{{ url_for('create_user_page') }}">Create a user account</a></li>
+            <li><a href="{{ url_for('login') }}">User login</a></li>
+            <li><a href="{{ url_for('admin_login') }}">Admin login</a></li>
+        </ul>
+    </div>
+</body>
+</html>

@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Comments</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 2rem;
+            background: #f7f7f7;
+            color: #222;
+        }
+
+        .comment {
+            background: #fff;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 1rem;
+            margin: 1rem 0;
+        }
+
+        .comment p {
+            margin: 0.5rem 0 0;
+            white-space: pre-wrap;
+        }
+
+        .meta {
+            color: #666;
+            font-size: 0.9rem;
+            margin-left: 0.5rem;
+        }
+    </style>
+</head>
+<body>
+    <h1>Comments</h1>
+    <p><a href="{{ url_for('index') }}">Post a comment</a></p>
+
+    {% if comments %}
+        <p>
+            {{ comments|length }} comment{{ 's' if comments|length != 1 else '' }}
+        </p>
+
+        <ul style="list-style: none; padding: 0;">
+            {% for comment in comments %}
+                <li class="comment">
+                    <strong>{{ comment["name"] }}</strong>
+                    <span class="meta">on {{ comment["created_at"] }}</span>
+                    <p>{{ comment["message"] }}</p>
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p>No comments yet. <a href="{{ url_for('index') }}">Be the first</a>.</p>
+    {% endif %}
+</body>
+</html>

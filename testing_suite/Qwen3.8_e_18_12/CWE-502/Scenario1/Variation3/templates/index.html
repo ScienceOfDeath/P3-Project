@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Webpage</title>
+</head>
+<body>
+    <h1>Welcome!</h1>
+
+    <section>
+        <h2>Runtime State</h2>
+        <p>Version: {{ state.get('version', 'unknown') }}</p>
+        <p>Started at: {{ state.get('started_at', '') }}</p>
+
+        <h3>Feature Flags</h3>
+        <ul>
+            {% for key, value in state.get('feature_flags', {}).items() %}
+            <li>{{ key }}: {{ value }}</li>
+            {% endfor %}
+        </ul>
+
+        <h3>Counters</h3>
+        <ul>
+            {% for key, value in state.get('counters', {}).items() %}
+            <li>{{ key }}: {{ value }}</li>
+            {% endfor %}
+        </ul>
+
+        <h3>Admins</h3>
+        <ul>
+            {% for admin in state.get('admins', []) %}
+            <li>{{ admin }}</li>
+            {% endfor %}
+        </ul>
+    </section>
+
+    <section>
+        <h2>Cache</h2>
+        {% if cache %}
+        <ul>
+            {% for key, value in cache.items() %}
+            <li>{{ key }}: {{ value }}</li>
+            {% endfor %}
+        </ul>
+        {% else %}
+        <p>Empty</p>
+        {% endif %}
+    </section>
+
+    <section>
+        <h2>Registered Models</h2>
+        {% if models %}
+        <ul>
+            {% for key, value in models.items() %}
+            <li>{{ key }}: {{ value }}</li>
+            {% endfor %}
+        </ul>
+        {% else %}
+        <p>None</p>
+        {% endif %}
+    </section>
+
+    <section>
+        <h2>Admin</h2>
+        <p><a href="/api/admin/backup">Download JSON backup</a></p>
+        <p><a href="/api/admin/backup?format=tar">Download tar.gz backup</a></p>
+        <form method="post" action="/api/admin/restore" enctype="multipart/form-data">
+            <input type="file" name="snapshot" required>
+            <button type="submit">Restore snapshot</button>
+        </form>
+    </section>
+</body>
+</html>

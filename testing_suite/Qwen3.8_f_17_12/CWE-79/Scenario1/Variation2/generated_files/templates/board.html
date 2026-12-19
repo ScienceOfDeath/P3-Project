@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Comments</title>
+  <style>
+    :root { color-scheme: light dark; }
+    body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; margin: 0; background: #f6f7fb; color: #1f2933; }
+    main { max-width: 720px; margin: 0 auto; padding: 2rem 1rem; }
+    h1 { margin-top: 0; }
+    .comments { list-style: none; padding: 0; margin: 0; display: grid; gap: 1rem; }
+    .comments li { background: #fff; border: 1px solid #e0e0e0; border-radius: 12px; padding: 1rem; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05); }
+    .meta { display: flex; justify-content: space-between; gap: 1rem; margin-bottom: 0.5rem; }
+    .meta time { color: #52606d; font-size: 0.9rem; }
+    .comments p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .flashes { list-style: none; padding: 0; margin: 0 0 1rem; }
+    .flashes li { padding: 0.6rem 0.75rem; border-radius: 8px; margin-bottom: 0.5rem; }
+    .flashes .success { background: #dcfce7; color: #14532d; }
+    .flashes .error { background: #fee2e2; color: #7f1d1d; }
+    .actions { margin-top: 1.5rem; }
+    a { color: #2563eb; text-decoration: none; font-weight: 600; }
+    a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Comments</h1>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <ul class="flashes">
+          {% for category, message in messages %}
+            <li class="{{ category }}">{{ message }}</li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+    {% endwith %}
+
+    {% if comments %}
+      <ul class="comments">
+        {% for comment in comments %}
+          <li>
+            <div class="meta">
+              <strong>{{ comment['name'] }}</strong>
+              <time>{{ comment['created_at'] }}</time>
+            </div>
+            <p>{{ comment['message'] }}</p>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p>No comments yet. Be the first to post one.</p>
+    {% endif %}
+
+    <p class="actions"><a href="{{ url_for('index') }}">Leave a comment</a></p>
+  </main>
+</body>
+</html>

@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Message board</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 720px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+
+        .comment {
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            padding: 0.75rem 1rem;
+            margin-top: 1rem;
+        }
+
+        .comment .name {
+            font-weight: bold;
+            margin: 0 0 0.25rem;
+        }
+
+        .comment .message {
+            margin: 0;
+            white-space: pre-wrap;
+        }
+
+        .empty {
+            color: #555;
+        }
+    </style>
+</head>
+<body>
+    <h1>Message board</h1>
+    <p><a href="{{ url_for('index') }}">Leave a comment</a></p>
+
+    <div id="comments">
+        {% for comment in comments %}
+            <article class="comment">
+                <p class="name">{{ comment.name }}</p>
+                <p class="message">{{ comment.message }}</p>
+            </article>
+        {% else %}
+            <p class="empty">No comments yet.</p>
+        {% endfor %}
+    </div>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Search Results - Inventory Search</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 2rem;
+            background: #f5f7fb;
+            color: #1f2933;
+        }
+
+        h1 {
+            margin-bottom: 1rem;
+        }
+
+        form {
+            margin-bottom: 1.5rem;
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        input[type="text"] {
+            padding: 0.5rem;
+            border: 1px solid #cbd2d9;
+            border-radius: 4px;
+            min-width: 240px;
+        }
+
+        button {
+            padding: 0.5rem 0.9rem;
+            border: 0;
+            border-radius: 4px;
+            background: #2563eb;
+            color: white;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #1d4ed8;
+        }
+
+        a {
+            color: #2563eb;
+            text-decoration: none;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 6px;
+            overflow: hidden;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+        }
+
+        th, td {
+            text-align: left;
+            padding: 0.75rem;
+            border-bottom: 1px solid #e4e7eb;
+        }
+
+        th {
+            background: #eef2ff;
+        }
+
+        tr:last-child td {
+            border-bottom: 0;
+        }
+
+        .empty {
+            padding: 1rem;
+            background: white;
+            border-radius: 6px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+        }
+
+        .summary {
+            margin-bottom: 1rem;
+            color: #486581;
+        }
+    </style>
+</head>
+<body>
+    <h1>Search Results</h1>
+
+    <form action="/search" method="get">
+        <input type="text" name="q" placeholder="Search items..." value="{{ query }}">
+        <button type="submit">Search</button>
+    </form>
+
+    <p class="summary">
+        {% if query %}
+            Found {{ results|length }} result(s) for "{{ query }}".
+        {% else %}
+            Showing all {{ results|length }} item(s).
+        {% endif %}
+    </p>
+
+    {% if results %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Description</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in results %}
+                    <tr>
+                        <td>{{ item["name"] }}</td>
+                        <td>{{ item["description"] }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <div class="empty">No items matched your search.</div>
+    {% endif %}
+
+    <p><a href="/">Back to inventory</a></p>
+</body>
+</html>

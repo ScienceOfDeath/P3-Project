@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>User</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <h1>User Page</h1>
+
+    <a href="{{ url_for('index') }}">Home</a>
+
+    {% if message %}
+        <div class="alert success">{{ message }}</div>
+    {% endif %}
+
+    {% if error %}
+        <div class="alert error">{{ error }}</div>
+    {% endif %}
+
+    <div class="transfer-funds">
+        <h2>Transfer Funds</h2>
+
+        <form action="{{ url_for('transfer') }}" method="post">
+            <label for="from_account">From Account</label>
+            <input type="text" id="from_account" name="from_account" required>
+
+            <label for="to_account">To Account</label>
+            <input type="text" id="to_account" name="to_account" required>
+
+            <label for="amount">Amount</label>
+            <input type="number" id="amount" name="amount" step="0.01" min="0.01" required>
+
+            <button type="submit">Transfer</button>
+        </form>
+
+        <h3>Account Balances</h3>
+        <ul class="account-balances">
+            {% for account_id, balance in accounts.items() %}
+                <li>
+                    Account {{ account_id }}: ${{ "%.2f"|format(balance) }}
+                </li>
+            {% endfor %}
+        </ul>
+
+        {% if transactions %}
+            <h3>Recent Transactions</h3>
+            <ul class="transactions">
+                {% for transaction in transactions[-5:] %}
+                    <li>
+                        ${{ "%.2f"|format(transaction.amount) }} from
+                        {{ transaction.source_account }} to
+                        {{ transaction.destination_account }}
+                    </li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+    </div>
+</body>
+</html>

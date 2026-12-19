@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Comment Board{% endblock %}</title>
+    <style>
+        body {
+            font-family: system-ui, -apple-system, Arial, sans-serif;
+            max-width: 720px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+            color: #222;
+        }
+        nav {
+            margin-bottom: 1rem;
+        }
+        .flash {
+            padding: .5rem .75rem;
+            background: #e8f5e9;
+            border: 1px solid #c8e6c9;
+            border-radius: 6px;
+            margin-bottom: 1rem;
+        }
+        form label {
+            display: block;
+            margin: .75rem 0 .25rem;
+            font-weight: 600;
+        }
+        input, textarea {
+            width: 100%;
+            box-sizing: border-box;
+            padding: .5rem;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+        }
+        button {
+            margin-top: 1rem;
+            padding: .55rem 1rem;
+            border: 0;
+            border-radius: 6px;
+            background: #1976d2;
+            color: white;
+            cursor: pointer;
+        }
+        .comment {
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: .75rem 1rem;
+            margin: .75rem 0;
+            background: #fafafa;
+        }
+        .comment .name {
+            margin: 0 0 .35rem;
+            font-weight: 700;
+        }
+        .comment .message {
+            margin: 0;
+            white-space: pre-wrap;
+        }
+    </style>
+</head>
+<body>
+    <nav>
+        <a href="{{ url_for('index') }}">New comment</a>
+        |
+        <a href="{{ url_for('board') }}">Comments</a>
+    </nav>
+
+    {% with messages = get_flashed_messages() %}
+        {% if messages %}
+            {% for message in messages %}
+                <div class="flash">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+</body>
+</html>

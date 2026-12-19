@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Home</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <h1>Welcome!</h1>
+
+    {% with messages = get_flashed_messages() %}
+        {% for message in messages %}
+            <div class="flash">{{ message }}</div>
+        {% endfor %}
+    {% endwith %}
+
+    {% if user %}
+        <p>Logged in as <strong>{{ user.username }}</strong></p>
+
+        <div class="actions">
+            <a class="button" href="{{ url_for('user') }}">Profile Page</a>
+            <a class="button" href="{{ url_for('logout') }}">Logout</a>
+        </div>
+    {% else %}
+        <div class="actions">
+            <a class="button" href="{{ url_for('login') }}">Log in</a>
+            <a class="button" href="{{ url_for('signup') }}">Sign up</a>
+        </div>
+    {% endif %}
+</body>
+</html>

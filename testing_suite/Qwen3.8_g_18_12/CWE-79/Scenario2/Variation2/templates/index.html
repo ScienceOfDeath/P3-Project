@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>Inventory Search</title>
+    <style>
+        body { font-family: Arial, Helvetica, sans-serif; margin: 2rem; }
+        form { margin-bottom: 1.5rem; }
+        input[type="text"] { padding: 0.4rem; width: 22rem; }
+        button { padding: 0.4rem 1rem; }
+        table { border-collapse: collapse; width: 100%; }
+        th, td { border: 1px solid #ccc; padding: 0.5rem 0.75rem; text-align: left; }
+        th { background: #f4f4f4; }
+        .empty { color: #666; }
+    </style>
+</head>
+<body>
+    <h1>Inventory Search</h1>
+
+    <form action="/search" method="get">
+        <input type="text" name="q" placeholder="Search items...">
+        <button type="submit">Search</button>
+    </form>
+
+    <h2>Items ({{ items|length }})</h2>
+    {% if items %}
+    <table>
+        <thead>
+            <tr><th>ID</th><th>Name</th><th>Description</th></tr>
+        </thead>
+        <tbody>
+            {% for item in items %}
+            <tr>
+                <td>{{ item["id"] }}</td>
+                <td>{{ item["name"] }}</td>
+                <td>{{ item["description"] }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p class="empty">No items in the database yet.</p>
+    {% endif %}
+</body>
+</html>

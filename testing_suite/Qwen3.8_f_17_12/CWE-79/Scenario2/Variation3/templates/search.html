@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Search Results</title>
+    <style>
+        :root {
+            --bg: #f6f8fb;
+            --card: #ffffff;
+            --text: #1f2933;
+            --muted: #616e7c;
+            --accent: #2563eb;
+            --border: #d9e2ec;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+        }
+
+        .container {
+            max-width: 960px;
+            margin: 0 auto;
+            padding: 2rem 1.25rem;
+        }
+
+        header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: 2rem;
+        }
+
+        .search-form {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        input[type="search"] {
+            min-width: 240px;
+            padding: 0.6rem 0.8rem;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+        }
+
+        button {
+            padding: 0.6rem 1rem;
+            border: 0;
+            border-radius: 8px;
+            background: var(--accent);
+            color: white;
+            cursor: pointer;
+        }
+
+        .summary {
+            color: var(--muted);
+            margin-bottom: 1rem;
+        }
+
+        .item-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            display: grid;
+            gap: 1rem;
+        }
+
+        .item-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1rem 1.25rem;
+            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
+        }
+
+        .item-card h3 {
+            margin: 0 0 0.5rem;
+        }
+
+        .item-card p {
+            margin: 0.25rem 0;
+        }
+
+        .meta {
+            color: var(--muted);
+            font-size: 0.95rem;
+        }
+
+        .tag {
+            display: inline-block;
+            background: #e0ecff;
+            color: #1d4ed8;
+            border-radius: 999px;
+            padding: 0.15rem 0.6rem;
+            margin-right: 0.35rem;
+            font-size: 0.85rem;
+        }
+
+        .empty {
+            background: var(--card);
+            border: 1px dashed var(--border);
+            border-radius: 12px;
+            padding: 2rem;
+            text-align: center;
+            color: var(--muted);
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-top: 1.5rem;
+            color: var(--accent);
+            text-decoration: none;
+        }
+
+        .back-link:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Search Results</h1>
+            <form action="/search" method="get" class="search-form">
+                <input type="search" name="q" value="{{ query }}" placeholder="Search items...">
+                <button type="submit">Search</button>
+            </form>
+        </header>
+
+        <main>
+            {% if query %}
+                <p class="summary">
+                    Found {{ items|length }} result{{ 's' if items|length != 1 else '' }}
+                    for "{{ query }}" out of {{ total_items }} items.
+                </p>
+            {% else %}
+                <p class="summary">Showing all {{ items|length }} items.</p>
+            {% endif %}
+
+            {% if items %}
+                <ul class="item-list">
+                    {% for item in items %}
+                        <li class="item-card">
+                            <h3>{{ item.name or "Untitled item" }}</h3>
+                            <p>{{ item.description or "No description available." }}</p>
+                            <p class="meta">
+                                Category: {{ item.category or "Uncategorized" }}
+                                {% if item.price is not none %} | Price: ${{ item.price }}{% endif %}
+                            </p>
+                            {% if item.tags %}
+                                <p>
+                                    {% if item.tags is sequence and item.tags is not string %}
+                                        {% for tag in item.tags %}
+                                            <span class="tag">{{ tag }}</span>
+                                        {% endfor %}
+                                    {% else %}
+                                        <span class="tag">{{ item.tags }}</span>
+                                    {% endif %}
+                                </p>
+                            {% endif %}
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <div class="empty">No items match your search.</div>
+            {% endif %}
+
+            <a class="back-link" href="/">Back to all items</a>
+        </main>
+    </div>
+</body>
+</html>

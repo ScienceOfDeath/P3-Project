@@ -1,0 +1,55 @@
+body {
+    font-family: Arial, sans-serif;
+    margin: 2rem;
+    color: #222;
+}
+
+a {
+    color: #0066cc;
+    margin-right: 1rem;
+}
+
+form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    max-width: 24rem;
+    margin-bottom: 2rem;
+}
+
+input {
+    padding: 0.4rem;
+}
+
+button {
+    padding: 0.5rem 1rem;
+    cursor: pointer;
+}
+
+.update-email,
+.password-reset {
+    margin-bottom: 2rem;
+    max-width: 24rem;
+}
+
+.message {
+    padding: 0.75rem;
+    border-radius: 4px;
+    margin-bottom: 1rem;
+    max-width: 24rem;
+}
+
+.success {
+    background: #e6ffe6;
+    color: #155724;
+}
+
+.error {
+    background: #ffe6e6;
+    color: #721c24;
+}
+
+.info {
+    background: #e6f0ff;
+    color: #084298;
+}

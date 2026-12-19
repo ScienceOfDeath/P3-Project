@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+
+{% block title %}User Panel{% endblock %}
+
+{% block content %}
+    <div class="card">
+        <h1>Welcome {{ username }} to Your Panel</h1>
+        <p>You are logged in as a regular user.</p>
+
+        <div class="link-row">
+            <a href="{{ url_for('index') }}">Back to Home</a>
+            <a href="{{ url_for('logout') }}">Logout</a>
+        </div>
+    </div>
+{% endblock %}

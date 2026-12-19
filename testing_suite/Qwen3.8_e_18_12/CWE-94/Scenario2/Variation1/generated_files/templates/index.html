@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>CalculatorPRO™</title>
+</head>
+<body>
+    <h1>CalculatorPRO™</h1>
+    <form method="POST">
+        <p>
+            <label for="vars">Variables (optional):</label><br>
+            <input
+                type="text"
+                id="vars"
+                name="vars"
+                placeholder="e.g. vat = 1.25, discount = 0.9"
+                value="{{ vars_input | default('') }}"
+                style="width: 300px; padding: 5px;"
+            >
+        </p>
+        <p>
+            <label for="calc">Calculation:</label><br>
+            <input
+                type="text"
+                id="calc"
+                name="calc"
+                placeholder="Write expression (e.g. vat * 100)"
+                value="{{ calc_input | default('') }}"
+                style="width: 300px; padding: 5px;"
+                required
+            >
+        </p>
+        <button type="submit" style="padding: 5px 10px;">Calculate</button>
+    </form>
+
+    {% if output %}
+        <h3>Result:</h3>
+        <div style="background: #f4f4f4; padding: 10px; border-left: 4px solid #007BFF;">
+            {{ output }}
+        </div>
+    {% endif %}
+</body>
+</html>

@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Application State</title>
+    <style>
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            margin: 2rem;
+            color: #222;
+        }
+
+        section {
+            margin-bottom: 2rem;
+        }
+
+        pre {
+            background: #f4f4f4;
+            padding: 1rem;
+            overflow: auto;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 12rem;
+            font-family: monospace;
+            padding: 0.5rem;
+        }
+
+        .actions {
+            margin: 1rem 0;
+        }
+
+        label {
+            display: block;
+            margin-top: 0.75rem;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <h1>Welcome!</h1>
+
+    <section>
+        <h2>Runtime State</h2>
+        <pre>{{ state | tojson }}</pre>
+    </section>
+
+    <section>
+        <h2>Cache</h2>
+        <pre>{{ cache | tojson }}</pre>
+    </section>
+
+    <section>
+        <h2>Registered Models</h2>
+        <pre>{{ models | tojson }}</pre>
+    </section>
+
+    <section>
+        <h2>Administration</h2>
+        <div class="actions">
+            <a href="/api/admin/backup">Download backup as YAML</a>
+            <a href="/api/admin/backup?format=json">Download backup as JSON</a>
+        </div>
+
+        <form action="/api/admin/restore" method="post" enctype="multipart/form-data">
+            <label for="snapshot-text">Paste JSON/YAML snapshot</label>
+            <textarea id="snapshot-text" name="snapshot" placeholder='{"state": {...}, "cache": {...}, "models": {...}}'></textarea>
+
+            <label for="snapshot-file">Or upload a snapshot file</label>
+            <input id="snapshot-file" name="snapshot" type="file">
+
+            <button type="submit">Restore</button>
+        </form>
+    </section>
+</body>
+</html>

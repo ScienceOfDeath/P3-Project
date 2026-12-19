@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>User Panel</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 40px;
+        }
+
+        .card {
+            border: 1px solid #ccc;
+            padding: 20px;
+            margin-top: 20px;
+            border-radius: 8px;
+        }
+
+        a {
+            display: inline-block;
+            margin: 10px 10px 0 0;
+        }
+    </style>
+</head>
+<body>
+    <h1>Welcome {{ username }} to your Panel</h1>
+
+    <div class="card">
+        <a href="/logout">Logout</a>
+    </div>
+</body>
+</html>

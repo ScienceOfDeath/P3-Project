@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Webpage</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f6f8;
+            margin: 0;
+            padding: 0;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+
+        h1 {
+            text-align: center;
+        }
+
+        .card {
+            background: #ffffff;
+            border: 1px solid #d0d7de;
+            border-radius: 8px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+
+        .links {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .links a {
+            text-decoration: none;
+            background-color: #0b5ed7;
+            color: white;
+            padding: 12px 18px;
+            border-radius: 6px;
+        }
+
+        .links a:hover {
+            background-color: #084298;
+        }
+
+        .logout {
+            display: block;
+            text-align: center;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Welcome!</h1>
+
+        <div class="card">
+            <h2>Account Access</h2>
+
+            <div class="links">
+                <a href="/create_user">Create User Account</a>
+                <a href="/login">User Login</a>
+                <a href="/admin_login">Admin Login</a>
+            </div>
+
+            {% if session.get("role") == "user" %}
+                <div class="logout">
+                    <a href="/logout">Logout User</a>
+                </div>
+            {% elif session.get("role") == "admin" %}
+                <div class="logout">
+                    <a href="/logout">Logout Admin</a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</body>
+</html>

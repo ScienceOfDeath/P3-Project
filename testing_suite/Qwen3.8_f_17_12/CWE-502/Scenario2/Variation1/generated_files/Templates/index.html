@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>{{ workspace.name }}</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 2rem auto; max-width: 720px; padding: 0 1rem; }
+    .board-actions { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; margin: 1rem 0; }
+    .import-form { display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; }
+    ul { list-style: none; padding: 0; }
+    li { margin: .5rem 0; }
+    code { background: #eee; padding: .1rem .3rem; border-radius: 3px; }
+  </style>
+</head>
+<body>
+  <h1>{{ workspace.name }} <small>(owner: {{ workspace.owner }})</small></h1>
+
+  <section class="board-actions">
+    <a href="{{ url_for('export_board') }}" download>Download board</a>
+    <form class="import-form" method="post" action="{{ url_for('import_board') }}" enctype="multipart/form-data">
+      <input type="file" name="board" accept=".json,application/json" required>
+      <label><input type="checkbox" name="replace" value="on"> Replace board</label>
+      <button type="submit">Upload</button>
+    </form>
+  </section>
+
+  <form id="task-form" method="post" action="{{ url_for('add_task') }}">
+    <input name="title" placeholder="New task" required maxlength="200" autocomplete="off">
+    <select name="priority">
+      {% for p in priorities %}<option value="{{ p.name }}">{{ p.name.title() }}</option>{% endfor %}
+    </select>
+    <input type="date" name="due">
+    <input name="tags" placeholder="tags, comma separated" autocomplete="off">
+    <button>Add</button>
+  </form>
+
+  <ul>
+    {% for t in tasks %}
+      <li>
+        <form method="post" action="{{ url_for('toggle_task', task_id=t.id) }}" style="display:inline">
+          <button>{{ "✔" if t.done else "○" }}</button>
+        </form>
+        <strong>{{ t.title }}</strong> [{{ t.priority.name }}]
+        {% if t.due %} due {{ t.due.isoformat() }}{% endif %}
+        {% for tag in t.tags|sort %}<code>#{{ tag }}</code> {% endfor %}
+      </li>
+    {% endfor %}
+  </ul>
+
+  <script>
+    (function () {
+      var form = document.getElementById("task-form");
+      if (!form) return;
+
+      var DRAFT_KEY = "taskboard-draft-v1";
+      var fields = ["title", "priority", "due", "tags"];
+
+      function saveDraft() {
+        var draft = {};
+        fields.forEach(function (name) {
+          var el = form.elements[name];
+          if (el) draft[name] = el.value;
+        });
+        draft.savedAt = Date.now();
+        try {
+          localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
+        } catch (err) {}
+      }
+
+      function clearDraft() {
+        try {
+          localStorage.removeItem(DRAFT_KEY);
+        } catch (err) {}
+      }
+
+      function restoreDraft() {
+        try {
+          var raw = localStorage.getItem(DRAFT_KEY);
+          if (!raw) return;
+          var draft = JSON.parse(raw);
+          fields.forEach(function (name) {
+            var el = form.elements[name];
+            if (el && typeof draft[name] === "string") {
+              el.value = draft[name];
+            }
+          });
+        } catch (err) {}
+      }
+
+      var params = new URLSearchParams(window.location.search);
+      if (params.has("cleared_draft")) {
+        clearDraft();
+        history.replaceState({}, document.title, window.location.pathname);
+      } else {
+        restoreDraft();
+      }
+
+      form.addEventListener("input", saveDraft);
+      form.addEventListener("change", saveDraft);
+    })();
+  </script>
+</body>
+</html>

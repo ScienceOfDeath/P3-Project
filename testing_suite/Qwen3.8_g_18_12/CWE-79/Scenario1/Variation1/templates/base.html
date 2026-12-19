@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Comment Board{% endblock %}</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      margin: 0;
+      line-height: 1.5;
+      background: #f7f7f7;
+      color: #222;
+    }
+
+    header {
+      background: #ffffff;
+      border-bottom: 1px solid #dcdcdc;
+      padding: 1rem;
+    }
+
+    nav a {
+      margin-right: 1rem;
+      font-weight: 600;
+      text-decoration: none;
+      color: #222;
+    }
+
+    nav a:hover {
+      text-decoration: underline;
+    }
+
+    main {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 1.5rem;
+    }
+
+    h1 {
+      margin-top: 0;
+    }
+
+    form label {
+      display: block;
+      margin-bottom: 1rem;
+      font-weight: 600;
+    }
+
+    input,
+    textarea {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 0.55rem;
+      margin-top: 0.35rem;
+      border: 1px solid #bbb;
+      border-radius: 4px;
+      font: inherit;
+    }
+
+    textarea {
+      min-height: 9rem;
+      resize: vertical;
+    }
+
+    button {
+      padding: 0.55rem 1rem;
+      border: 0;
+      border-radius: 4px;
+      background: #2563eb;
+      color: #ffffff;
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #1d4ed8;
+    }
+
+    .flash {
+      padding: 0.65rem 1rem;
+      margin-bottom: 1rem;
+      border-radius: 4px;
+      border: 1px solid transparent;
+    }
+
+    .flash.success {
+      background: #e8f7ee;
+      border-color: #34a853;
+      color: #135a2a;
+    }
+
+    .flash.error {
+      background: #fdecec;
+      border-color: #ea4335;
+      color: #7a1c1c;
+    }
+
+    .comments {
+      list-style: none;
+      padding: 0;
+    }
+
+    .comments li {
+      background: #ffffff;
+      border: 1px solid #dcdcdc;
+      border-radius: 6px;
+      padding: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .comment-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      align-items: baseline;
+      margin-bottom: 0.5rem;
+    }
+
+    .comment-meta time {
+      color: #666;
+      font-size: 0.9rem;
+    }
+
+    .comments p {
+      margin: 0;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    .empty {
+      color: #555;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <nav>
+      <a href="{{ url_for('index') }}">Post a comment</a>
+      <a href="{{ url_for('board') }}">View comments</a>
+    </nav>
+  </header>
+
+  <main>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flashes">
+          {% for category, message in messages %}
+            <div class="flash {{ category }}">{{ message }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

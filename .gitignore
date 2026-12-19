@@ -225,3 +225,7 @@ __marimo__/
 solution.txt
 solution.py
 
+# Compressed archives (extracted folders are tracked directly)
+*.rar
+
+

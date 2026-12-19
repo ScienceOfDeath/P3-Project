@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Board</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 720px; margin: 40px auto; padding: 0 16px; }
+        #comments ul { list-style: none; padding: 0; display: grid; gap: 12px; }
+        #comments li { border: 1px solid #ddd; border-radius: 8px; padding: 12px; }
+        #comments p { margin: 8px 0 0; }
+        small { color: #666; margin-left: 8px; }
+        a { display: inline-block; margin-top: 16px; }
+    </style>
+</head>
+<body>
+    <h2>Comments</h2>
+
+    <div id="comments">
+        {% if comments %}
+            <ul>
+                {% for comment in comments %}
+                    <li>
+                        <strong>{{ comment.name }}</strong>
+                        <small>{{ comment.created_at }}</small>
+                        <p>{{ comment.message }}</p>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p>No comments yet.</p>
+        {% endif %}
+    </div>
+
+    <a href="{{ url_for('index') }}">Leave a comment</a>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

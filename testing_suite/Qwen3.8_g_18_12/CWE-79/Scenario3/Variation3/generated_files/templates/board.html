@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Board</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <main class="container">
+        <h2>Comments</h2>
+        <p><a href="{{ url_for('index') }}">Leave a comment</a></p>
+
+        <div id="comments" aria-live="polite">
+            <p>Loading comments…</p>
+        </div>
+
+        <script src="{{ url_for('static', filename='script.js') }}"></script>
+    </main>
+</body>
+</html>

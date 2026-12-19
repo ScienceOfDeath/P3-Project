@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+
+{% block title %}Login{% endblock %}
+
+{% block content %}
+    <h1>Login</h1>
+
+    <form method="post" class="card form">
+        <label>
+            Email
+            <input type="email" name="email" required>
+        </label>
+
+        <label>
+            Password
+            <input type="password" name="password" required>
+        </label>
+
+        <button type="submit">Login</button>
+    </form>
+
+    <p>
+        Forgot password?
+        <a href="{{ url_for('reset_password_request') }}">Reset password</a>
+    </p>
+{% endblock %}

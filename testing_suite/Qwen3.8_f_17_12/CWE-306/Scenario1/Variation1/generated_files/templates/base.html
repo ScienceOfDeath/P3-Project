@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Flask App{% endblock %}</title>
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --accent: #2980b9;
+            --success: #27ae60;
+            --error: #c0392b;
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            font-family: Arial, Helvetica, sans-serif;
+            background: #f4f6f8;
+            color: #333;
+        }
+        header {
+            background: var(--primary);
+            color: #fff;
+            padding: 1rem 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+        nav a {
+            color: #fff;
+            text-decoration: none;
+            margin-left: 1rem;
+        }
+        nav a:hover { text-decoration: underline; }
+        main {
+            max-width: 900px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+        .card {
+            background: #fff;
+            border-radius: 8px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+        }
+        h1, h2 { margin-top: 0; }
+        label {
+            display: block;
+            margin: 0.75rem 0 0.25rem;
+            font-weight: bold;
+        }
+        input {
+            width: 100%;
+            padding: 0.55rem;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+        button {
+            margin-top: 1rem;
+            padding: 0.6rem 1rem;
+            border: none;
+            border-radius: 4px;
+            background: var(--accent);
+            color: #fff;
+            cursor: pointer;
+        }
+        button:hover { background: #21618c; }
+        .error { color: var(--error); }
+        .success { color: var(--success); }
+        .error-list {
+            color: var(--error);
+            margin: 0.5rem 0;
+        }
+        .error-list li { margin-bottom: 0.25rem; }
+        .muted { color: #666; }
+        ul { padding-left: 1.2rem; }
+    </style>
+</head>
+<body>
+    <header>
+        <strong>Flask Authentication App</strong>
+        <nav>
+            {% if is_admin %}
+                <a href="{{ url_for('admin') }}">Admin Panel</a>
+                <a href="{{ url_for('create_user') }}">Create User</a>
+                <a href="{{ url_for('reset_password') }}">Reset Password</a>
+                <a href="{{ url_for('logout') }}">Logout</a>
+            {% elif is_user %}
+                <a href="{{ url_for('user') }}">User Panel</a>
+                <a href="{{ url_for('logout') }}">Logout</a>
+            {% else %}
+                <a href="{{ url_for('login') }}">User Login</a>
+                <a href="{{ url_for('admin_login') }}">Admin Login</a>
+            {% endif %}
+        </nav>
+    </header>
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+</body>
+</html>

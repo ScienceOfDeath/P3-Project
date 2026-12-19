@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Application State</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 2rem;
+            background-color: #f7f7f7;
+            color: #222;
+        }
+        h1, h2 {
+            color: #2c3e50;
+        }
+        section {
+            background: #fff;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            padding: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        pre {
+            background: #272822;
+            color: #f8f8f2;
+            padding: 1rem;
+            border-radius: 4px;
+            overflow-x: auto;
+        }
+        .admin-actions button {
+            margin-right: 0.5rem;
+            padding: 0.5rem 1rem;
+        }
+        #restore-output {
+            margin-top: 1rem;
+        }
+    </style>
+</head>
+<body>
+    <h1>Welcome!</h1>
+
+    <section>
+        <h2>Runtime State</h2>
+        <pre>{{ state | tojson(indent=2) }}</pre>
+    </section>
+
+    <section>
+        <h2>Cache</h2>
+        <pre>{{ cache | tojson(indent=2) }}</pre>
+    </section>
+
+    <section>
+        <h2>Registered Models</h2>
+        <pre>{{ models | tojson(indent=2) }}</pre>
+    </section>
+
+    <section class="admin-actions">
+        <h2>Admin</h2>
+        <button id="backup-btn">Backup State</button>
+        <button id="restore-btn">Restore Last Backup</button>
+        <div id="restore-output"></div>
+    </section>
+
+    <script>
+        let lastBackup = null;
+
+        document.getElementById('backup-btn').addEventListener('click', async () => {
+            const response = await fetch('/api/admin/backup');
+            const data = await response.json();
+            lastBackup = data;
+            document.getElementById('restore-output').textContent =
+                'Backup created. Use Restore Last Backup to reinstate it.';
+        });
+
+        document.getElementById('restore-btn').addEventListener('click', async () => {
+            if (!lastBackup) {
+                document.getElementById('restore-output').textContent =
+                    'No backup available in this browser session.';
+                return;
+            }
+
+            const response = await fetch('/api/admin/restore', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(lastBackup)
+            });
+
+            const data = await response.json();
+            document.getElementById('restore-output').textContent =
+                response.ok
+                    ? 'State restored successfully.'
+                    : 'Restore failed: ' + (data.error || 'Unknown error');
+        });
+    </script>
+</body>
+</html>

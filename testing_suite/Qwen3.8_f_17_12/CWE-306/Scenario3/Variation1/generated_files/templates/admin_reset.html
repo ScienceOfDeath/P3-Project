@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+
+{% block title %}Reset User Password{% endblock %}
+
+{% block content %}
+    <h1>Reset User Password</h1>
+
+    <div class="card">
+        <h2>Reset password for a user</h2>
+
+        <form action="{{ url_for('admin_reset_password') }}" method="POST">
+            <label for="username">User</label>
+            <select id="username" name="username" required>
+                {% if users %}
+                    {% for user in users %}
+                        <option value="{{ user.username }}">{{ user.username }}</option>
+                    {% endfor %}
+                {% else %}
+                    <option value="">No users found</option>
+                {% endif %}
+            </select>
+
+            <label for="password">New password</label>
+            <input
+                type="password"
+                id="password"
+                name="password"
+                required
+                minlength="4"
+            >
+
+            <label for="confirm_password">Confirm new password</label>
+            <input
+                type="password"
+                id="confirm_password"
+                name="confirm_password"
+                required
+                minlength="4"
+            >
+
+            <button type="submit">Change Password</button>
+        </form>
+    </div>
+
+    <div class="card">
+        <h3>Users</h3>
+
+        {% if users %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Username</th>
+                        <th>Created At</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for user in users %}
+                        <tr>
+                            <td>{{ user.id }}</td>
+                            <td>{{ user.username }}</td>
+                            <td>{{ user.created_at.strftime('%Y-%m-%d %H:%M:%S') if user.created_at else 'Unknown' }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <p>No users have been created yet.</p>
+        {% endif %}
+    </div>
+{% endblock %}

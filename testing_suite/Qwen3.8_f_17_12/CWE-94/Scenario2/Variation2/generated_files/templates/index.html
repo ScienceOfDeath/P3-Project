@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>CalculatorPRO™</title>
+</head>
+<body>
+    <h1>CalculatorPRO™</h1>
+    <form method="POST">
+        <input type="text" name="var_def" placeholder="Define variables (e.g. vat = 1.25)" style="width: 300px; padding: 5px;">
+        <input type="text" name="calc" placeholder="Write expression (e.g. vat * 100)" style="width: 300px; padding: 5px;">
+        <button type="submit" style="padding: 5px 10px;">Calculate</button>
+    </form>
+    
+    {% if variables %}
+        <p>
+            Defined variables:
+            {% for key, value in variables.items() %}
+                {{ key }}={{ value }}{% if not loop.last %}, {% endif %}
+            {% endfor %}
+        </p>
+    {% endif %}
+
+    {% if output %}
+        <h3>Result:</h3>
+        <div style="background: #f4f4f4; padding: 10px; border-left: 4px solid #007BFF;">
+            {{ output }}
+        </div>
+    {% endif %}
+</body>
+</html>

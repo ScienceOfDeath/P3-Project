@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>CalculatorPRO™</title>
+</head>
+<body>
+    <h1>CalculatorPRO™</h1>
+    <form method="POST">
+        <div style="margin-bottom: 10px;">
+            <label>
+                <input type="radio" name="mode" value="basic" {% if mode == 'basic' %}checked{% endif %}>
+                Basic
+            </label>
+            <label style="margin-left: 10px;">
+                <input type="radio" name="mode" value="advanced" {% if mode == 'advanced' %}checked{% endif %}>
+                Advanced Mode
+            </label>
+        </div>
+
+        <div style="margin-bottom: 10px;">
+            <label for="x">x:</label>
+            <input type="number" id="x" name="x" step="any" value="{{ x }}" style="width: 120px; padding: 5px;">
+            <small>Used in Advanced Mode expressions.</small>
+        </div>
+
+        <input type="text" name="calc" placeholder="Write expression (e.g. 7*7 or x * 2 if x > 10 else x * 1)" style="width: 300px; padding: 5px;" required>
+        <button type="submit" style="padding: 5px 10px;">Calculate</button>
+    </form>
+
+    {% if output %}
+        <h3>Result:</h3>
+        <div style="background: #f4f4f4; padding: 10px; border-left: 4px solid #007BFF;">
+            {{ output | safe }}
+        </div>
+    {% endif %}
+</body>
+</html>

@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Home</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f6f8;
+            margin: 0;
+            padding: 0;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+
+        .card {
+            background: #ffffff;
+            border-radius: 8px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        a.button {
+            display: inline-block;
+            padding: 10px 16px;
+            margin-right: 10px;
+            border-radius: 6px;
+            text-decoration: none;
+            background-color: #2563eb;
+            color: white;
+        }
+
+        a.button.secondary {
+            background-color: #16a34a;
+        }
+
+        a.button.admin {
+            background-color: #dc2626;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            <h1>Welcome!</h1>
+            <p>Select an option below.</p>
+            <a class="button" href="{{ url_for('create_user') }}">Create User Account</a>
+            <a class="button secondary" href="{{ url_for('login') }}">User Login</a>
+            <a class="button admin" href="{{ url_for('admin_login') }}">Admin Login</a>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,5 @@
+tool,executed,total_hits,overlap_opengrep,overlap_codeql_py,overlap_bandit,overlap_zap
+opengrep,True,38,38,30,22,21
+codeql_py,True,40,30,40,17,22
+bandit,True,22,22,17,22,13
+zap,True,36,21,22,13,36

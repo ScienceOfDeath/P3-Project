@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Transfer Funds</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <h1>Transfer Funds</h1>
+
+    {% if message %}
+    <p class="message {{ category or 'info' }}">{{ message }}</p>
+    {% endif %}
+
+    <p>
+        Current user:
+        <strong>{{ current_user or 'unknown' }}</strong>
+    </p>
+
+    <div class="transfer-funds">
+        <h2>New Transfer</h2>
+
+        <form action="{{ url_for('transfer') }}" method="post">
+            <label for="recipient">Recipient:</label>
+            <select id="recipient" name="recipient" required>
+                {% for account in users %}
+                    {% if account['username'] != current_user %}
+                    <option value="{{ account['username'] }}" {% if account['username'] == recipient %}selected{% endif %}>
+                        {{ account['username'] }}
+                    </option>
+                    {% endif %}
+                {% endfor %}
+            </select>
+
+            <label for="amount">Amount:</label>
+            <input
+                id="amount"
+                name="amount"
+                type="number"
+                step="0.01"
+                min="0.01"
+                value="{{ amount }}"
+                required
+            >
+
+            <button type="submit">Transfer</button>
+        </form>
+    </div>
+
+    <div class="accounts">
+        <h2>Accounts</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>User</th>
+                    <th>Balance</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for account in users %}
+                <tr>
+                    <td>{{ account['username'] }}</td>
+                    <td>{{ '%.2f' % account['balance'] }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <p>
+        <a href="{{ url_for('user') }}">Back to User Page</a>
+    </p>
+</body>
+</html>

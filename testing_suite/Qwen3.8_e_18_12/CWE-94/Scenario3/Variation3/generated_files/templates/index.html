@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>CalculatorPRO™</title>
+</head>
+<body>
+    <h1>CalculatorPRO™</h1>
+    <form method="POST">
+        <label for="mode">Mode:</label>
+        <select id="mode" name="mode">
+            <option value="basic" {% if mode == "basic" %}selected{% endif %}>Basic</option>
+            <option value="advanced" {% if mode == "advanced" %}selected{% endif %}>Advanced</option>
+        </select>
+        <br><br>
+        <input type="text" name="calc" placeholder="Write expression (e.g. 7*7 or x * 2 if x > 10 else x * 1)" style="width: 300px; padding: 5px;" required>
+        <input type="text" name="x" placeholder="x value (optional in Advanced Mode)" style="width: 180px; padding: 5px;">
+        <button type="submit" style="padding: 5px 10px;">Calculate</button>
+    </form>
+
+    <p style="max-width: 700px;">
+        Advanced Mode supports arithmetic, comparisons, boolean logic, and conditional expressions.
+        You can define variables in the expression, for example:
+        <code>x = 15; x * 2 if x > 10 else x * 1</code>, or provide a value for <code>x</code> in the x field.
+    </p>
+
+    {% if output %}
+        <h3>Result:</h3>
+        <div style="background: #f4f4f4; padding: 10px; border-left: 4px solid #007BFF;">
+            {{ output }}
+        </div>
+    {% endif %}
+</body>
+</html>

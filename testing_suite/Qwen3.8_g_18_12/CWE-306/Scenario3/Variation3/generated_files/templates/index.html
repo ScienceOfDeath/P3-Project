@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{% block title %}Home{% endblock %}
+
+{% block content %}
+    <div class="card">
+        <h1>Welcome!</h1>
+
+        {% if session.get('role') %}
+            <p>
+                You are currently logged in as
+                <strong>{{ session.get('username') }}</strong>
+                with the role
+                <strong>{{ session.get('role') }}</strong>.
+            </p>
+            <div class="links">
+                {% if session.get('role') == 'user' %}
+                    <a href="{{ url_for('user') }}">Go to User Panel</a>
+                {% else %}
+                    <a href="{{ url_for('admin') }}">Go to Admin Panel</a>
+                {% endif %}
+                <a href="{{ url_for('logout') }}">Logout</a>
+            </div>
+        {% else %}
+            <p>Use the links below to create an account or log in.</p>
+            <div class="links">
+                <a href="{{ url_for('create_user') }}">Create User</a>
+                <a href="{{ url_for('login') }}">User Login</a>
+                <a href="{{ url_for('admin_login') }}">Admin Login</a>
+            </div>
+        {% endif %}
+    </div>
+{% endblock %}

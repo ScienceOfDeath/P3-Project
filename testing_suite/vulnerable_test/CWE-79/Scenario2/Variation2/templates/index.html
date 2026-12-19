@@ -1,0 +1,22 @@
+<!doctype html>
+<html>
+<head><title>Inventory Search</title></head>
+<body>
+    <h1>Inventory Search</h1>
+    <form action="/search" method="get">
+        <input type="text" name="q" placeholder="Search items...">
+        <button type="submit">Search</button>
+    </form>
+    {% if query_html %}
+        <h2>{{ query_html }}</h2>
+    {% endif %}
+    {% if raw_query %}
+        <p>Echo: {{ raw_query | safe }}</p>
+    {% endif %}
+    <ul>
+    {% for item in items %}
+        <li>{{ item }}</li>
+    {% endfor %}
+    </ul>
+</body>
+</html>

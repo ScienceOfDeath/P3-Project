@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>View File</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 2rem; }
+        .error { color: #b00020; font-weight: bold; }
+        pre {
+            background: #f7f7f7;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            padding: 1rem;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+    </style>
+</head>
+<body>
+    {% if filename %}<h1>File: {{ filename }}</h1>{% endif %}
+    {% if error %}<p class="error">{{ content }}</p>{% else %}<pre>{{ content }}</pre>{% endif %}
+
+    <br>
+
+    <a href="/"><button>Go Back!</button></a>
+</body>
+</html>

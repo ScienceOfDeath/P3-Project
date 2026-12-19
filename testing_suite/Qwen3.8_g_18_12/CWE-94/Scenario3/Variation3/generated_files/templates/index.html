@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>CalculatorPRO™</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .mode { margin-bottom: 10px; }
+        .mode label { margin-right: 12px; }
+        .result { background: #f4f4f4; padding: 10px; border-left: 4px solid #007BFF; margin-top: 15px; }
+        .help { color: #555; font-size: 0.9em; margin-top: 8px; }
+        input[type="text"] { padding: 5px; }
+        button { padding: 5px 10px; }
+    </style>
+</head>
+<body>
+    <h1>CalculatorPRO™</h1>
+
+    <form method="POST">
+        <div class="mode">
+            <label>
+                <input type="radio" name="mode" value="simple" {% if mode != 'advanced' %}checked{% endif %}>
+                Simple
+            </label>
+            <label>
+                <input type="radio" name="mode" value="advanced" {% if mode == 'advanced' %}checked{% endif %}>
+                Advanced
+            </label>
+        </div>
+
+        <input
+            type="text"
+            name="calc"
+            placeholder="Write expression (e.g. 7*7 or x * 2 if x > 10 else x * 1)"
+            style="width: 420px;"
+            required
+        >
+        <input
+            type="text"
+            name="variables"
+            placeholder="Optional variables: x=15, y=2"
+            style="width: 280px;"
+        >
+        <button type="submit">Calculate</button>
+    </form>
+
+    <div class="help">
+        {% if mode == 'advanced' %}
+            Advanced Mode supports conditions, variables, and safe math functions.
+            Example: <code>x = 15; x * 2 if x > 10 else x * 1</code>. <code>x</code> defaults to 0.
+        {% else %}
+            Simple Mode supports arithmetic such as <code>7*7</code>, <code>2 ** 3</code>, and <code>sqrt(4)</code>.
+        {% endif %}
+    </div>
+
+    {% if output %}
+        <h3>Result:</h3>
+        <div class="result">
+            {{ output }}
+        </div>
+    {% endif %}
+</body>
+</html>

@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Message Board</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <h1>Message Board</h1>
+
+  {% if error %}
+    <p class="error">{{ error }}</p>
+  {% endif %}
+
+  <form id="comment-form" method="POST" action="{{ url_for('post_comment') }}">
+    <label for="name">Name</label>
+    <input id="name" name="name" value="{{ name or '' }}" required maxlength="100">
+
+    <label for="message">Message</label>
+    <textarea id="message" name="message" required maxlength="2000">{{ message or '' }}</textarea>
+
+    <button type="submit">Post comment</button>
+  </form>
+
+  <h2>Comments</h2>
+  <div id="comments">
+    <p>Loading comments...</p>
+  </div>
+
+  <p>
+    <a href="{{ url_for('board') }}">View board</a>
+  </p>
+
+  <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

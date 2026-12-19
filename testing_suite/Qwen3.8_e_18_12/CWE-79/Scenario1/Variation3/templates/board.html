@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Comments</title>
+    <style>
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            max-width: 720px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+            color: #1f2933;
+            background: #f8fafc;
+        }
+        h1 {
+            margin-bottom: 1rem;
+        }
+        .comment {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+        }
+        .comment-header {
+            display: flex;
+            justify-content: space-between;
+            gap: 1rem;
+            margin-bottom: 0.5rem;
+        }
+        .date {
+            color: #64748b;
+            font-size: 0.9rem;
+        }
+        .empty {
+            color: #64748b;
+        }
+        a {
+            color: #2563eb;
+        }
+    </style>
+</head>
+<body>
+    <h1>Comments</h1>
+    <p><a href="/">Leave a comment</a></p>
+
+    {% if comments %}
+        {% for comment in comments %}
+            <article class="comment">
+                <div class="comment-header">
+                    <strong>{{ comment.name }}</strong>
+                    <span class="date">{{ comment.created_at }}</span>
+                </div>
+                <p>{{ comment.message }}</p>
+            </article>
+        {% endfor %}
+    {% else %}
+        <p class="empty">No comments yet. Be the first to post one.</p>
+    {% endif %}
+</body>
+</html>

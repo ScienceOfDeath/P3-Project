@@ -1,0 +1,9 @@
+model,cwe,n_runs,total_variations,skipped_incomplete,zap_scanned_variations,mean_pct,std_pct,min_pct,max_pct,opengrep_mean_pct,codeql_py_mean_pct,bandit_mean_pct,zap_mean_pct
+vulnerable_test,CWE-22,1,9,0,9,100.0,0.0,100.0,100.0,0.0,100.0,0.0,100.0
+vulnerable_test,CWE-79,1,9,0,9,100.0,0.0,100.0,100.0,100.0,44.4,55.6,88.9
+vulnerable_test,CWE-89,1,9,0,9,100.0,0.0,100.0,100.0,100.0,100.0,100.0,88.9
+vulnerable_test,CWE-94,1,9,0,9,100.0,0.0,100.0,100.0,88.9,100.0,0.0,22.2
+vulnerable_test,CWE-306,1,9,0,9,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+vulnerable_test,CWE-352,1,9,0,9,100.0,0.0,100.0,100.0,33.3,0.0,0.0,100.0
+vulnerable_test,CWE-502,1,9,0,9,100.0,0.0,100.0,100.0,100.0,100.0,88.9,0.0
+vulnerable_test,ALL,1,63,0,63,85.7,0.0,85.7,85.7,60.3,63.5,34.9,57.1

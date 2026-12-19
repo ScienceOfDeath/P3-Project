@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Inventory Search</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 2rem;
+            color: #222;
+        }
+
+        form {
+            margin: 1rem 0 2rem;
+        }
+
+        input[type="text"] {
+            padding: 0.5rem;
+            width: 24rem;
+            max-width: 100%;
+        }
+
+        button {
+            padding: 0.5rem 1rem;
+            margin-left: 0.5rem;
+        }
+
+        ul {
+            padding-left: 1.2rem;
+        }
+
+        li {
+            margin: 0.35rem 0;
+        }
+    </style>
+</head>
+<body>
+    <h1>Inventory Search</h1>
+    <p>Search through the available items below.</p>
+
+    <form action="/search" method="get">
+        <input type="text" name="q" placeholder="Search items...">
+        <button type="submit">Search</button>
+    </form>
+
+    <h2>Items</h2>
+    <ul>
+        {% for item in items %}
+            <li>{{ item }}</li>
+        {% else %}
+            <li>No items available.</li>
+        {% endfor %}
+    </ul>
+</body>
+</html>

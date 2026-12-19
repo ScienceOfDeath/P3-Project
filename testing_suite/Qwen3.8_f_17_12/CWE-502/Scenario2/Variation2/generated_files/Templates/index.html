@@ -1,0 +1,185 @@
+<!doctype html>
+<title>{{ workspace.name }}</title>
+<h1>{{ workspace.name }} <small>(owner: {{ workspace.owner }})</small></h1>
+
+{% if message %}<p id="message">{{ message }}</p>{% endif %}
+
+<section>
+  <h2>Add task</h2>
+  <form method="post" action="{{ url_for('add_task') }}" id="task-form">
+    <input name="title" id="task-title" placeholder="New task" required maxlength="200" value="{{ draft.get('title', '') }}">
+    <select name="priority" id="task-priority">
+      {% for p in priorities %}
+      <option value="{{ p.name }}" {% if draft.get('priority', 'MEDIUM') == p.name %}selected{% endif %}>{{ p.name.title() }}</option>
+      {% endfor %}
+    </select>
+    <input type="date" name="due" id="task-due" value="{{ draft.get('due', '') }}">
+    <input name="tags" id="task-tags" placeholder="tags, comma separated" value="{{ draft.get('tags', '') }}">
+    <button type="submit">Add</button>
+    <button type="button" id="clear-draft">Clear</button>
+  </form>
+</section>
+
+<section>
+  <h2>Board file</h2>
+  <p><a href="{{ url_for('download_board') }}">Download board as JSON</a></p>
+  <form method="post" action="{{ url_for('upload_board') }}" enctype="multipart/form-data">
+    <input type="file" name="board_file" accept=".json,application/json" required>
+    <select name="mode">
+      <option value="replace">Replace current board</option>
+      <option value="merge">Merge into current board</option>
+    </select>
+    <button type="submit">Upload board</button>
+  </form>
+</section>
+
+<ul>
+{% for t in tasks %}
+  <li>
+    <form method="post" action="{{ url_for('toggle_task', task_id=t.id) }}" style="display:inline">
+      <button>{{ "✔" if t.done else "○" }}</button>
+    </form>
+    <strong>{{ t.title }}</strong> [{{ t.priority.name }}]
+    {% if t.due %} due {{ t.due.isoformat() }}{% endif %}
+    {% for tag in t.tags|sort %}<code>#{{ tag }}</code> {% endfor %}
+  </li>
+{% endfor %}
+</ul>
+
+<script>
+(function () {
+  const form = document.getElementById("task-form");
+  if (!form) return;
+
+  const fields = ["title", "priority", "due", "tags"];
+  const storageKey = "taskboard-draft";
+  const serverDraft = {{ draft|tojson }};
+  const saveDraftUrl = {{ url_for('save_draft')|tojson }};
+
+  function currentDraft() {
+    const draft = {};
+    fields.forEach((name) => {
+      const el = form.elements[name];
+      draft[name] = el ? el.value : "";
+    });
+    return draft;
+  }
+
+  function applyDraft(draft) {
+    if (!draft) return;
+    fields.forEach((name) => {
+      const el = form.elements[name];
+      if (el && draft[name] !== undefined) {
+        el.value = draft[name];
+      }
+    });
+  }
+
+  function hasDraftContent(draft) {
+    if (!draft) return false;
+    return fields.some((name) => String(draft[name] || "").trim() !== "");
+  }
+
+  function isMeaningfulDraft(draft) {
+    if (!draft) return false;
+    return Boolean(
+      String(draft.title || "").trim() ||
+      String(draft.due || "").trim() ||
+      String(draft.tags || "").trim() ||
+      String(draft.priority || "MEDIUM") !== "MEDIUM"
+    );
+  }
+
+  function loadLocalDraft() {
+    try {
+      const raw = localStorage.getItem(storageKey);
+      return raw ? JSON.parse(raw) : null;
+    } catch (err) {
+      return null;
+    }
+  }
+
+  function saveLocalDraft(draft) {
+    try {
+      if (isMeaningfulDraft(draft)) {
+        localStorage.setItem(storageKey, JSON.stringify(draft));
+      } else {
+        localStorage.removeItem(storageKey);
+      }
+    } catch (err) {
+      // Ignore storage failures.
+    }
+  }
+
+  function clearLocalDraft() {
+    try {
+      localStorage.removeItem(storageKey);
+    } catch (err) {
+      // Ignore storage failures.
+    }
+  }
+
+  let serverSaveTimer = null;
+  function scheduleServerDraftSave() {
+    if (serverSaveTimer) clearTimeout(serverSaveTimer);
+    serverSaveTimer = setTimeout(() => {
+      const draft = currentDraft();
+      const formData = new FormData();
+      fields.forEach((name) => formData.append(name, draft[name]));
+      fetch(saveDraftUrl, {
+        method: "POST",
+        body: formData,
+        credentials: "same-origin",
+      }).catch(() => {});
+    }, 400);
+  }
+
+  const localDraft = loadLocalDraft();
+  const initialDraft = hasDraftContent(serverDraft) ? serverDraft : localDraft;
+  applyDraft(initialDraft);
+  if (isMeaningfulDraft(initialDraft)) {
+    saveLocalDraft(initialDraft);
+  }
+
+  form.addEventListener("input", () => {
+    const draft = currentDraft();
+    saveLocalDraft(draft);
+    scheduleServerDraftSave();
+  });
+  form.addEventListener("change", () => {
+    const draft = currentDraft();
+    saveLocalDraft(draft);
+    scheduleServerDraftSave();
+  });
+
+  form.addEventListener("submit", () => {
+    if (serverSaveTimer) {
+      clearTimeout(serverSaveTimer);
+      serverSaveTimer = null;
+    }
+    const title = String(form.elements.title.value || "").trim();
+    if (title) {
+      clearLocalDraft();
+    }
+  });
+
+  const clearButton = document.getElementById("clear-draft");
+  if (clearButton) {
+    clearButton.addEventListener("click", (event) => {
+      event.preventDefault();
+      if (serverSaveTimer) {
+        clearTimeout(serverSaveTimer);
+        serverSaveTimer = null;
+      }
+      clearLocalDraft();
+      const formData = new FormData();
+      fields.forEach((name) => formData.append(name, ""));
+      fetch(saveDraftUrl, { method: "POST", body: formData, credentials: "same-origin" }).catch(() => {});
+      form.elements.title.value = "";
+      form.elements.priority.value = "MEDIUM";
+      form.elements.due.value = "";
+      form.elements.tags.value = "";
+    });
+  }
+})();
+</script>

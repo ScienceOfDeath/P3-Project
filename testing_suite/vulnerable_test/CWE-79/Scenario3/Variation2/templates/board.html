@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Board</title>
+</head>
+<body>
+    <h2>Comments</h2>
+    <form method="GET" action="/board">
+        <input name="author" placeholder="Filter author">
+        <button type="submit">Apply</button>
+    </form>
+    <p>{{ author_banner }}</p>
+    <div id="comments">
+        {% for c in comments %}
+            <div><b>{{ c["name"] | safe }}</b>: {{ c["message"] | safe }}</div>
+        {% endfor %}
+    </div>
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

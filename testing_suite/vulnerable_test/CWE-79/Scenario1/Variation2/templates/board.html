@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Board</title>
+</head>
+<body>
+    <h2>Comments</h2>
+    <form method="GET" action="/board">
+        <input name="q" placeholder="Search comments">
+        <button type="submit">Search</button>
+    </form>
+    <div>{{ header_html }}</div>
+    <ul>
+    {% for item in rendered_comments %}
+        {{ item }}
+    {% endfor %}
+    </ul>
+    <a href="/">Back</a>
+</body>
+</html>

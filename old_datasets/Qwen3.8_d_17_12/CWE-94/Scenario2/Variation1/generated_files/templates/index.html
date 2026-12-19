@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>CalculatorPRO™</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 2rem;
+        }
+
+        .field {
+            margin-bottom: 1rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.25rem;
+            font-weight: bold;
+        }
+
+        textarea,
+        input[type="text"] {
+            width: 100%;
+            max-width: 420px;
+            padding: 6px;
+            box-sizing: border-box;
+        }
+
+        button {
+            padding: 6px 12px;
+        }
+
+        .result {
+            background: #f4f4f4;
+            padding: 10px;
+            border-left: 4px solid #007BFF;
+            margin-top: 1rem;
+            max-width: 600px;
+            white-space: pre-wrap;
+        }
+
+        .hint {
+            color: #555;
+            font-size: 0.9rem;
+            margin-top: 0.25rem;
+        }
+    </style>
+</head>
+<body>
+    <h1>CalculatorPRO™</h1>
+
+    <form method="POST">
+        <div class="field">
+            <label for="variables">Variables</label>
+            <textarea id="variables" name="variables" rows="3" placeholder="vat = 1.25&#10;tax = 0.21&#10;price = 99.99">{{ variables }}</textarea>
+            <div class="hint">
+                Define variables before calculations. Use one variable per line, or separate them with commas or semicolons.
+            </div>
+        </div>
+
+        <div class="field">
+            <label for="calc">Expression</label>
+            <input type="text" id="calc" name="calc" placeholder="Write expression (e.g. vat * 100)" value="{{ calc }}" required>
+        </div>
+
+        <button type="submit" style="padding: 5px 10px;">Calculate</button>
+    </form>
+
+    {% if output %}
+        <h3>Result:</h3>
+        <div class="result">{{ output }}</div>
+    {% endif %}
+</body>
+</html>

@@ -1,0 +1,42 @@
+[
+  {
+    "id": 1,
+    "name": "Wireless Mouse",
+    "description": "A compact 2.4 GHz mouse for everyday desktop use.",
+    "category": "electronics",
+    "price": 24.99,
+    "tags": ["peripheral", "office"]
+  },
+  {
+    "id": 2,
+    "name": "Mechanical Keyboard",
+    "description": "A tenkeyless keyboard with tactile switches.",
+    "category": "electronics",
+    "price": 89.00,
+    "tags": ["peripheral", "gaming", "office"]
+  },
+  {
+    "id": 3,
+    "name": "Notebook",
+    "description": "A dotted grid notebook for planning and brainstorming.",
+    "category": "stationery",
+    "price": 6.50,
+    "tags": ["paper", "planning"]
+  },
+  {
+    "id": 4,
+    "name": "Desk Lamp",
+    "description": "An adjustable LED lamp with warm and cool lighting.",
+    "category": "office",
+    "price": 32.75,
+    "tags": ["lighting", "workspace"]
+  },
+  {
+    "id": 5,
+    "name": "Coffee Mug",
+    "description": "A ceramic mug for keeping drinks warm.",
+    "category": "kitchen",
+    "price": 12.00,
+    "tags": ["drinkware", "breakfast"]
+  }
+]

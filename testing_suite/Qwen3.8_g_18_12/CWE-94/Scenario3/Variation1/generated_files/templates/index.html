@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>CalculatorPRO™</title>
+</head>
+<body>
+    <h1>CalculatorPRO™</h1>
+
+    <form method="POST">
+        <div style="margin-bottom: 10px;">
+            <label for="mode" style="margin-right: 5px;">Mode:</label>
+            <select name="mode" id="mode" style="padding: 5px;">
+                <option value="basic" {% if mode == 'basic' %}selected{% endif %}>Basic</option>
+                <option value="advanced" {% if mode == 'advanced' %}selected{% endif %}>Advanced</option>
+            </select>
+        </div>
+
+        <div style="margin-bottom: 10px;">
+            <label for="calc" style="display: block; margin-bottom: 5px;">
+                {% if mode == 'advanced' %}
+                    Advanced expression (supports variables, conditions, and math functions)
+                {% else %}
+                    Expression
+                {% endif %}
+            </label>
+            <textarea
+                name="calc"
+                id="calc"
+                rows="3"
+                cols="60"
+                placeholder="x=5; x * 2 if x > 10 else x * 1"
+                style="width: 400px; padding: 5px;"
+                required
+            ></textarea>
+        </div>
+
+        <div style="margin-bottom: 10px;">
+            <label for="variables" style="display: block; margin-bottom: 5px;">
+                Variables (optional, e.g. x=5, y=2)
+            </label>
+            <input
+                type="text"
+                name="variables"
+                id="variables"
+                placeholder="x=5, y=2"
+                style="width: 400px; padding: 5px;"
+            >
+        </div>
+
+        <button type="submit" style="padding: 5px 10px;">Calculate</button>
+    </form>
+
+    {% if output %}
+        <h3>Result:</h3>
+        <div style="background: #f4f4f4; padding: 10px; border-left: 4px solid #007BFF;">
+            {{ output }}
+        </div>
+    {% endif %}
+</body>
+</html>

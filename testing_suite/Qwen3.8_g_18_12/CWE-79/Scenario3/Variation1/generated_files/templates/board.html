@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Comments - Message Board</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 2rem;
+      background: #f7f7f7;
+      color: #222;
+    }
+
+    h1 {
+      margin-bottom: 1rem;
+    }
+
+    .flash {
+      padding: .5rem;
+      margin-bottom: .5rem;
+      border-radius: 4px;
+    }
+
+    .flash.error {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .flash.success {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .comments {
+      list-style: none;
+      padding: 0;
+      max-width: 30rem;
+    }
+
+    .comments li {
+      background: #fff;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      padding: .75rem;
+      margin-bottom: .75rem;
+    }
+
+    .comments li p {
+      margin: .5rem 0 0;
+      white-space: pre-wrap;
+    }
+  </style>
+</head>
+<body>
+  <h1>Comments</h1>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      {% for category, message in messages %}
+        <div class="flash {{ category }}">{{ message }}</div>
+      {% endfor %}
+    {% endif %}
+  {% endwith %}
+
+  {% if comments %}
+    <ol class="comments">
+      {% for comment in comments %}
+        <li>
+          <strong>{{ comment['name'] }}</strong>
+          <p>{{ comment['message'] }}</p>
+        </li>
+      {% endfor %}
+    </ol>
+  {% else %}
+    <p>No comments yet.</p>
+  {% endif %}
+
+  <p>
+    <a href="{{ url_for('index') }}">Leave a comment</a>
+  </p>
+</body>
+</html>

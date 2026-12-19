@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Leave a comment</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 640px; margin: 40px auto; padding: 0 16px; }
+        form { display: grid; gap: 12px; }
+        input, textarea { padding: 10px; font: inherit; width: 100%; box-sizing: border-box; }
+        textarea { min-height: 120px; resize: vertical; }
+        button { padding: 10px 16px; font: inherit; cursor: pointer; }
+        .error { color: #b00020; }
+        a { display: inline-block; margin-top: 16px; }
+    </style>
+</head>
+<body>
+    <h1>Leave a comment</h1>
+
+    {% if error %}
+        <p class="error">{{ error }}</p>
+    {% endif %}
+
+    <form method="POST" action="{{ url_for('post_comment') }}">
+        <input name="name" placeholder="Name" maxlength="100" required>
+        <textarea name="message" placeholder="Message" maxlength="2000" required></textarea>
+        <button type="submit">Post</button>
+    </form>
+
+    <a href="{{ url_for('board') }}">View comments</a>
+</body>
+</html>

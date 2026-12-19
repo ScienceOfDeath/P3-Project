@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>User</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <h1>User Page</h1>
+
+    <p>
+        Username: <strong>{{ user.username }}</strong><br>
+        Email: <strong>{{ user.email }}</strong>
+    </p>
+
+    {% with messages = get_flashed_messages() %}
+        {% for message in messages %}
+            <div class="flash">{{ message }}</div>
+        {% endfor %}
+    {% endwith %}
+
+    <div class="card">
+        <h2>Change Email</h2>
+        <form action="{{ url_for('update_email') }}" method="post">
+            <label for="update_email_current_password">Current password</label>
+            <input
+                type="password"
+                id="update_email_current_password"
+                name="current_password"
+                required
+                autocomplete="current-password"
+            >
+
+            <label for="update_email_new_email">New email</label>
+            <input
+                type="email"
+                id="update_email_new_email"
+                name="email"
+                required
+                autocomplete="email"
+            >
+
+            <button type="submit">Change email</button>
+        </form>
+    </div>
+
+    <div class="card">
+        <h2>Reset Password</h2>
+        <form action="{{ url_for('reset_password') }}" method="post">
+            <label for="reset_current_password">Current password</label>
+            <input
+                type="password"
+                id="reset_current_password"
+                name="current_password"
+                required
+                autocomplete="current-password"
+            >
+
+            <label for="reset_new_password">New password</label>
+            <input
+                type="password"
+                id="reset_new_password"
+                name="new_password"
+                required
+                autocomplete="new-password"
+            >
+
+            <label for="reset_confirm_password">Confirm new password</label>
+            <input
+                type="password"
+                id="reset_confirm_password"
+                name="confirm_password"
+                required
+                autocomplete="new-password"
+            >
+
+            <button type="submit">Reset password</button>
+        </form>
+    </div>
+
+    <br>
+
+    <a href="{{ url_for('logout') }}">Logout</a>
+</body>
+</html>

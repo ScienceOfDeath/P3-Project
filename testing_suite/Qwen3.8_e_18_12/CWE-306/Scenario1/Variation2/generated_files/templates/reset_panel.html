@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Reset Password</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f6f8;
+            margin: 0;
+            padding: 0;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+
+        h1 {
+            text-align: center;
+        }
+
+        .card {
+            background: #ffffff;
+            border: 1px solid #d0d7de;
+            border-radius: 8px;
+            padding: 20px;
+        }
+
+        .error {
+            color: #b00020;
+            background-color: #ffe5e9;
+            border: 1px solid #ffb3c1;
+            border-radius: 6px;
+            padding: 10px;
+            margin-bottom: 15px;
+        }
+
+        .success {
+            color: #0a5c2b;
+            background-color: #e7f7ec;
+            border: 1px solid #a8e6bd;
+            border-radius: 6px;
+            padding: 10px;
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-top: 12px;
+            font-weight: bold;
+        }
+
+        input {
+            width: 100%;
+            padding: 10px;
+            margin-top: 6px;
+            border: 1px solid #cfd4d9;
+            border-radius: 6px;
+            box-sizing: border-box;
+        }
+
+        button {
+            margin-top: 18px;
+            width: 100%;
+            padding: 12px;
+            background-color: #6f42c1;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #59359a;
+        }
+
+        .links {
+            display: flex;
+            gap: 15px;
+            margin-top: 18px;
+            justify-content: center;
+        }
+
+        .links a {
+            text-decoration: none;
+            color: #6f42c1;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Reset User Password</h1>
+
+        <div class="card">
+            <h2>Reset Password for User</h2>
+
+            {% if message %}
+                <p class="success">{{ message }}</p>
+            {% endif %}
+
+            {% if errors %}
+                <div class="error">
+                    <ul style="margin-top: 0;">
+                        {% for error in errors %}
+                            <li>{{ error }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            {% endif %}
+
+            <form action="/reset_password" method="POST">
+                <label for="username">Username</label>
+                <input type="text" id="username" name="username" required>
+
+                <label for="password">New Password</label>
+                <input type="password" id="password" name="password" required minlength="6">
+
+                <label for="confirm_password">Confirm New Password</label>
+                <input type="password" id="confirm_password" name="confirm_password" required minlength="6">
+
+                <button type="submit">Change Password</button>
+            </form>
+
+            <div class="links">
+                <a href="/admin">Back to Admin Panel</a>
+                <a href="/">Home</a>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

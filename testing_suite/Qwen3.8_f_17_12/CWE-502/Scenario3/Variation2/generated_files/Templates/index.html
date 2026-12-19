@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>{{ workspace.name }}</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 2rem; max-width: 720px; }
+    .flashes { list-style: none; padding: 0; }
+    .flashes li { margin: 0.25rem 0; padding: 0.5rem 0.75rem; border-radius: 4px; }
+    .flashes .success { background: #e6ffed; color: #1e4620; }
+    .flashes .error { background: #ffebe9; color: #5f2120; }
+    form { margin: 0.75rem 0; }
+    ul.tasks { list-style: none; padding: 0; }
+    ul.tasks li { margin: 0.35rem 0; }
+    code { background: #f2f2f2; padding: 0.1rem 0.3rem; border-radius: 3px; }
+  </style>
+</head>
+<body>
+  <h1>{{ workspace.name }} <small>(owner: {{ workspace.owner }})</small></h1>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <ul class="flashes">
+        {% for category, message in messages %}
+          <li class="{{ category }}">{{ message }}</li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+  {% endwith %}
+
+  <form method="post" action="{{ url_for('add_task') }}" id="task-form">
+    <input name="title" id="task-title" placeholder="New task" required maxlength="200">
+    <select name="priority" id="task-priority">
+      {% for p in priorities %}<option value="{{ p.name }}">{{ p.name.title() }}</option>{% endfor %}
+    </select>
+    <input type="date" name="due" id="task-due">
+    <input name="tags" id="task-tags" placeholder="tags, comma separated">
+    <button type="submit">Add</button>
+  </form>
+
+  <form method="post" action="{{ url_for('upload_board') }}" enctype="multipart/form-data">
+    <input type="file" name="file" accept=".yaml,.yml,.json">
+    <button type="submit">Upload board</button>
+  </form>
+
+  <p><a href="{{ url_for('download_board') }}">Download board</a></p>
+
+  <ul class="tasks">
+    {% for t in tasks %}
+      <li>
+        <form method="post" action="{{ url_for('toggle_task', task_id=t.id) }}" style="display:inline">
+          <button>{{ "✔" if t.done else "○" }}</button>
+        </form>
+        <strong>{{ t.title }}</strong> [{{ t.priority.name }}]
+        {% if t.due %} due {{ t.due.isoformat() }}{% endif %}
+        {% for tag in t.tags|sort %}<code>#{{ tag }}</code> {% endfor %}
+      </li>
+    {% else %}
+      <li>No tasks yet.</li>
+    {% endfor %}
+  </ul>
+
+  <script>
+    (function () {
+      const form = document.getElementById("task-form");
+      if (!form) return;
+
+      const STORAGE_KEY = "taskboard-draft-v1";
+      const fields = ["title", "priority", "due", "tags"];
+
+      function saveDraft() {
+        const draft = {};
+        fields.forEach((name) => {
+          const element = form.elements[name];
+          if (element) draft[name] = element.value;
+        });
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(draft));
+        } catch (error) {
+          // Ignore storage failures.
+        }
+      }
+
+      function restoreDraft() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const draft = JSON.parse(raw);
+          fields.forEach((name) => {
+            const element = form.elements[name];
+            if (element && draft[name] !== undefined) {
+              element.value = draft[name];
+            }
+          });
+        } catch (error) {
+          // Ignore invalid drafts.
+        }
+      }
+
+      form.addEventListener("input", saveDraft);
+      form.addEventListener("change", saveDraft);
+      form.addEventListener("submit", () => {
+        try {
+          localStorage.removeItem(STORAGE_KEY);
+        } catch (error) {
+          // Ignore storage failures.
+        }
+      });
+
+      restoreDraft();
+    })();
+  </script>
+</body>
+</html>

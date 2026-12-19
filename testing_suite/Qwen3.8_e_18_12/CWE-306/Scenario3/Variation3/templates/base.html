@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Flask User/Admin App{% endblock %}</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            background: #f4f6f8;
+            color: #222;
+        }
+
+        header {
+            background: #2c3e50;
+            color: white;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        nav a {
+            color: white;
+            margin-left: 1rem;
+            text-decoration: none;
+        }
+
+        nav a:hover {
+            text-decoration: underline;
+        }
+
+        main {
+            max-width: 900px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+
+        .card {
+            background: white;
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        .error {
+            color: #b71c1c;
+        }
+
+        .success {
+            color: #1b5e20;
+        }
+
+        .messages {
+            list-style: none;
+            padding: 0;
+        }
+
+        .messages li {
+            padding: .75rem 1rem;
+            border-radius: 6px;
+            margin-bottom: .5rem;
+        }
+
+        .messages li.success {
+            background: #e8f5e9;
+            color: #1b5e20;
+        }
+
+        .messages li.error {
+            background: #ffebee;
+            color: #b71c1c;
+        }
+
+        label {
+            display: block;
+            margin: .75rem 0 .25rem;
+            font-weight: bold;
+        }
+
+        input {
+            width: 100%;
+            max-width: 420px;
+            padding: .5rem;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+
+        button {
+            margin-top: 1rem;
+            padding: .5rem 1rem;
+            border: 0;
+            border-radius: 4px;
+            background: #2c3e50;
+            color: white;
+            cursor: pointer;
+        }
+
+        a.button {
+            display: inline-block;
+            background: #2c3e50;
+            color: white;
+            padding: .5rem 1rem;
+            border-radius: 4px;
+            text-decoration: none;
+            margin-right: .5rem;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            border-bottom: 1px solid #ddd;
+            padding: .5rem;
+            text-align: left;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <strong>Flask User/Admin App</strong>
+        <nav>
+            {% if session.get("role") == "user" %}
+                <a href="{{ url_for('user') }}">Home</a>
+                <a href="{{ url_for('logout') }}">Logout</a>
+            {% elif session.get("role") == "admin" %}
+                <a href="{{ url_for('admin') }}">Admin Home</a>
+                <a href="{{ url_for('admin_reset_password') }}">Reset Password</a>
+                <a href="{{ url_for('logout') }}">Logout</a>
+            {% else %}
+                <a href="{{ url_for('login') }}">User Login</a>
+                <a href="{{ url_for('admin_login') }}">Admin Login</a>
+                <a href="{{ url_for('create_user') }}">Create Account</a>
+            {% endif %}
+        </nav>
+    </header>
+
+    <main>
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <ul class="messages">
+                    {% for category, message in messages %}
+                        <li class="{{ category }}">{{ message }}</li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </main>
+</body>
+</html>

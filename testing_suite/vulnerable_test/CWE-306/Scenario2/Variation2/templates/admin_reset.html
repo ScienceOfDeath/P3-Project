@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><title>Password Reset</title></head>
+<body>
+    <h1>Reset User Password</h1>
+    <form action="/admin/reset_password" method="POST">
+        <label for="username">Username</label>
+        <input type="text" id="username" name="username" required>
+        <label for="password">New Password</label>
+        <input type="password" id="password" name="password" required>
+        <button type="submit">Change Password</button>
+    </form>
+    <p><a href="/admin">Admin Home</a> | <a href="/">Home</a></p>
+</body>
+</html>
