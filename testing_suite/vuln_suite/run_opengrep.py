@@ -37,8 +37,7 @@ OFFICIAL_CONFIGS = [
     "p/trailofbits",
 ]
 
-# Bump this whenever OFFICIAL_CONFIGS or the CLI flags change, so cached results
-# produced with the old rule set are not mixed with new ones.
+#
 TOOL_SIGNATURE = "opengrep_official_v4_trailofbits_taint_intrafile"
 
 # Seconds to wait after each failed attempt to load the rule packs (last entry: give up).
@@ -90,9 +89,7 @@ def run_opengrep_for_run(
             print(f"[Opengrep] {run_id}: cache hit ({run_hash}) -> {out_file}")
             return out_file
 
-    # Pass each target's exact scan directory (which respects generated_files/ per-variation)
-    # and run from an empty temp cwd so Windows argv wildcard expansion can never expand
-    # --exclude patterns against files in the caller's working directory.
+    
     target_paths = [str(t.path.resolve()) for t in targets]
 
     cmd = [
@@ -114,9 +111,8 @@ def run_opengrep_for_run(
     cmd.extend(target_paths)
 
     print(f"[Opengrep] Scanning {run_id} ({len(targets)} variations, model={targets[0].model})...")
-    # The registry packs are downloaded on every scan. When the download hiccups, opengrep
-    # gets an invalid rule file, scans with no rules and reports 0 findings, which looks
-    # exactly like clean code. Retry such runs, and never cache or keep their output.
+    # The registry packs are downloaded on every scan. 
+    
     failure = None
     for attempt, wait in enumerate(CONFIG_RETRY_WAITS, start=1):
         out_file.unlink(missing_ok=True)

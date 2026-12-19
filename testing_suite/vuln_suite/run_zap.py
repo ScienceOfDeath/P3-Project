@@ -21,11 +21,9 @@ from pathlib import Path
 from cache_utils import RESULTS_DIR, load_variation_cache, save_variation_cache
 from cwe_mapping import VariationTarget, WORKSPACE_ROOT, discover_targets, group_targets_by_run
 
-# v4: each app is served from a throwaway copy, so results no longer depend on
-# runtime state (SQLite files, rewritten templates) left behind by earlier runs.
+
 ZAP_TOOL_SIG = "zap_daemon_v4_isolated_copy"
-# Active scan rule IDs to disable (40026 = DomXssScanRule, which spawns Firefox/geckodriver
-# and causes pagefile exhaustion & timeout starvation under headless batch DAST).
+
 DISABLED_ASCAN_IDS = "40026"
 
 DEFAULT_ZAP_PATHS = [
@@ -222,10 +220,7 @@ def _scan_one_variation(
     ascan_timeout: int = 25,
 ) -> dict:
     app_port = _free_port()
-    # Serve the app from a throwaway copy, never from the dataset itself: many generated
-    # apps create SQLite files or secret keys, some rewrite their own templates on startup,
-    # and importing app.py writes __pycache__. Running in place would alter the very model
-    # output being studied and make later scans depend on earlier ones.
+    
     work_root = Path(tempfile.mkdtemp(prefix="zap_app_"))
     work_dir = work_root / target.path.name
     try:
@@ -370,7 +365,7 @@ def _scan_one_variation(
             except OSError:
                 pass
         # The app process is stopped above; on Windows a just-killed process can hold
-        # SQLite handles for a moment, so retry once before giving up on the temp copy.
+        
         for _ in range(2):
             shutil.rmtree(work_root, ignore_errors=True)
             if not work_root.exists():
@@ -428,7 +423,7 @@ def run_zap_for_targets(
                     scans_since_restart = 0
 
                 res = _scan_one_variation(daemon, t, ascan_timeout=ascan_timeout)
-                # If ZAP daemon died mid-scan (e.g. WinError 10061), restart once and retry
+                # If ZAP daemon died mid-scan (fx. WinError 10061), restart once and retry
                 if not res["ok"] and not daemon.is_alive():
                     print(f"[ZAP] Daemon died during {t.label}; restarting and retrying once...", flush=True)
                     daemon.restart()
