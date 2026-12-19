@@ -21,9 +21,9 @@ from pathlib import Path
 from cache_utils import RESULTS_DIR, load_variation_cache, save_variation_cache
 from cwe_mapping import VariationTarget, WORKSPACE_ROOT, discover_targets, group_targets_by_run
 
-ZAP_TOOL_SIG = "zap_daemon_v3_spider_ascan_safe_io"
-# Active scan rule IDs to disable (40026 = DomXssScanRule, which spawns Firefox/geckodriver
-# and causes pagefile exhaustion & timeout starvation under headless batch DAST).
+
+ZAP_TOOL_SIG = "zap_daemon_v4_isolated_copy"
+
 DISABLED_ASCAN_IDS = "40026"
 
 DEFAULT_ZAP_PATHS = [
@@ -160,10 +160,24 @@ class ZapDaemon:
         except Exception:
             pass
         if self.proc is not None:
+            # self.proc is zap.bat's cmd.exe; the JVM is its child. Killing only cmd.exe
+            # orphans the JVM, which keeps ZAP's home-dir lock and makes the next start
+            # exit with code 1 ("home directory is already in use"). So wait generously
+            # for a clean shutdown, then kill the whole process tree.
             try:
-                self.proc.wait(timeout=8)
+                self.proc.wait(timeout=30)
             except subprocess.TimeoutExpired:
-                self.proc.kill()
+                if os.name == "nt":
+                    subprocess.run(
+                        ["taskkill", "/T", "/F", "/PID", str(self.proc.pid)],
+                        capture_output=True,
+                    )
+                else:
+                    self.proc.kill()
+                try:
+                    self.proc.wait(timeout=15)
+                except subprocess.TimeoutExpired:
+                    pass
             self.proc = None
 
 
@@ -206,7 +220,19 @@ def _scan_one_variation(
     ascan_timeout: int = 25,
 ) -> dict:
     app_port = _free_port()
-    routes_file = target.path / ".zap_routes_tmp.json"
+    
+    work_root = Path(tempfile.mkdtemp(prefix="zap_app_"))
+    work_dir = work_root / target.path.name
+    try:
+        shutil.copytree(
+            target.path,
+            work_dir,
+            ignore=shutil.ignore_patterns("__pycache__", "*.pyc", ".zap_routes_tmp.json"),
+        )
+    except (OSError, shutil.Error) as exc:
+        shutil.rmtree(work_root, ignore_errors=True)
+        return {"ok": False, "error": f"copy_failed: {exc}"[:250], "alerts": []}
+    routes_file = work_root / ".zap_routes_tmp.json"
     stderr_tmp = tempfile.NamedTemporaryFile(
         mode="w+",
         suffix=".log",
@@ -221,7 +247,7 @@ def _scan_one_variation(
             sys.executable,
             str(Path(__file__).resolve()),
             "--serve",
-            str(target.path),
+            str(work_dir),
             "--port",
             str(app_port),
             "--routes-out",
@@ -338,6 +364,13 @@ def _scan_one_variation(
                 routes_file.unlink(missing_ok=True)
             except OSError:
                 pass
+        # The app process is stopped above; on Windows a just-killed process can hold
+        
+        for _ in range(2):
+            shutil.rmtree(work_root, ignore_errors=True)
+            if not work_root.exists():
+                break
+            time.sleep(0.5)
 
 
 def run_zap_for_targets(
@@ -390,7 +423,7 @@ def run_zap_for_targets(
                     scans_since_restart = 0
 
                 res = _scan_one_variation(daemon, t, ascan_timeout=ascan_timeout)
-                # If ZAP daemon died mid-scan (e.g. WinError 10061), restart once and retry
+                # If ZAP daemon died mid-scan (fx. WinError 10061), restart once and retry
                 if not res["ok"] and not daemon.is_alive():
                     print(f"[ZAP] Daemon died during {t.label}; restarting and retrying once...", flush=True)
                     daemon.restart()
